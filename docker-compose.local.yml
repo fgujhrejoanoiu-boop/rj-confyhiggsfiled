@@ -1,0 +1,12 @@
+name: rj-confyhiggsfiled
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.local
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./models:/app/models
+      - ./output:/app/output
+      - ./user:/app/user

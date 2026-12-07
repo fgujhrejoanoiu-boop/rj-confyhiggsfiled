@@ -1,0 +1,26 @@
+# Hunyuan3Dv2ConditioningMultiView
+
+Hunyuan3Dv2ConditioningMultiView ノードは、最大4つのビュー（front、left、back、right）からの CLIP vision 出力を、単一のマルチビュー コンディショニングに結合します。提供された各ビューには、その CLIP vision 埋め込みに位置エンコーディングが追加され、結果の埋め込みが連結されます。ノードは、結合された埋め込みに基づく positive コンディショニングと、同じ形状のゼロで埋められた negative コンディショニングを出力します。
+
+## 入力
+
+| パラメータ | 説明 | データ型 | 必須 | 範囲 |
+| --- | --- | --- | --- | --- |
+| `フロント` | 正面ビューの CLIP vision 出力。オプションのビュー入力です。 | CLIP_VISION_OUTPUT | いいえ | - |
+| `左` | 左ビューの CLIP vision 出力。オプションのビュー入力です。 | CLIP_VISION_OUTPUT | いいえ | - |
+| `バック` | 背面ビューの CLIP vision 出力。オプションのビュー入力です。 | CLIP_VISION_OUTPUT | いいえ | - |
+| `右` | 右ビューの CLIP vision 出力。オプションのビュー入力です。 | CLIP_VISION_OUTPUT | いいえ | - |
+
+**注記:** ノードが機能するには、少なくとも1つのビュー入力を提供する必要があります。ノードは、有効な CLIP vision 出力データを含むビューのみを処理し、接続されていないビューはスキップします。各ビューは、そのスロット（front、left、back、right）に基づく固定の位置エンコーディングを受け取り、提供されたすべてのビューからの処理済み埋め込みはシーケンス次元に沿って結合されます。
+
+## 出力
+
+| 出力名 | 説明 | データ型 |
+| --- | --- | --- |
+| `positive` | 位置エンコーディング付きの結合済みマルチビュー埋め込みを含む positive コンディショニング。 | CONDITIONING |
+| `negative` | positive コンディショニングと同じ形状のゼロ値を持つ negative コンディショニング。 | CONDITIONING |
+
+> このドキュメントは AI によって生成されました。エラーを見つけた場合や改善のご提案がある場合は、ぜひ貢献してください！ [GitHub で編集](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/Hunyuan3Dv2ConditioningMultiView/ja.md)
+
+---
+**Source fingerprint (SHA-256):** `1492b51661d0bb8f2c142c1b1e8ef104beed1b9dae532a970e2928e27ad71d69`

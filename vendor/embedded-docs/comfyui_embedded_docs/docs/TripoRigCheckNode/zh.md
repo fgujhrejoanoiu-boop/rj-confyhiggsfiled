@@ -1,0 +1,23 @@
+# Tripo：绑定检查
+
+此节点将已完成的 Tripo 3D 模型任务 ID 发送到 Tripo API，并检查该模型是否可进行绑定。它会等待检查完成，然后返回一个是/否结果以及 Tripo 为该模型推荐的骨架类型。
+
+> **注意:** Tripo 仅在其服务器上保留任务记录 7 天（自 2026年12月1日起生效）。超过该期限的任务 ID 将无法再解析，因此在期限之后重新运行已保存的工作流时，会在此节点失败。若要继续，请重新运行先前的 Tripo 节点以创建新的任务 ID，或使用 **Tripo：导入模型** 重新导入您已下载的模型。
+
+## 输入
+
+| 参数 | 描述 | 数据类型 | 必填 | 范围 |
+|-----------|-------------|-----------|----------|-------|
+| `model_task_id` | 要分析的模型的 Tripo 任务 ID。它标识了先前通过 Tripo 任务生成、导入或以其他方式创建的模型。 | MODEL_TASK_ID | 是 | N/A |
+
+## 输出
+
+| 输出名称 | 描述 | 数据类型 |
+|-------------|-------------|-----------|
+| `riggable` | 模型是否可进行绑定。 | BOOLEAN |
+| `rig_type` | 推荐的骨架：biped、quadruped、hexapod、octopod、avian、serpentine 或 aquatic；当模型不可绑定时为 'others'。 | STRING |
+
+> 本文档由 AI 生成。如果您发现任何错误或有改进建议，欢迎贡献！ [在 GitHub 上编辑](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/TripoRigCheckNode/zh.md)
+
+---
+**Source fingerprint (SHA-256):** `3aa0bc194e887804b92ca1f9f2b12997c73e111fb282c5de96e55f664c21545e`

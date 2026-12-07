@@ -1,0 +1,21 @@
+# ReferenceTimbreAudio
+
+此节点为 "ace step 1.5" 流程设置参考音频。它接收一个 `conditioning` 输入以及可选的音频潜在表示，然后将该潜在数据附加到 `conditioning`，以便后续节点可以将其用作参考音频音色潜在表示。此节点被标记为实验性。
+
+## 输入
+
+| 参数 | 描述 | 数据类型 | 必填 | 范围 |
+| --- | --- | --- | --- | --- |
+| `条件` | 参考音频信息将附加到的 `conditioning` 数据。 | CONDITIONING | 是 |  |
+| `潜空间` | 可选的参考音频潜在表示（默认：None）。提供后，其样本将作为参考音频音色潜在表示附加到 `conditioning`。 | LATENT | 否 |  |
+
+## 输出
+
+| 输出名称 | 描述 | 数据类型 |
+| --- | --- | --- |
+| `conditioning` | 修改后的 `conditioning` 数据；如果提供了可选的 `latent` 输入，则现在包含参考音频音色潜在表示。 | CONDITIONING |
+
+> 本文档由 AI 生成。如果您发现任何错误或有改进建议，欢迎贡献！ [在 GitHub 上编辑](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/ReferenceTimbreAudio/zh.md)
+
+---
+**Source fingerprint (SHA-256):** `2ddccb7676fc45a5324ba32dde0cd2f8f24388ceec20c88a475e1aa9d4276be0`

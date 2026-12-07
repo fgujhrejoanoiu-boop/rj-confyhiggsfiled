@@ -1,0 +1,228 @@
+{
+  "id": "0e04149e-04b2-40cd-b331-71b8e3f404ff",
+  "revision": 0,
+  "last_node_id": 7,
+  "last_link_id": 12,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "pos": [
+        -1250,
+        210
+      ],
+      "size": [
+        520,
+        940
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "## HeyGen Voice 1.0\n\nClone a voice from one recording and read any script in it, in a single node: the audio goes in, the speech comes out.\n\n### How to use\n\n1. Sign in with your ComfyUI account before queueing: this node runs on Comfy's servers and bills per use.\n2. Record or load **one speaker**, at least 10 seconds of clear speech. Only the first 3 minutes are used, and `remove_background_noise` strips background noise.\n3. Write the script in `text` (up to 5000 characters; about 12 minutes of speech, so split very long Chinese or Japanese text).\n4. `language` is the language of the text. Set it when auto-detection can confuse closely related languages such as Serbian or Malay.\n5. `recording_language` is the language spoken in the recording, `auto` by default.\n6. `similarity` controls how closely the voice follows the recording: `medium`, `high`, `extra_high` or `max`. Change `seed` to clone again and get a slightly different voice.\n7. `expressiveness_boost` 0.0 stays close to the original recording, 1.0 adds more emotion. 0.5 is the balanced default.\n8. Queue the prompt; SaveAudioAdvanced writes the audio.\n\n### Writing the script\n\n- **Plain prose**, 1 to 5000 characters. Anything else is rejected.\n- Instant voices ignore `speed` and `pitch`; `expressiveness_boost` (0.0-1.0) is the only delivery control, and `seed` only decides whether the node re-runs.\n\n### Notes\n\n- `heygen-voice-1-turbo` in the model list is faster than `heygen-voice-1`.\n- Official docs: [HeyGen Voice](https://developers.heygen.com/docs/models/heygen-voice) and [Text to Speech](https://developers.heygen.com/docs/voices/speech).\n"
+      ],
+      "widgets_values_named": {
+        "text": "## HeyGen Voice 1.0\n\nClone a voice from one recording and read any script in it, in a single node: the audio goes in, the speech comes out.\n\n### How to use\n\n1. Sign in with your ComfyUI account before queueing: this node runs on Comfy's servers and bills per use.\n2. Record or load **one speaker**, at least 10 seconds of clear speech. Only the first 3 minutes are used, and `remove_background_noise` strips background noise.\n3. Write the script in `text` (up to 5000 characters; about 12 minutes of speech, so split very long Chinese or Japanese text).\n4. `language` is the language of the text. Set it when auto-detection can confuse closely related languages such as Serbian or Malay.\n5. `recording_language` is the language spoken in the recording, `auto` by default.\n6. `similarity` controls how closely the voice follows the recording: `medium`, `high`, `extra_high` or `max`. Change `seed` to clone again and get a slightly different voice.\n7. `expressiveness_boost` 0.0 stays close to the original recording, 1.0 adds more emotion. 0.5 is the balanced default.\n8. Queue the prompt; SaveAudioAdvanced writes the audio.\n\n### Writing the script\n\n- **Plain prose**, 1 to 5000 characters. Anything else is rejected.\n- Instant voices ignore `speed` and `pitch`; `expressiveness_boost` (0.0-1.0) is the only delivery control, and `seed` only decides whether the node re-runs.\n\n### Notes\n\n- `heygen-voice-1-turbo` in the model list is faster than `heygen-voice-1`.\n- Official docs: [HeyGen Voice](https://developers.heygen.com/docs/models/heygen-voice) and [Text to Speech](https://developers.heygen.com/docs/voices/speech).\n"
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 2,
+      "type": "LoadAudio",
+      "pos": [
+        -620,
+        260
+      ],
+      "size": [
+        290,
+        140
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadAudio"
+      },
+      "widgets_values": [
+        "long_demo.mp3",
+        ""
+      ],
+      "widgets_values_named": {
+        "audio": "long_demo.mp3",
+        "upload": ""
+      },
+      "color": "#322",
+      "bgcolor": "#533"
+    },
+    {
+      "id": 3,
+      "type": "HeyGenVoiceCloneTextToSpeechNode",
+      "pos": [
+        -300,
+        260
+      ],
+      "size": [
+        430,
+        440
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model.audio",
+          "type": "AUDIO",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "HeyGenVoiceCloneTextToSpeechNode"
+      },
+      "widgets_values": [
+        "heygen-voice-1",
+        "HeyGen Voice 1.0 turns a ten second recording into a voice you can reuse. Write your script here. Pauses come from punctuation, not tags: full stops, commas and paragraph breaks. Run the prompt once to hear how it lands, then replace this text with your own.",
+        "auto",
+        0.5,
+        "English",
+        "max",
+        true,
+        42,
+        "fixed",
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "model": "heygen-voice-1",
+        "model.text": "HeyGen Voice 1.0 turns a ten second recording into a voice you can reuse. Write your script here. Pauses come from punctuation, not tags: full stops, commas and paragraph breaks. Run the prompt once to hear how it lands, then replace this text with your own.",
+        "model.language": "auto",
+        "model.expressiveness_boost": 0.5,
+        "model.recording_language": "English",
+        "model.similarity": "max",
+        "model.remove_background_noise": true,
+        "model.seed": 42,
+        "control_after_generate#1": "fixed",
+        "control_after_generate": "fixed"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 5,
+      "type": "SaveAudioAdvanced",
+      "pos": [
+        410,
+        260
+      ],
+      "size": [
+        540,
+        220
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": null
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "audio/heygen_voice_1",
+        "mp3",
+        "V0"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "audio/heygen_voice_1",
+        "format": "mp3",
+        "format.quality": "V0"
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "AUDIO"
+    ],
+    [
+      3,
+      3,
+      0,
+      5,
+      0,
+      "AUDIO"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "1. Upload your audio and write the script",
+      "bounding": [
+        -690,
+        190,
+        890,
+        580
+      ],
+      "color": "#3f789e",
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "2. Save the audio",
+      "bounding": [
+        340,
+        190,
+        680,
+        360
+      ],
+      "color": "#3f789e",
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.590703525938469,
+      "offset": [
+        1190.268872664595,
+        322.46262405194574
+      ]
+    },
+    "frontendVersion": "1.55.17"
+  },
+  "version": 0.4
+}

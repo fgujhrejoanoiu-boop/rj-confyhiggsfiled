@@ -1,0 +1,54 @@
+# Recraft V4 テキストからベクター生成
+
+Recraft V4 Text to Vector ノードは、Recraft V4 および V4.1 モデルを使用して、テキストの説明から Scalable Vector Graphics（SVG）イラストを生成します。Recraft API に接続して、プロンプトに基づいて1つ以上の SVG ファイルを生成し、既存のベクタースタイルを適用したり、参照画像から新しいスタイルを作成したりできます。参照画像を使用した場合、作成されたスタイルは再利用のために `style_id` として返されます。
+
+## 入力
+
+### 共通入力
+
+| Parameter | Description | Data Type | Required | Range |
+|-----------|-------------|-----------|----------|-------|
+| `model` | 生成に使用するモデルです。recraftv4_styles モデルはスタイルの一貫性を保った生成のために作られており、常に style_id または style_references が必要です。モデルを選択すると、利用可能な `size` のオプションが変わります。 | DYNAMIC_COMBO | はい | `"recraftv4_1_vector"`<br>`"recraftv4_1_utility_vector"`<br>`"recraftv4_1_pro_vector"`<br>`"recraftv4_1_utility_pro_vector"`<br>`"recraftv4"`<br>`"recraftv4_pro"`<br>`"recraftv4_styles_vector"`<br>`"recraftv4_styles_pro_vector"` |
+| `prompt` | 画像生成のためのプロンプトです。最大10,000文字です。 | STRING | はい | N/A |
+| `negative_prompt` | この入力は無視されます。ネガティブプロンプトは Recraft V4 および V4.1 モデルではサポートされていません。 | STRING | はい | N/A |
+| `n` | 生成する画像の数です（デフォルト：1）。 | INT | はい | 1 〜 6 |
+| `seed` | ノードを再実行するかどうかを決定するシードです。シードに関係なく実際の結果は非決定的です（デフォルト：0）。 | INT | はい | 0 〜 18446744073709551615 |
+| `recraft_controls` | Recraft Controls ノードを介した生成に対するオプションの追加コントロールです。 | CUSTOM | いいえ | N/A |
+| `style_id` | 適用する Recraft V4 ベクタースタイルの UUID です（例：Recraft V4 Create Style ノードから、または以前の実行の style_id 出力から取得）。style_references と組み合わせることはできません。 | STRING | いいえ | N/A |
+| `style_match` | スタイルにどの程度厳密に従うかです。precise はスタイルを詳細に再現し、flexible は全体的な見た目に合わせます。スタイルが指定された場合にのみ使用されます（デフォルト："precise"）。 | COMBO | いいえ | `"precise"`<br>`"flexible"` |
+
+### recraftv4_1_vector、recraftv4_1_utility_vector、recraftv4、および recraftv4_styles_vector 入力
+
+これらのモデルは同じ `size` オプションを共有します。
+
+| Parameter | Description | Data Type | Required | Range |
+|-----------|-------------|-----------|----------|-------|
+| `size` | 生成される画像のサイズです。デフォルトは `"1024x1024"` です。 | COMBO | はい | `"1024x1024"`<br>`"1152x896"`<br>`"896x1152"`<br>`"1216x832"`<br>`"832x1216"`<br>`"1344x768"`<br>`"768x1344"`<br>`"1536x640"`<br>`"640x1536"` |
+
+### recraftv4_1_pro_vector、recraftv4_1_utility_pro_vector、recraftv4_pro、および recraftv4_styles_pro_vector 入力
+
+これらのモデルは同じ `size` オプションを共有します。
+
+| Parameter | Description | Data Type | Required | Range |
+|-----------|-------------|-----------|----------|-------|
+| `size` | 生成される画像のサイズです。デフォルトは `"2048x2048"` です。 | COMBO | はい | `"2048x2048"`<br>`"2304x1792"`<br>`"1792x2304"`<br>`"2432x1664"`<br>`"1664x2432"`<br>`"2688x1536"`<br>`"1536x2688"`<br>`"3072x1280"`<br>`"1280x3072"` |
+
+### 参照入力
+
+| Parameter | Description | Data Type | Required | Range |
+|-----------|-------------|-----------|----------|-------|
+| `style_references` | オンザフライでベクタースタイルを作成するための参照画像です。生成とは別に課金されます。作成されたスタイルは再利用のために style_id として返されます。style_id と組み合わせることはできません。 | IMAGE | いいえ | Growable slot：1～N 枚の参照画像を接続します（ノードの最大数まで） |
+
+**注意：** `size` パラメータは動的入力であり、利用可能なオプションは選択した `model` に基づいて変わります。`seed` の値は外部 API からの再現可能な結果を保証するものではありません。`recraftv4_styles_vector` および `recraftv4_styles_pro_vector` モデルでは常にスタイルが必要です。`style_id` を指定するか、少なくとも1枚の `style_references` 画像を接続してください。`style_id` と `style_references` は同時に使用できません。両方を指定するとエラーが発生し、`style_id` は有効な UUID である必要があります。スタイル参照画像には枚数の制限があり、その合計エンコードサイズは10 MBを超えてはなりません。
+
+## 出力
+
+| Output Name | Description | Data Type |
+|-------------|-------------|-----------|
+| `output` | 生成された Scalable Vector Graphics（SVG）画像です。 | SVG |
+| `style_id` | Recraft API によって返されたスタイル UUID です。参照画像が提供された場合は、再利用のために作成されたスタイルがここに返されます。それ以外の場合は空の文字列です。 | STRING |
+
+> このドキュメントは AI によって生成されました。エラーを見つけた場合や改善のご提案がある場合は、ぜひ貢献してください！ [GitHub で編集](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/RecraftV4TextToVectorNode/ja.md)
+
+---
+**Source fingerprint (SHA-256):** `182a40b206b164cf2e96c7344d23e4906b7d61b90e3000743a3fd31941e08539`

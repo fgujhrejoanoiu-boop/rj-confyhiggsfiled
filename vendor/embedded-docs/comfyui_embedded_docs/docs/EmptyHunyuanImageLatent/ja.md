@@ -1,0 +1,22 @@
+# EmptyHunyuanImageLatent
+
+EmptyHunyuanImageLatent ノードは、Hunyuan 画像生成モデル用の、すべてゼロの空白の潜在空間を生成します。指定した `width`、`height`、`batch_size` を使用して空の開始潜在を生成し、ワークフローの下流ノードに渡すことができます。この潜在テンソルは 64 チャンネルを含み、各空間次元は対応するピクセル次元を 32 で割った値に等しくなります。
+
+## 入力
+
+| パラメータ | 説明 | データ型 | 必須 | 範囲 |
+|-----------|-------------|-----------|----------|-------|
+| `width` | 生成される潜在画像の幅（ピクセル単位）（デフォルト：2048、ステップ：32） | INT | はい | 64～MAX_RESOLUTION |
+| `height` | 生成される潜在画像の高さ（ピクセル単位）（デフォルト：2048、ステップ：32） | INT | はい | 64～MAX_RESOLUTION |
+| `batch_size` | バッチ内で生成する潜在サンプルの数（デフォルト：1） | INT | はい | 1～4096 |
+
+## 出力
+
+| 出力名 | 説明 | データ型 |
+|-------------|-------------|-----------|
+| `LATENT` | 64 チャンネルを持ち、次元が高さ ÷ 32 × 幅 ÷ 32 である空の潜在テンソルです。Hunyuan 画像処理で使用できます | LATENT |
+
+> このドキュメントは AI によって生成されました。エラーを見つけた場合や改善のご提案がある場合は、ぜひ貢献してください！ [GitHub で編集](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/EmptyHunyuanImageLatent/ja.md)
+
+---
+**Source fingerprint (SHA-256):** `31fc10d43c224810709870cf40256b6fccd4743445ea9d98d148d443bc591d7a`

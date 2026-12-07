@@ -1,0 +1,2267 @@
+[
+  {
+    "moduleName": "default",
+    "type": "image",
+    "category": null,
+    "icon": null,
+    "title": "Getting Started",
+    "templates": [
+      {
+        "name": "gligen_textbox_example",
+        "title": "Boîte de Texte Gligen",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Générer des images avec un placement précis d'objets en utilisant des boîtes de texte.",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/gligen/",
+        "tags": ["Image"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 2974264852
+      },
+      {
+        "name": "area_composition_square_area_for_subject",
+        "title": "Composition Zone Carrée pour Sujet",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Générer des images avec un placement cohérent du sujet en utilisant la composition de zone.",
+        "tags": ["Texte vers image", "Image"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/area_composition/#increasing-consistency-of-images-with-area-composition",
+        "size": 2469606195
+      },
+      {
+        "name": "latent_upscale_different_prompt_model",
+        "title": "Modèle Upscale Latent avec Prompt Différent",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Agrandir les images tout en changeant les prompts à travers les passes de génération.",
+        "thumbnailVariant": "zoomHover",
+        "tags": ["Amélioration", "Image"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/2_pass_txt2img/#more-examples",
+        "size": 4262755041
+      },
+      {
+        "name": "embedding_example",
+        "title": "Intégration",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Générer des images en utilisant l'inversion textuelle pour des styles cohérents.",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/textual_inversion_embeddings/",
+        "tags": ["Texte vers image", "Image"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 5218385265
+      },
+      {
+        "name": "area_composition",
+        "title": "Composition de Zone",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Générer des images en contrôlant la composition avec des zones définies.",
+        "tags": ["Texte vers image", "Image"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/area_composition/",
+        "size": 2469606195
+      },
+      {
+        "name": "hiresfix_latent_workflow",
+        "title": "Agrandissement",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Agrandir les images en améliorant la qualité dans l'espace latent.",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["Amélioration", "Image"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/2_pass_txt2img/",
+        "size": 2136746230
+      },
+      {
+        "name": "esrgan_example",
+        "title": "ESRGAN",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Agrandir les images en utilisant les modèles ESRGAN pour améliorer la qualité.",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["Amélioration", "Image"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/upscale_models/",
+        "size": 2201170739
+      },
+      {
+        "name": "hiresfix_esrgan_workflow",
+        "title": "Workflow HiresFix ESRGAN",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Agrandir les images en utilisant les modèles ESRGAN pendant les étapes de génération intermédiaires.",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["Amélioration", "Image"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/2_pass_txt2img/#non-latent-upscaling",
+        "size": 2201170739
+      },
+      {
+        "name": "2_pass_pose_worship",
+        "title": "Pose ControlNet 2 Passes",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Générer des images guidées par des références de pose en utilisant ControlNet.",
+        "thumbnailVariant": "hoverDissolve",
+        "tags": ["ControlNet", "Image"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/controlnet/#pose-controlnet",
+        "size": 4660039516
+      },
+      {
+        "name": "depth_t2i_adapter",
+        "title": "Adaptateur T2I Profondeur",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Générer des images guidées par les informations de profondeur en utilisant l'adaptateur T2I.",
+        "thumbnailVariant": "hoverDissolve",
+        "tags": ["ControlNet", "Image", "Texte vers image"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/controlnet/#t2i-adapter-vs-controlnets",
+        "size": 2523293286
+      },
+      {
+        "name": "mixing_controlnets",
+        "title": "Mélange ControlNets",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Générer des images en combinant plusieurs modèles ControlNet.",
+        "thumbnailVariant": "hoverDissolve",
+        "tags": ["ControlNet", "Image", "Texte vers image"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/controlnet/#mixing-controlnets",
+        "size": 3328599654
+      },
+      {
+        "name": "image2image",
+        "title": "Image vers Image",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Transformer des images existantes en utilisant des prompts textuels.",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/basic/image-to-image",
+        "tags": ["Image vers image", "Image"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 2136746230,
+        "thumbnailVariant": "hoverDissolve"
+      },
+      {
+        "name": "lora",
+        "title": "LoRA",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Générer des images avec des modèles LoRA pour des styles ou sujets spécialisés.",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/basic/lora",
+        "tags": ["Texte vers image", "Image"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 2437393940
+      },
+      {
+        "name": "lora_multiple",
+        "title": "LoRA Multiple",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Générer des images en combinant plusieurs modèles LoRA.",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/basic/lora",
+        "tags": ["Texte vers image", "Image"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 2437393940
+      },
+      {
+        "name": "inpaint_model_outpainting",
+        "title": "Outpainting",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Étendre les images au-delà de leurs limites d'origine.",
+        "thumbnailVariant": "compareSlider",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/basic/inpaint",
+        "tags": ["Outpainting", "Image"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 5218385265
+      },
+      {
+        "name": "controlnet_example",
+        "title": "Scribble ControlNet",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Générer des images guidées par des images de référence griffonnées en utilisant ControlNet.",
+        "thumbnailVariant": "hoverDissolve",
+        "tags": ["ControlNet", "Image"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/controlnet/",
+        "size": 3189013217
+      },
+      {
+        "name": "depth_controlnet",
+        "title": "Profondeur ControlNet",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Générer des images guidées par les informations de profondeur en utilisant ControlNet.",
+        "thumbnailVariant": "hoverDissolve",
+        "tags": ["ControlNet", "Image", "Texte vers image"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/controlnet/#t2i-adapter-vs-controlnets",
+        "size": 2888365507
+      },
+      {
+        "name": "inpaint_example",
+        "title": "Réparer",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Éditer des parties spécifiques d'images de manière transparente.",
+        "thumbnailVariant": "compareSlider",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/basic/inpaint",
+        "tags": ["Inpainting", "Image"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 5218385265,
+        "usage": 88
+      },
+      {
+        "name": "image_flux2_klein_9b_kv_image_edit",
+        "title": "FLUX.2 Klein KV : Édition d'image",
+        "description": "Téléchargez des images de référence et une invite textuelle. Générez plusieurs images modifiées en utilisant des données d'images mises en cache pour un traitement plus rapide.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["Édition d'image", "Image"],
+        "models": ["Flux.2 Klein"],
+        "date": "2026-03-12",
+        "openSource": true,
+        "size": 18790481920,
+        "usage": 0,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 76,
+              "nodeType": "LoadImage",
+              "file": "man_in_street.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 81,
+              "nodeType": "LoadImage",
+              "file": "safari_outfit.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 94,
+              "nodeType": "SaveImage",
+              "file": "image_flux2_klein_9b_kv_image_edit.png",
+              "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_stability_ai_i2i",
+        "title": "Stability AI: Image vers Image",
+        "description": "Transformer des images avec une génération de haute qualité en utilisant Stability AI, parfait pour l'édition professionnelle et le transfert de style.",
+        "mediaType": "image",
+        "thumbnailVariant": "compareSlider",
+        "mediaSubtype": "webp",
+        "tags": ["Image", "API"],
+        "models": ["Stability"],
+        "date": "2025-03-01",
+        "openSource": false,
+        "size": 0,
+        "usage": 93,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 5,
+              "nodeType": "LoadImage",
+              "file": "api_stability_ai_i2i_input_image.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_stability_ai_sd3.5_i2i",
+        "title": "Stability AI: SD3.5 Image vers Image",
+        "description": "Générer des images de haute qualité avec un excellent respect des prompts. Parfait pour des cas d'utilisation professionnels à une résolution de 1 mégapixel.",
+        "mediaType": "image",
+        "thumbnailVariant": "compareSlider",
+        "mediaSubtype": "webp",
+        "tags": ["Image", "API"],
+        "models": ["Stability"],
+        "date": "2025-03-01",
+        "openSource": false,
+        "size": 0,
+        "usage": 18,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 11,
+              "nodeType": "LoadImage",
+              "file": "api_stability_ai_sd3.5_i2i_input_image.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_stability_ai_stable_image_ultra_t2i",
+        "title": "Stability AI: Stable Image Ultra Texte vers Image",
+        "description": "Générer des images de haute qualité avec un excellent respect des prompts. Parfait pour des cas d'utilisation professionnels à une résolution de 1 mégapixel.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "Image", "Texte vers Image"],
+        "models": ["Stability"],
+        "date": "2025-03-01",
+        "openSource": false,
+        "size": 0,
+        "usage": 10,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 57,
+              "nodeType": "LoadImage",
+              "file": "example.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 43,
+              "nodeType": "SaveImage",
+              "file": "api_stability_ai_stable_image_ultra_t2i.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "Stability"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_stability_ai_stable_image_ultra_t2i.png"]
+      },
+      {
+        "name": "api_stability_ai_sd3.5_t2i",
+        "title": "Stability AI: SD3.5 Texte vers Image",
+        "description": "Générer des images de haute qualité avec un excellent respect des prompts. Parfait pour des cas d'utilisation professionnels à une résolution de 1 mégapixel.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "Image", "Texte vers Image"],
+        "models": ["Stability"],
+        "date": "2025-03-01",
+        "openSource": false,
+        "size": 0,
+        "usage": 12,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "example.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveImage",
+              "file": "api_stability_ai_sd3.5_t2i.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "Stability"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_stability_ai_sd3.5_t2i.png"]
+      },
+      {
+        "name": "api_ideogram_v3_t2i",
+        "title": "Ideogram V3: Texte vers Image",
+        "description": "Générer des images de qualité professionnelle avec un excellent alignement des prompts, du photoréalisme et un rendu de texte en utilisant Ideogram V3.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "Image", "Texte vers Image"],
+        "models": ["Ideogram"],
+        "date": "2025-03-01",
+        "openSource": false,
+        "size": 0,
+        "usage": 65,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 59,
+              "nodeType": "SaveImage",
+              "file": "api_ideogram_v3_t2i.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "Ideogram"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_ideogram_v3_t2i.png"]
+      },
+      {
+        "name": "api_stability_upscale_fast",
+        "title": "Stability AI : Agrandissement rapide d'images",
+        "description": "Téléchargez une image pour la suréchantillonner rapidement 4x via l'API Stability AI, idéal pour améliorer les images de faible qualité ou compressées.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API", "Agrandissement d'image"],
+        "models": ["Stability"],
+        "logos": [
+          {
+            "provider": "Stability"
+          }
+        ],
+        "date": "2026-02-26",
+        "openSource": false,
+        "size": 0,
+        "usage": 82,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 9,
+              "nodeType": "LoadImage",
+              "file": "woman_with_red_hat.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveImage",
+              "file": "api_stability_upscale_fast.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["input/woman_with_red_hat.png", "output/api_stability_upscale_fast.png"]
+      },
+      {
+        "name": "api_recraft_v4_1_image_to_vector",
+        "title": "Recraft 4.1 : Contrôle d'image en vecteur",
+        "description": "Convertissez une image standard en un vecteur audacieux et expressif à l'aide du moteur d'illustration de Recraft 4.1, en prenant 1 entrée d'image et en produisant 1 sortie vectorielle propre. Idéal pour la refonte de logo, l'illustration de personnages plats et la création de fiches de référence de personnages cohérentes pour l'animation ou l'image de marque.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "Vecteur"],
+        "models": ["Recraft"],
+        "logos": [
+          {
+            "provider": "Recraft"
+          }
+        ],
+        "date": "2026-07-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 26,
+              "nodeType": "LoadImage",
+              "file": "comfy_poster.png",
+              "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_reve_image_create",
+        "title": "Reve: texte vers image",
+        "description": "Saisissez des invites textuelles pour générer des images de haute qualité avec une esthétique détaillée et un rendu de texte précis.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "Texte vers Image"],
+        "models": ["Reve"],
+        "logos": [
+          {
+            "provider": "Reve"
+          }
+        ],
+        "date": "2026-03-13",
+        "openSource": false,
+        "size": 0,
+        "usage": 15,
+        "searchRank": 0,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveImage",
+              "file": "api_reve_image_create.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["output/api_reve_image_create.png"]
+      },
+      {
+        "name": "api_reve_image_edit",
+        "title": "Reve : Édition d'images",
+        "description": "Télécharger une image et fournir des instructions textuelles pour la modifier. Générer une image de sortie modifiée à l'aide du modèle d'édition avancée de Reve pour des tâches telles que la suppression d'objets, la restauration ou la recomposition.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API", "Édition d'image"],
+        "models": ["Reve"],
+        "logos": [
+          {
+            "provider": "Reve"
+          }
+        ],
+        "date": "2026-03-14",
+        "openSource": false,
+        "size": 0,
+        "usage": 15,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "woman_running_in_field.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 5,
+              "nodeType": "SaveImage",
+              "file": "api_reve_image_edit.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["input/woman_running_in_field.png", "output/api_reve_image_edit.png"]
+      },
+      {
+        "name": "api_reve_image_remix",
+        "title": "Reve : Remix et édition d'images",
+        "description": "Remixez et éditez des images en utilisant le modèle avancé de Reve. Combinez plusieurs images de référence en une seule sortie",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Édition d'image", "API"],
+        "models": ["Reve"],
+        "logos": [
+          {
+            "provider": "Reve"
+          }
+        ],
+        "date": "2026-03-14",
+        "openSource": false,
+        "size": 0,
+        "usage": 10,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "iced_drink_cup.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "casual_male_portrait.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "LoadImage",
+              "file": "japanese_street_alley.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "SaveImage",
+              "file": "api_reve_image_remix.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["thumbnail/api_reve_image_remix.png"]
+      },
+      {
+        "name": "gsl_starter_1_1",
+        "title": "1.1 Débutant – Texte vers image",
+        "description": "Apprenez les bases de la génération d'images dans ComfyUI — chargez un modèle, rédigez des invites et générez votre première image.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Image", "Texte vers Image"],
+        "models": ["SD1.5"],
+        "date": "2026-02-12",
+        "openSource": true,
+        "includeOnDistributions": ["local"],
+        "size": 2147483648,
+        "usage": 28,
+        "searchRank": 0,
+        "username": "ComfyUI"
+      },
+      {
+        "name": "gsc_starter_1",
+        "title": "1.1 Débutant - Texte vers image",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Apprenez à générer une image, connecter des nœuds, exécuter un flux de travail et télécharger une image à l'aide de Z-Image Turbo.",
+        "models": ["Z-Image-Turbo"],
+        "date": "2026-02-11",
+        "searchRank": 3,
+        "includeOnDistributions": ["cloud"],
+        "size": 20723217203,
+        "usage": 260,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 76,
+              "nodeType": "SaveImage",
+              "file": "gsc_starter_1_output.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "tags": ["Image", "Texte vers Image"],
+        "openSource": true,
+        "username": "ComfyUI",
+        "thumbnail": ["output/gsc_starter_1_output.png"]
+      },
+      {
+        "name": "gsl_starter_1_2",
+        "title": "1.2 Starter – Image vers vidéo",
+        "description": "Apprenez à charger des images, générer une vidéo et comment trouver un nœud avec Wan 2.2",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Vidéo", "Vidéo première-dernière image"],
+        "models": ["Wan2.2"],
+        "date": "2026-02-10",
+        "openSource": true,
+        "includeOnDistributions": ["local"],
+        "size": 36829344563,
+        "usage": 28,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 122,
+              "nodeType": "LoadImage",
+              "file": "gs2_image1.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 124,
+              "nodeType": "LoadImage",
+              "file": "gs2_image2.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 126,
+              "nodeType": "LoadImage",
+              "file": "gs2_image3.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 130,
+              "nodeType": "LoadImage",
+              "file": "gs2_image4.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "gsc_starter_2",
+        "title": "1.2 Débutant - Image vers vidéo",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Apprenez à charger des images, à Générer une Vidéo et à trouver un nœud en utilisant Wan 2.2.",
+        "models": ["Wan2.2", "Wan"],
+        "date": "2026-02-09",
+        "searchRank": 3,
+        "includeOnDistributions": ["cloud"],
+        "size": 0,
+        "requiresCustomNodes": ["comfyui_essentials"],
+        "usage": 33,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 213,
+              "nodeType": "LoadImage",
+              "file": "gs2_image1.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 214,
+              "nodeType": "LoadImage",
+              "file": "gs2_image2.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 215,
+              "nodeType": "LoadImage",
+              "file": "gs2_image3.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 217,
+              "nodeType": "LoadImage",
+              "file": "gs2_image4.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "tags": ["Vidéo", "Vidéo première-dernière image"]
+      },
+      {
+        "name": "gsl_starter_1_3",
+        "title": "1.3 Débutant – Photographie de produit",
+        "description": "Apprenez à rallumer un produit, entrer dans un sous-graphe, débypasser un nœud à l'aide de Qwen Image Edit.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Image", "Édition d'image"],
+        "models": ["Flux.2 Klein"],
+        "date": "2026-02-08",
+        "openSource": true,
+        "includeOnDistributions": ["local"],
+        "size": 12455405158,
+        "usage": 38,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "gsc3_landscape.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 7,
+              "nodeType": "LoadImage",
+              "file": "gsc3_car.jpeg",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveImage",
+              "file": "gsl_starter_1_2.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["output/gsl_starter_1_2.png"]
+      },
+      {
+        "name": "gsc_starter_3",
+        "title": "1.3 Débutant : Photo produit",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Apprenez à créer une photographie de produit avec des entrées d'image, à entrer dans un sous-graphe, à débypasser un nœud et à découvrir les nœuds partenaires à l'aide de Nano Banana Pro.",
+        "models": ["Nano Banana Pro", "Google"],
+        "date": "2026-02-07",
+        "searchRank": 3,
+        "includeOnDistributions": ["cloud"],
+        "size": 0,
+        "requiresCustomNodes": ["comfyui-kjnodes", "comfyui_essentials"],
+        "usage": 30,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "gsc3_landscape.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 7,
+              "nodeType": "LoadImage",
+              "file": "gsc3_car.jpeg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "tags": ["API", "Image", "Édition d'image"]
+      },
+      {
+        "name": "gsc_creator_2_1",
+        "title": "2.1 Créateur - Bases de la Diffusion",
+        "description": "Apprenez les bases de la diffusion avec Z-Image-Turbo.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Texte vers Image"],
+        "models": ["Z-Image-Turbo"],
+        "date": "2026-02-06",
+        "openSource": true,
+        "includeOnDistributions": ["cloud"],
+        "size": 20723217203,
+        "usage": 36,
+        "searchRank": 0,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 100,
+              "nodeType": "SaveImage",
+              "file": "gsc_creator_2_1.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["output/gsc_creator_2_1.png"]
+      },
+      {
+        "name": "gsl_creator_2",
+        "title": "2.2 Creator - Image Editing",
+        "description": "Chargez une image, dessinez un masque sur la zone à modifier et saisissez un prompt. Générez une nouvelle image où seule la région masquée est redessinée selon votre prompt.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["Restauration"],
+        "models": ["Z-Image-Turbo"],
+        "date": "2026-02-05",
+        "openSource": true,
+        "includeOnDistributions": ["local"],
+        "size": 27380416512,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 137,
+              "nodeType": "LoadImage",
+              "file": "old_school_style_girl.png",
+              "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "gsc_creator_2_2",
+        "title": "2.2 Créateur - Guide de Diffusion",
+        "description": "Apprenez à guider la diffusion pour une édition d'image précise avec inpainting et ControlNet à l'aide de Z Image Turbo.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["Restauration", "Image"],
+        "models": ["Z-Image-Turbo"],
+        "date": "2026-02-04",
+        "openSource": true,
+        "includeOnDistributions": ["cloud"],
+        "size": 27380416512,
+        "usage": 41,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 107,
+              "nodeType": "LoadImage",
+              "file": "gsc_creator_2_2_input.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 100,
+              "nodeType": "SaveImage",
+              "file": "gsc_creator_2_2_output.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["input/gsc_creator_2_2_input.png", "output/gsc_creator_2_2_output.png"]
+      },
+      {
+        "name": "gsc_creator_2_3",
+        "title": "2.3 Créateur : Agrandissement et analyse d'image",
+        "description": "Apprenez à agrandir une image et à générer automatiquement un prompt à l'aide de Z Image Turbo.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["Image", "Agrandissement d'image"],
+        "models": ["Z-Image-Turbo"],
+        "date": "2026-02-03",
+        "openSource": true,
+        "includeOnDistributions": ["cloud"],
+        "size": 20723217203,
+        "usage": 92,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 132,
+              "nodeType": "LoadImage",
+              "file": "dragon_fruit_cream.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 143,
+              "nodeType": "SaveImage",
+              "file": "gsc_creator_2_3.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["input/dragon_fruit_cream.png", "output/gsc_creator_2_3.png"]
+      },
+      {
+        "name": "gsc_advanced_3_1",
+        "title": "3.1 Avancé : Vidéo Multi-prise",
+        "description": "Apprenez à créer une vidéo UGC avec votre personnage et produit en mode application.",
+        "mediaType": "image",
+        "includeOnDistributions": ["cloud"],
+        "mediaSubtype": "webp",
+        "tags": ["API", "Image vers Vidéo", "Vidéo"],
+        "models": ["Kling 3.0", "Nano Banana 2"],
+        "logos": [
+          {
+            "provider": ["Google", "Kling"]
+          }
+        ],
+        "date": "2026-02-02",
+        "openSource": false,
+        "size": 0,
+        "usage": 77,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 483,
+              "nodeType": "LoadImage",
+              "file": "close_up_portrait.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 1185,
+              "nodeType": "LoadImage",
+              "file": "product_photo.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 1237,
+              "nodeType": "SaveVideo",
+              "file": "gsc_advanced_3_1.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": ["output/gsc_advanced_3_1.mp4"]
+      },
+      {
+        "name": "gsc_advanced_3_2",
+        "title": "3.2 Avancé : Contrôle de la génération vidéo",
+        "description": "Apprenez à contrôler une Vidéo avec Pose Estimation et Wan Animate.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["Vidéo", "Texte vers Vidéo"],
+        "models": ["wan2.2 Animate"],
+        "date": "2026-02-01",
+        "openSource": true,
+        "size": 28346784154,
+        "usage": 12,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "includeOnDistributions": ["cloud"],
+        "requiresCustomNodes": ["comfyui_controlnet_aux"],
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 420,
+              "nodeType": "LoadVideo",
+              "file": "gsc_input_video_3_2.mp4",
+              "mediaType": "video"
+            },
+            {
+              "nodeId": 479,
+              "nodeType": "LoadImage",
+              "file": "gsc_input_image_3_2.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 471,
+              "nodeType": "SaveVideo",
+              "file": "gsc_advanced_3_2.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": ["output/gsc_advanced_3_2.mp4"]
+      },
+      {
+        "name": "01_get_started_text_to_image",
+        "title": "texte vers image",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Générez des images à partir d'invites textuelles avec le modèle z-image-turbo",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/image/z-image/z-image-turbo",
+        "tags": ["Image", "Texte vers Image"],
+        "models": ["Z-Image-Turbo"],
+        "date": "2025-10-17",
+        "size": 20830591386,
+        "usage": 68,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 60,
+              "nodeType": "SaveImage",
+              "file": "01_get_started_text_to_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "openSource": true,
+        "searchRank": 0,
+        "thumbnail": ["output/01_get_started_text_to_image.png"]
+      },
+      {
+        "name": "02_qwen_Image_edit_subgraphed",
+        "title": "Édition d'image",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Éditez vos images avec Qwen-Image-Edit",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit",
+        "tags": ["ControlNet", "Édition d'image"],
+        "models": ["Qwen-Image-Edit"],
+        "date": "2025-10-17",
+        "size": 31782757990,
+        "usage": 154,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 78,
+              "nodeType": "LoadImage",
+              "file": "02_qwen_Image_edit_subgraphed_input_image.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 60,
+              "nodeType": "SaveImage",
+              "file": "02_qwen_Image_edit_subgraphed.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnailVariant": "compareSlider",
+        "openSource": true,
+        "searchRank": 0,
+        "thumbnail": ["input/02_qwen_Image_edit_subgraphed_input_image.png", "output/02_qwen_Image_edit_subgraphed.png"]
+      },
+      {
+        "name": "03_video_wan2_2_14B_i2v_subgraphed",
+        "title": "image vers vidéo",
+        "description": "Générer des vidéos à partir d'une image d'entrée en utilisant Wan2.2 14B",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/video/wan/wan2_2",
+        "tags": ["Image vers Vidéo", "Vidéo"],
+        "models": ["Wan", "Wan2.2"],
+        "date": "2025-10-17",
+        "size": 38010460570,
+        "usage": 1722,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 97,
+              "nodeType": "LoadImage",
+              "file": "03_video_wan2_2_14B_i2v_subgraphed_input_image.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 108,
+              "nodeType": "SaveVideo",
+              "file": "03_video_wan2_2_14B_i2v_subgraphed.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "openSource": true,
+        "searchRank": 0,
+        "thumbnail": ["output/03_video_wan2_2_14B_i2v_subgraphed.mp4"]
+      },
+      {
+        "name": "04_hunyuan_3d_2.1_subgraphed",
+        "title": "image vers 3D",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Générez des modèles 3D à partir d'une seule image avec Hunyuan3D 2.0.",
+        "tags": ["Image en 3D", "3D"],
+        "models": ["Hunyuan3D"],
+        "date": "2025-10-17",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/3d/hunyuan3D-2",
+        "size": 4939212390,
+        "usage": 368,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "04_hunyuan_3d_2.1_subgraphed_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "openSource": true,
+        "searchRank": 0
+      },
+      {
+        "name": "05_audio_ace_step_1_t2a_song_subgraphed",
+        "title": "Texte en audio",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Générez de l'audio à partir d'invites textuelles avec ACE-Step v1",
+        "tags": ["Audio", "Texte vers Audio"],
+        "models": ["ACE-Step"],
+        "date": "2025-10-17",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/audio/ace-step/ace-step-v1",
+        "size": 7730941133,
+        "usage": 9,
+        "username": "ComfyUI",
+        "openSource": true,
+        "searchRank": 0
+      },
+      {
+        "name": "default",
+        "title": "Génération d'images",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Générer des images à partir de prompts textuels.",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/basic/text-to-image",
+        "tags": ["Texte vers Image", "Image"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 2147483648,
+        "usage": 341,
+        "username": "ComfyUI",
+        "openSource": true,
+        "searchRank": 0
+      },
+      {
+        "name": "api_openai_dall_e_2_inpaint",
+        "title": "OpenAI: Dall-E 2 Inpainting",
+        "description": "Modifiez des images en utilisant l'inpainting avec l'API OpenAI Dall-E 2.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["Restauration", "Image", "API"],
+        "models": ["OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/dall-e-2",
+        "openSource": false,
+        "size": 0,
+        "usage": 7,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 19,
+              "nodeType": "LoadImage",
+              "file": "api_openai_dall_e_2_inpaint_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.30"
+      },
+      {
+        "name": "api_openai_dall_e_2_t2i",
+        "title": "OpenAI: Dall-E 2 texte vers image",
+        "description": "Générer des images à partir de prompts textuels en utilisant l'API OpenAI Dall-E 2.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "Image", "Texte vers Image"],
+        "models": ["OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/dall-e-2",
+        "openSource": false,
+        "size": 0,
+        "usage": 6,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 20,
+              "nodeType": "SaveImage",
+              "file": "api_openai_dall_e_2_t2i.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "OpenAI"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_openai_dall_e_2_t2i.png"],
+        "minComfyUIVersion": "0.3.30"
+      },
+      {
+        "name": "api_openai_dall_e_3_t2i",
+        "title": "OpenAI: Dall-E 3 texte vers image",
+        "description": "Générer des images à partir de prompts textuels en utilisant l'API OpenAI Dall-E 3.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "Image", "Texte vers Image"],
+        "models": ["OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/dall-e-3",
+        "openSource": false,
+        "size": 0,
+        "usage": 10,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 24,
+              "nodeType": "SaveImage",
+              "file": "api_openai_dall_e_3_t2i.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "OpenAI"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_openai_dall_e_3_t2i.png"],
+        "minComfyUIVersion": "0.3.30"
+      },
+      {
+        "name": "api_openai_image_1_inpaint",
+        "title": "OpenAI: GPT-Image-1 Inpainting",
+        "description": "Modifiez des images en utilisant l'inpainting avec l'API OpenAI GPT Image 1.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["Restauration", "Image", "API"],
+        "models": ["GPT-Image-1", "OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/gpt-image-1",
+        "openSource": false,
+        "size": 0,
+        "usage": 40,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 29,
+              "nodeType": "LoadImage",
+              "file": "api_openai_image_1_input_image_mask.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.30"
+      },
+      {
+        "name": "api_openai_image_1_i2i",
+        "title": "OpenAI: GPT-Image-1 Image vers Image",
+        "description": "Générer des images à partir d'images d'entrée en utilisant l'API OpenAI GPT Image 1.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["Image", "API", "Édition d'image"],
+        "models": ["GPT-Image-1", "OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/gpt-image-1",
+        "openSource": false,
+        "size": 0,
+        "usage": 106,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 14,
+              "nodeType": "LoadImage",
+              "file": "api_openai_image_1_input_image.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.30"
+      },
+      {
+        "name": "api_openai_image_1_multi_inputs",
+        "title": "OpenAI: GPT-Image-1 Multi Entrées",
+        "description": "Générer des images à partir de plusieurs entrées en utilisant l'API OpenAI GPT Image 1.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["Texte vers Image", "Image", "API"],
+        "models": ["GPT-Image-1", "OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/gpt-image-1",
+        "openSource": false,
+        "size": 0,
+        "usage": 13,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "api_openai_image_1_hat.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "api_openai_image_1_input_image.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.23.0"
+      },
+      {
+        "name": "api_openai_image_1_t2i",
+        "title": "OpenAI : GPT-Image-1 texte vers image",
+        "description": "Générer des images à partir de prompts textuels en utilisant l'API OpenAI GPT Image 1.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "Image", "Texte vers Image"],
+        "models": ["GPT-Image-1", "OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/gpt-image-1",
+        "openSource": false,
+        "size": 0,
+        "usage": 15,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 14,
+              "nodeType": "SaveImage",
+              "file": "api_openai_image_1_t2i.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "OpenAI"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_openai_image_1_t2i.png"],
+        "minComfyUIVersion": "0.3.30"
+      }
+    ]
+  },
+  {
+    "moduleName": "default",
+    "type": "video",
+    "category": "Type de génération",
+    "icon": "icon-[lucide--film]",
+    "title": "Vidéo",
+    "templates": [
+      {
+        "name": "api_pika_i2v",
+        "title": "Pika: Image vers Vidéo",
+        "description": "Generate smooth animated videos from single static images using Pika AI.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Image vers vidéo", "Vidéo", "API"],
+        "models": ["Pika"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0
+      },
+      {
+        "name": "api_pika_scene",
+        "title": "Pika Scenes: Images vers Vidéo",
+        "description": "Generate videos that incorporate multiple input images using Pika Scenes.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Image vers vidéo", "Vidéo", "API"],
+        "models": ["Pika"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0
+      },
+      {
+        "name": "mochi_text_to_video_example",
+        "title": "Mochi Texte vers Vidéo",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Générer des vidéos à partir de prompts textuels en utilisant le modèle Mochi.",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/mochi/",
+        "tags": ["Texte vers vidéo", "Vidéo"],
+        "models": ["Mochi"],
+        "date": "2025-03-01",
+        "size": 30762703258
+      },
+      {
+        "name": "image_to_video",
+        "title": "SVD Image vers Vidéo",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Générer des vidéos à partir d'images fixes.",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/video/#image-to-video",
+        "tags": ["Image vers vidéo", "Vidéo"],
+        "models": ["SVD", "Stability"],
+        "date": "2025-03-01",
+        "size": 9556302234
+      },
+      {
+        "name": "api_moonvalley_image_to_video",
+        "title": "Moonvalley: Image vers Vidéo",
+        "description": "Generate cinematic, 1080p videos with an image through a model trained exclusively on licensed data.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Image vers Vidéo", "Vidéo", "API"],
+        "models": ["Moonvalley"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 4,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 29,
+              "nodeType": "LoadImage",
+              "file": "api_moonvalley_image_to_video_input_image.jpg",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 27,
+              "nodeType": "SaveVideo",
+              "file": "",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_moonvalley_video_to_video_motion_transfer",
+        "title": "Moonvalley: Transfert de Mouvement",
+        "description": "Apply motion from one video to another.",
+        "mediaType": "image",
+        "thumbnailVariant": "hoverDissolve",
+        "mediaSubtype": "webp",
+        "tags": ["Vidéo vers Vidéo", "Vidéo", "API"],
+        "models": ["Moonvalley"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 4,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 31,
+              "nodeType": "LoadVideo",
+              "file": "api_moonvalley_video_to_video_motion_transfer_input_video.mp4",
+              "mediaType": "video"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 32,
+              "nodeType": "SaveVideo",
+              "file": "",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_moonvalley_video_to_video_pose_control",
+        "title": "Moonvalley: Contrôle de Pose",
+        "description": "Apply human pose and movement from one video to another.",
+        "mediaType": "image",
+        "thumbnailVariant": "hoverDissolve",
+        "mediaSubtype": "webp",
+        "tags": ["Vidéo vers Vidéo", "Vidéo", "API"],
+        "models": ["Moonvalley"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 7,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 31,
+              "nodeType": "LoadVideo",
+              "file": "api_moonvalley_video_to_video_pose_control_input_video.mp4",
+              "mediaType": "video"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 32,
+              "nodeType": "SaveVideo",
+              "file": "",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_moonvalley_text_to_video",
+        "title": "Moonvalley: Texte vers Vidéo",
+        "description": "Generate cinematic, 1080p videos from text prompts through a model trained exclusively on licensed data.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Texte vers Vidéo", "Vidéo", "API"],
+        "models": ["Moonvalley"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 2,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 27,
+              "nodeType": "SaveVideo",
+              "file": "",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_openai_sora_video",
+        "title": "Sora 2: Texte et Image vers Vidéo",
+        "description": "Génération vidéo Sora-2 et Sora-2 Pro d'OpenAI avec audio synchronisé.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Image vers Vidéo", "Texte vers Vidéo", "API"],
+        "models": ["OpenAI"],
+        "date": "2025-10-08",
+        "openSource": false,
+        "size": 0,
+        "usage": 89,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 12,
+              "nodeType": "LoadImage",
+              "file": "api_openai_sora_video_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_runway_first_last_frame",
+        "title": "Runway: Première et dernière frame en Vidéo",
+        "description": "Generate smooth video transitions between two keyframes with Runway's precision.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Vidéo", "API", "Vidéo première-dernière image"],
+        "models": ["Runway"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 33,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 10,
+              "nodeType": "LoadImage",
+              "file": "api_runway_first_last_frame_first_frame.jpg",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 11,
+              "nodeType": "LoadImage",
+              "file": "api_runway_first_last_frame_last_frame.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_runway_gen3a_turbo_image_to_video",
+        "title": "Runway: Gen3a Turbo image vers vidéo",
+        "description": "Generate cinematic videos from static images using Runway Gen3a Turbo.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Image vers Vidéo", "Vidéo", "API"],
+        "models": ["Runway"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 57,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "api_runway_gen3a_turbo_image_to_video_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_kling_flf",
+        "title": "Kling: FLF2V",
+        "description": "Générer des vidéos en contrôlant les première et dernière images.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Vidéo", "API", "Vidéo première-dernière image"],
+        "models": ["Kling", "Kling 1.6"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 33,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 40,
+              "nodeType": "LoadImage",
+              "file": "api_kling_flf_first_frame.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 42,
+              "nodeType": "LoadImage",
+              "file": "api_kling_flf_last_frame.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_kling_i2v",
+        "title": "Kling2.0: image vers vidéo",
+        "description": "Générez des vidéos avec une excellente adhérence au prompt pour les actions, les expressions et les mouvements de caméra en utilisant Kling.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Image vers Vidéo", "Vidéo", "API"],
+        "models": ["Kling", "Kling 2.0"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 121,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 40,
+              "nodeType": "LoadImage",
+              "file": "api_kling_i2v_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_kling_dual_characters_effects",
+        "title": "Kling : Effet de Personnage Double",
+        "description": "Téléchargez deux images de personnages côte à côte. Générez une vidéo dans laquelle les personnages s'embrassent, s'étreignent ou forment ensemble un geste en forme de cœur.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "Vidéo"],
+        "models": ["Kling 1.6", "Kling"],
+        "logos": [
+          {
+            "provider": "Kling"
+          }
+        ],
+        "date": "2026-03-02",
+        "openSource": false,
+        "size": 0,
+        "usage": 11,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 13,
+              "nodeType": "LoadImage",
+              "file": "deep_curl_portrait.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 14,
+              "nodeType": "LoadImage",
+              "file": "blue_tone_woman.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 17,
+              "nodeType": "SaveVideo",
+              "file": "api_kling_dual_characters_effects.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["output/api_kling_dual_characters_effects.mp4"]
+      },
+      {
+        "name": "api_kling_effects",
+        "title": "Kling: Effets Vidéo",
+        "description": "Générer des vidéos dynamiques en appliquant des effets visuels aux images en utilisant Kling.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Vidéo", "API"],
+        "models": ["Kling", "Kling 1.6"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 1,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "api_kling_effects_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_hailuo_minimax_i2v",
+        "title": "MiniMax: image vers vidéo",
+        "description": "Generate refined videos from images and text with CGI integration using MiniMax.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Image vers Vidéo", "Vidéo", "API"],
+        "models": ["MiniMax"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 6,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "api_hailuo_minimax_i2v_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_hailuo_minimax_t2v",
+        "title": "MiniMax: texte vers vidéo",
+        "description": "Generate high-quality videos directly from text prompts. Explore MiniMax's advanced AI capabilities to create diverse visual narratives with professional CGI effects and stylistic elements to bring your descriptions to life.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Texte vers Vidéo", "Vidéo", "API"],
+        "models": ["MiniMax"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 8,
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_hailuo_minimax_video",
+        "title": "MiniMax: Vidéo",
+        "description": "Générez des vidéos de haute qualité à partir de prompts textuels avec un contrôle optionnel de la première image à l'aide du modèle MiniMax Hailuo-02. Prend en charge plusieurs résolutions (768P/1080P) et durées (6/10s) avec une optimisation intelligente des prompts.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "Texte vers Vidéo", "Vidéo"],
+        "models": ["MiniMax"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 6,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 13,
+              "nodeType": "LoadImage",
+              "file": "api_hailuo_minimax_video_first_frame.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 14,
+              "nodeType": "SaveVideo",
+              "file": "api_hailuo_minimax_video.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "MiniMax"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_hailuo_minimax_video.mp4"]
+      },
+      {
+        "name": "api_ltxv_image_to_video",
+        "title": "LTX-2: image vers vidéo",
+        "description": "Transformez des images statiques en vidéos dynamiques avec LTX-2 Pro. Générez des séquences cinématographiques avec mouvement naturel, audio synchronisé et prise en charge jusqu'à 4K à 50 ips.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Image vers Vidéo", "Vidéo", "API"],
+        "models": ["LTX-2", "Lightricks"],
+        "date": "2025-10-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 177,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 47,
+              "nodeType": "LoadImage",
+              "file": "api_ltxv_image_to_video_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_ltxv_text_to_video",
+        "title": "LTX-2: Texte vers vidéo",
+        "description": "Générez des vidéos de haute qualité à partir de suggestions textuelles avec Lightricks LTX-2 et audio synchronisé. Prise en charge jusqu'à 4K à 50fps avec les modes Rapide, Pro et Ultra pour divers besoins de production.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Texte vers Vidéo", "Vidéo", "API"],
+        "models": ["LTX-2", "Lightricks"],
+        "date": "2025-10-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 27,
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_kling_avatar2",
+        "title": "Kling : Avatar 2.0",
+        "description": "Téléchargez un portrait et un fichier audio pour générer une vidéo d'avatar parlant avec des mouvements de lèvres synchronisés et des expressions faciales naturelles.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Synchronisation labiale", "API"],
+        "models": ["Kling"],
+        "logos": [
+          {
+            "provider": "Kling"
+          }
+        ],
+        "date": "2026-02-26",
+        "openSource": false,
+        "size": 0,
+        "usage": 17,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "woman_in_red.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadAudio",
+              "file": "kling_avatar_input.mp3",
+              "mediaType": "audio"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 5,
+              "nodeType": "SaveVideo",
+              "file": "api_kling_avatar2.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["output/api_kling_avatar2.mp4"]
+      },
+      {
+        "name": "api_veo2_i2v",
+        "title": "Veo2: image vers vidéo",
+        "description": "Générer des vidéos à partir d'images à l'aide de l'API Google Veo2.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Image vers Vidéo", "Vidéo", "API"],
+        "models": ["Veo", "Google"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 19,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 61,
+              "nodeType": "LoadImage",
+              "file": "api_veo2_i2v_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.32"
+      },
+      {
+        "name": "api_veo3",
+        "title": "Veo3 : image vers vidéo",
+        "description": "Générez des vidéos de haute qualité de 8 secondes à partir de prompts textuels ou d'images à l'aide de l'API Veo 3 avancée de Google. Comprend la génération audio, l'amélioration des prompts et des options de modèle double pour la vitesse ou la qualité.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "Image vers Vidéo", "Texte vers Vidéo"],
+        "models": ["Google", "Veo"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 67,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 11,
+              "nodeType": "LoadImage",
+              "file": "api_veo3_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "searchRank": 0,
+        "minComfyUIVersion": "0.3.49"
+      },
+      {
+        "name": "api_luma_i2v",
+        "title": "Luma: image vers vidéo",
+        "description": "Transformez des images statiques en animations magiques de haute qualité, instantanément.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Image vers Vidéo", "Vidéo", "API"],
+        "models": ["Luma"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 11,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 9,
+              "nodeType": "LoadImage",
+              "file": "api_luma_i2v_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.32"
+      },
+      {
+        "name": "api_luma_t2v",
+        "title": "Luma: texte vers vidéo",
+        "description": "High-quality videos can be generated using simple prompts.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Texte vers Vidéo", "Vidéo", "API"],
+        "models": ["Luma"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 1,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.32"
+      },
+      {
+        "name": "api_bytedance_seedance1_5_image_to_video",
+        "title": "Seedance 1.5 Pro : image vers vidéo",
+        "description": "Transformez des images en personnages vivants avec la parole, le mouvement et des effets sonores synchronisés grâce à seedance1.5 Pro.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "Image vers Vidéo"],
+        "models": ["Seedance"],
+        "date": "2026-01-19",
+        "openSource": false,
+        "size": 0,
+        "usage": 261,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "young_baseball_player.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 9,
+              "nodeType": "SaveVideo",
+              "file": "api_bytedance_seedance1_5_image_to_video.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "ByteDance"
+          }
+        ],
+        "thumbnail": ["output/api_bytedance_seedance1_5_image_to_video.mp4"],
+        "minComfyUIVersion": "0.3.58"
+      },
+      {
+        "name": "api_bytedance_seedance1_5_flf2v",
+        "title": "Seedance 1.5 Pro: FLF2V",
+        "description": "Téléversez un frame de début et un frame de fin, et Seedance 1.5 Pro génère automatiquement une transition vidéo lisse avec un audio synchronisé entre eux.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Vidéo première-dernière image", "Image vers Vidéo", "API"],
+        "models": ["ByteDance", "Seedance"],
+        "date": "2026-01-19",
+        "openSource": false,
+        "size": 0,
+        "usage": 23,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "dancing_capybara.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 11,
+              "nodeType": "LoadImage",
+              "file": "dj_capybara.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.58"
+      },
+      {
+        "name": "api_bytedance_seedance1_5_text_to_video",
+        "title": "Seedance1.5 Pro : texte vers vidéo",
+        "description": "Créez des histoires audiovisuelles complètes à partir de texte avec des voix, de la musique et des effets sonores synchronisés.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "Texte vers Vidéo"],
+        "models": ["Seedance"],
+        "date": "2026-01-19",
+        "openSource": false,
+        "usage": 18,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.58"
+      }
+    ]
+  },
+  {
+    "moduleName": "default",
+    "type": "3d",
+    "category": "Type de génération",
+    "icon": "icon-[lucide--box]",
+    "title": "Modèle 3D",
+    "templates": [
+      {
+        "name": "api_hunyuan3d_texture_edit",
+        "title": "Hunyuan3D: 3D Texture Edit",
+        "description": "Upload a 3D model and input a text prompt to edit its material texture. Generate an updated 3D model with the modified texture applied.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "Modèle 3D"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-02-13",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0
+      }
+    ]
+  },
+  {
+    "moduleName": "default",
+    "type": "audio",
+    "category": "Type de génération",
+    "icon": "icon-[lucide--volume-2]",
+    "title": "Audio",
+    "templates": [
+      {
+        "name": "api_stability_ai_audio_to_audio",
+        "title": "Stable Audio 2.5 : Audio vers Audio",
+        "description": "Transformez de l'audio en de nouvelles compositions avec Stable Audio 2.5. Téléversez un audio et l'IA crée des pistes complètes.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "Audio", "Audio vers Audio"],
+        "date": "2025-09-09",
+        "models": ["Stability", "Stable Audio"],
+        "openSource": false,
+        "size": 0,
+        "usage": 93,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 11,
+              "nodeType": "LoadAudio",
+              "file": "api_stability_ai_audio_to_audio_input_audio.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "searchRank": 0,
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_stability_ai_text_to_audio",
+        "title": "Stable Audio 2.5 : Texte vers audio",
+        "description": "Générez de la musique à partir de texte avec Stable Audio 2.5. Créez des pistes de plusieurs minutes en quelques secondes.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "Audio", "Texte vers Audio"],
+        "date": "2025-09-09",
+        "models": ["Stability", "Stable Audio"],
+        "openSource": false,
+        "size": 0,
+        "usage": 15,
+        "logos": [
+          {
+            "provider": "Stability"
+          }
+        ],
+        "searchRank": 0,
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_stability_ai_audio_inpaint",
+        "title": "Stability Audio 2.5 : Restauration Audio",
+        "description": "Complétez ou prolongez des pistes audio avec Stable Audio 2.5. Téléversez un audio et l'IA génère le reste.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "Audio", "Audio vers Audio"],
+        "date": "2025-09-09",
+        "models": ["Stability", "Stable Audio"],
+        "openSource": false,
+        "size": 0,
+        "usage": 18,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 11,
+              "nodeType": "LoadAudio",
+              "file": "api_stability_ai_audio_inpaint_input_audio.wav",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "logos": [
+          {
+            "provider": "Stability"
+          }
+        ],
+        "searchRank": 0,
+        "username": "ComfyUI"
+      }
+    ]
+  }
+]

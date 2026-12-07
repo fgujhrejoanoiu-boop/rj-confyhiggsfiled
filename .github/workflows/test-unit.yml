@@ -1,0 +1,47 @@
+name: Unit Tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        lfs: true
+    - name: Set up Python      
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Install requirements
+      run: |
+        python -m pip install --upgrade pip
+        pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+        pip install -r requirements.txt
+        scripts/install_vendored.sh
+    - name: Run Unit Tests
+      id: pytest
+      run: |
+        pip install -r tests-unit/requirements.txt
+        python -m pytest -q -o addopts= --junitxml="$RUNNER_TEMP/unit-tests.xml" tests-unit
+    - name: Report failing test names
+      if: failure() && steps.pytest.outcome == 'failure'
+      run: |
+        python - "$RUNNER_TEMP/unit-tests.xml" <<'PY'
+        import sys
+        from pathlib import Path
+        from xml.etree import ElementTree
+
+        result = Path(sys.argv[1])
+        if result.is_file():
+            for case in ElementTree.parse(result).iter("testcase"):
+                if case.find("failure") is not None or case.find("error") is not None:
+                    name = f"{case.get('classname', '')}.{case.get('name', '')}"
+                    name = name.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                    print(f"::error::Unit test failed: {name}")
+        else:
+            print("::error::Pytest exited before writing the JUnit report")
+        PY

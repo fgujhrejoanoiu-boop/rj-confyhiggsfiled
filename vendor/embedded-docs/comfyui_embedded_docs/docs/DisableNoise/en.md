@@ -1,0 +1,20 @@
+# DisableNoise
+
+This node provides an empty noise configuration that disables noise generation during sampling. It outputs a special noise object containing no noise data, so any node connected to it skips noise-related operations. It is also searchable under the alias "zero noise".
+
+## Inputs
+
+| Parameter | Description | Data Type | Required | Range |
+| --- | --- | --- | --- | --- |
+| *No input parameters* | This node does not require any input parameters. | - | - | - |
+
+## Outputs
+
+| Output Name | Description | Data Type |
+| --- | --- | --- |
+| `NOISE` | Returns an empty noise configuration that can be used to disable noise generation in sampling processes. | NOISE |
+
+> This documentation was AI-generated. If you find any errors or have suggestions for improvement, please feel free to contribute! [Edit on GitHub](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/DisableNoise/en.md)
+
+---
+**Source fingerprint (SHA-256):** `b9edcda655dab3196233b6c66fdb41eb0585b153616b793016d532992b922934`

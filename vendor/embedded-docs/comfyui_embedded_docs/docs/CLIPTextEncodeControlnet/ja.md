@@ -1,0 +1,24 @@
+# CLIPテキストエンコードコントロールネット
+
+CLIP Text Encode (Controlnet) ノードは、CLIP モデルでテキストプロンプトをエンコードし、得られたテキストエンコーディングを既存の conditioning データに追加します。各 conditioning エントリ内に controlnet クロスアテンションパラメータとしてテキスト埋め込みを保存するため、返される conditioning にはその追加の controlnet 情報が含まれます。
+
+## 入力
+
+| パラメータ | 説明 | データ型 | 必須 | 範囲 |
+| --- | --- | --- | --- | --- |
+| `クリップ` | テキストのトークン化とエンコードに使用される CLIP モデル | CLIP | はい | - |
+| `コンディショニング` | CLIP テキストエンコーディングと組み合わせる既存の conditioning データ | CONDITIONING | はい | - |
+| `テキスト` | CLIP モデルで処理するテキストプロンプト。複数行テキストと動的プロンプトをサポートします | STRING | はい | - |
+
+**注記:** このノードが機能するには、3つの入力（`clip`、`conditioning`、`text`）すべてが必須です。`text` 入力は、柔軟なテキスト処理のために複数行テキストと動的プロンプトをサポートします。このノードはソースコード内で実験的としてマークされています。
+
+## 出力
+
+| 出力名 | 説明 | データ型 |
+| --- | --- | --- |
+| `CONDITIONING` | CLIP テキストエンコーディングから得られる controlnet クロスアテンションパラメータ（`cross_attn_controlnet` および `pooled_output_controlnet`）が追加された、拡張済みの conditioning データ | CONDITIONING |
+
+> このドキュメントは AI によって生成されました。エラーを見つけた場合や改善のご提案がある場合は、ぜひ貢献してください！ [GitHub で編集](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/CLIPTextEncodeControlnet/ja.md)
+
+---
+**Source fingerprint (SHA-256):** `95a798684ca8734bfff53c7b979b320f6834dc1a9553163d0e567243761000f1`

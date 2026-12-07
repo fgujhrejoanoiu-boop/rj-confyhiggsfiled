@@ -1,0 +1,24 @@
+# Add Noise to Image
+
+The ImageAddNoise node adds random noise to an input image. It uses a specified random seed to generate consistent noise patterns and allows controlling the intensity of the noise effect. The resulting image maintains the same dimensions as the input but with added visual texture.
+
+## Inputs
+
+| Parameter | Description | Data Type | Required | Range |
+| --- | --- | --- | --- | --- |
+| `image` | The input image to which noise will be added | IMAGE | Yes | - |
+| `seed` | The random seed used for creating the noise (default: 0). This parameter supports "control after generate" functionality. | INT | Yes | 0 to 18446744073709551615 |
+| `strength` | Controls the intensity of the noise effect (default: 0.5, step: 0.01) | FLOAT | Yes | 0.0 to 1.0 |
+
+**Note:** Noise values are added to the image and the result is clipped to the 0.0–1.0 range. If the input image has an alpha channel (4 channels), the original alpha channel is preserved unchanged — noise is only applied to the color channels.
+
+## Outputs
+
+| Output Name | Description | Data Type |
+| --- | --- | --- |
+| `image` | The output image with added noise applied | IMAGE |
+
+> This documentation was AI-generated. If you find any errors or have suggestions for improvement, please feel free to contribute! [Edit on GitHub](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/ImageAddNoise/en.md)
+
+---
+**Source fingerprint (SHA-256):** `e6b9815e7c075c7ee97c924c22a92dfef6d9c65b97b6e65b0f9e1c96628f39f2`

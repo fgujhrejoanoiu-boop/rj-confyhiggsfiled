@@ -1,0 +1,29 @@
+.cloud-hero-video::-webkit-media-controls-start-playback-button,
+.cloud-hero-video::-webkit-media-controls-panel {
+  /* stylelint-disable-next-line declaration-no-important */
+  display: none !important;
+  appearance: none;
+}
+@font-face {
+  font-family: 'PP Formula';
+  src: url('./PPFormula-Light-DFEK0tUj.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PP Formula';
+  src: url('./PPFormula-Medium-BrSQKm_M.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PP Formula';
+  src: url('./PPFormula-Semibold-DwQFHh47.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}

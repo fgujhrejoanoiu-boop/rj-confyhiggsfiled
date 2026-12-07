@@ -1,0 +1,22 @@
+# CLIPTextEncodeKandinsky5
+
+CLIP Text Encode (Kandinsky 5) ノードは、Kandinsky 5 モデルで使用するためのテキストプロンプトを準備します。2 つの個別のテキスト入力を受け取り、提供された CLIP モデルでトークン化し、画像生成プロセスを導く単一の conditioning 出力に結合します。
+
+## 入力
+
+| パラメータ | 説明 | データ型 | 必須 | 範囲 |
+| --- | --- | --- | --- | --- |
+| `clip` | テキストプロンプトのトークン化とエンコードに使用する CLIP モデルです。 | CLIP | はい |  |
+| `clip_l` | 主要なテキストプロンプトです。この入力は複数行テキストと動的プロンプトをサポートします。 | STRING | はい |  |
+| `qwen25_7b` | 副次的なテキストプロンプトです。この入力は複数行テキストと動的プロンプトをサポートします。 | STRING | はい |  |
+
+## 出力
+
+| 出力名 | 説明 | データ型 |
+| --- | --- | --- |
+| `CONDITIONING` | 両方のテキストプロンプトから生成された結合済み conditioning データで、画像生成のために Kandinsky 5 モデルへ入力する準備が整っています。 | CONDITIONING |
+
+> このドキュメントは AI によって生成されました。エラーを見つけた場合や改善のご提案がある場合は、ぜひ貢献してください！ [GitHub で編集](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/CLIPTextEncodeKandinsky5/ja.md)
+
+---
+**Source fingerprint (SHA-256):** `d988c47ab9a5f01549a3ae01b365d39e9fa2464bb69ea018ec20151939dcfc56`

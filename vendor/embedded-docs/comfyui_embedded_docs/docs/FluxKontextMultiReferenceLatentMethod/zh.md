@@ -1,0 +1,21 @@
+# FluxKontext多参考潜在方法
+
+FluxKontextMultiReferenceLatentMethod 节点通过在其中存储选定的参考潜变量方法来更新 `conditioning` 数据。存储的方法随后在后续生成步骤中处理参考潜变量时使用。此节点被标记为实验性，属于 Flux 条件系统。
+
+## 输入
+
+| 参数 | 描述 | 数据类型 | 必填 | 范围 |
+| --- | --- | --- | --- | --- |
+| `条件化` | 要使用参考潜变量方法修改的 `conditioning` 数据 | CONDITIONING | 是 | - |
+| `参考潜在方法` | 用于参考潜变量处理的方法。如果选择包含 "uxo" 或 "uso" 的值，则在存储前会将其转换为 "uxo"。此参数标记为高级。 | COMBO | 是 | `"offset"`<br>`"index"`<br>`"uxo/uno"`<br>`"index_timestep_zero"`<br>`"index_timestep_zero_isolated"`<br>`"index_timestep_zero_text_start"` |
+
+## 输出
+
+| 输出名称 | 描述 | 数据类型 |
+| --- | --- | --- |
+| `conditioning` | 应用了参考潜变量方法后的修改后的 `conditioning` 数据 | CONDITIONING |
+
+> 本文档由 AI 生成。如果您发现任何错误或有改进建议，欢迎贡献！ [在 GitHub 上编辑](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/FluxKontextMultiReferenceLatentMethod/zh.md)
+
+---
+**Source fingerprint (SHA-256):** `de2e3d34f9e47a90ff37300489bffef8082eb92deefbc2ce338b17b0d853ac77`

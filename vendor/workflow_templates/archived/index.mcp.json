@@ -1,0 +1,756 @@
+[
+  {
+    "moduleName": null,
+    "type": null,
+    "category": "Video",
+    "icon": null,
+    "title": null,
+    "templates": [
+      {
+        "name": "api_openai_sora_video",
+        "title": "Sora 2: Text & Image to Video",
+        "task": "Image to Video",
+        "model": "OpenAI",
+        "freshness": "established",
+        "usage": 89,
+        "recommend": "low",
+        "description": "Generate videos from text prompts and optional reference images using OpenAI’s Sora-2 or Sora-2 Pro, with synchronized audio. This workflow calls a third-party API; input image size must match desired video dimensions. Execution time depends on server-side response.",
+        "io": {
+          "inputs": ["image: Optional reference image that sets the visual style or starting frame for the video"],
+          "outputs": ["video: Generated video with synchronized audio"]
+        },
+        "capabilities": {
+          "workflow": ["image-to-video", "text-to-video", "api"],
+          "model_options": {
+            "OpenAIVideoSora2": ["sora-2", "sora-2-pro"]
+          }
+        }
+      },
+      {
+        "name": "api_stability_ai_i2i",
+        "title": "Stability AI: Image to Image",
+        "task": "Image Generation",
+        "model": "Stability",
+        "freshness": "established",
+        "usage": 41,
+        "recommend": "not_recommended",
+        "description": "Transform a reference image using Stability AI’s image generation model for image-to-image generation. The workflow takes an input image and text prompt to produce a transformed version, supporting professional editing and style transfer. Execution relies on a third-party API, with run times depending on server-side response.",
+        "io": {
+          "inputs": ["image: Input reference image to transform", "text: Text prompt guiding the image transformation"],
+          "outputs": ["image: Generated transformed image"]
+        },
+        "capabilities": {
+          "workflow": ["api", "image-to-image"]
+        }
+      },
+      {
+        "name": "api_stability_ai_sd3.5_i2i",
+        "title": "Stability AI: SD3.5 Image to Image",
+        "task": "Image Generation",
+        "model": "Stability",
+        "freshness": "established",
+        "usage": 23,
+        "recommend": "not_recommended",
+        "description": "This workflow uses Stability AI’s Stable Diffusion 3.5 via a third‑party API for image‑to‑image generation. It accepts a reference image and text prompt, then produces a new image guided by the input at 1‑megapixel resolution for professional‑grade results.",
+        "io": {
+          "inputs": ["image: Input reference image to guide generation", "text: Text prompt describing the desired output"],
+          "outputs": ["image: Generated output image"]
+        },
+        "capabilities": {
+          "workflow": ["api", "image-to-image"]
+        }
+      },
+      {
+        "name": "api_stability_ai_stable_image_ultra_t2i",
+        "title": "Stability AI: Stable Image Ultra Text to Image",
+        "task": "Text to Image",
+        "model": "Stability",
+        "freshness": "established",
+        "usage": 13,
+        "recommend": "not_recommended",
+        "description": "Generate high-quality 1‑megapixel images from text prompts using Stability AI's Stable Image Ultra model, offering excellent prompt adherence. This workflow takes a text description as input and outputs a high-resolution image via a third‑party API, with response time dependent on server load. Designed for professional text-to-image generation.",
+        "io": {
+          "inputs": ["text: Text prompt describing the desired image"],
+          "outputs": ["image: Generated high-resolution image"]
+        },
+        "capabilities": {
+          "workflow": ["api", "text-to-image"]
+        }
+      },
+      {
+        "name": "api_stability_ai_sd3.5_t2i",
+        "title": "Stability AI: SD3.5 Text to Image",
+        "task": "Text to Image",
+        "model": "Stability",
+        "freshness": "established",
+        "usage": 6,
+        "recommend": "not_recommended",
+        "description": "Generate images from text prompts using Stability AI’s SD3.5 model, with optional image-to-image guidance from a reference image. Produces high-quality outputs at 1 megapixel resolution with strong prompt adherence. This workflow calls a third-party API, so execution time depends on server-side response.",
+        "io": {
+          "inputs": ["text: Text prompt describing the desired image", "image: Optional reference image for image-to-image guidance"],
+          "outputs": ["image: Generated output image"]
+        },
+        "capabilities": {
+          "workflow": ["api", "text-to-image"]
+        }
+      },
+      {
+        "name": "api_ideogram_v3_t2i",
+        "title": "Ideogram V3: Text to Image",
+        "task": "Text to Image",
+        "model": "Ideogram",
+        "freshness": "established",
+        "usage": 87,
+        "recommend": "low",
+        "description": "Generate professional-quality images from text prompts using the Ideogram V3 API. This text-to-image workflow accepts a descriptive text input and returns a generated image with strong prompt alignment, photorealism, and accurate text rendering. Execution relies on a third-party API; response time depends on server-side processing.",
+        "io": {
+          "inputs": ["text: Text prompt describing the desired image"],
+          "outputs": ["image: Generated output image"]
+        },
+        "capabilities": {
+          "workflow": ["api", "text-to-image"]
+        }
+      },
+      {
+        "name": "api_stability_ai_audio_to_audio",
+        "title": "Stable Audio 2.5: Audio to Audio",
+        "task": "Audio to Audio",
+        "model": "Stability",
+        "freshness": "established",
+        "usage": 69,
+        "recommend": "low",
+        "description": "Transform existing audio samples into new compositions using Stable Audio 2.5, guided by text instructions. Provide an input audio file and a description of the desired transformation, then receive a new audio composition as output. This workflow executes via a third-party API.",
+        "io": {
+          "inputs": ["audio: Input audio sample to transform into a new composition", "text: Text instructions describing the desired audio transformation"],
+          "outputs": ["audio: Generated audio composition transformed from the input using Stable Audio 2.5"]
+        },
+        "capabilities": {
+          "workflow": ["api", "audio-to-audio"],
+          "model_options": {
+            "StabilityAudioToAudio": ["stable-audio-2.5"]
+          }
+        }
+      },
+      {
+        "name": "api_stability_ai_text_to_audio",
+        "title": "Stable Audio 2.5: Text to Audio",
+        "task": "Audio Generation",
+        "model": "Stability",
+        "freshness": "established",
+        "usage": 20,
+        "recommend": "not_recommended",
+        "description": "Generate high-quality music and sound effects from text descriptions using Stability AI's Stable Audio 2.5 model. The user provides a text prompt describing the desired audio and receives a generated audio file. This workflow calls a third-party API, so execution time depends on server-side response.",
+        "io": {
+          "inputs": ["text: Text prompt describing the desired music or sound effect"],
+          "outputs": ["audio: Generated audio from the text prompt using Stable Audio 2.5"]
+        },
+        "capabilities": {
+          "workflow": ["api", "text-to-audio"],
+          "model_options": {
+            "StabilityTextToAudio": ["stable-audio-2.5"]
+          }
+        }
+      },
+      {
+        "name": "api_stability_ai_audio_inpaint",
+        "title": "Stability Audio 2.5: Audio Inpainting",
+        "task": "Audio to Audio",
+        "model": "Stability",
+        "freshness": "established",
+        "usage": 29,
+        "recommend": "not_recommended",
+        "description": "Use Stable Audio 2.5 to inpaint or extend an existing audio clip by providing a sample and text instructions. The model regenerates or completes the audio according to your description. Execution relies on a third-party API, so response time may vary.",
+        "io": {
+          "inputs": ["audio: Input audio sample to inpaint or extend", "text: Text instructions describing the desired audio modification or extension"],
+          "outputs": ["audio: Inpainted or extended audio using Stable Audio 2.5"]
+        },
+        "capabilities": {
+          "workflow": ["api", "audio-to-audio"],
+          "model_options": {
+            "StabilityAudioInpaint": ["stable-audio-2.5"]
+          }
+        }
+      },
+      {
+        "name": "api_stability_upscale_fast",
+        "title": "Stability AI: Image Upscale fast",
+        "task": "Image Upscale",
+        "model": "Stability",
+        "freshness": "current",
+        "usage": 60,
+        "recommend": "low",
+        "description": "Upload a low-quality or compressed image to upscale it 4x via the Stability AI API. The workflow enhances sharpness and reduces artifacts for a cleaner high-resolution output. This calls a third-party API, so execution time depends on server response.",
+        "io": {
+          "inputs": ["image: Input low-quality or compressed image to upscale"],
+          "outputs": ["image: Output 4x upscaled image with enhanced sharpness"]
+        },
+        "capabilities": {
+          "workflow": ["api", "image-upscale"]
+        }
+      },
+      {
+        "name": "api_runway_first_last_frame",
+        "title": "Runway: First Last Frame to Video",
+        "task": "FLF2V",
+        "model": "Runway",
+        "freshness": "established",
+        "usage": 33,
+        "recommend": "not_recommended",
+        "description": "This workflow uses Runway’s first-last-frame-to-video (FLF2V) API to generate a transition video between two provided keyframes. It accepts a first and last frame image, then outputs a video interpolating the motion. Execution relies on a third-party API call, leveraging Runway’s latest frontier video generation model.",
+        "io": {
+          "inputs": ["image×2: First frame and last frame defining the start and end of the video transition"],
+          "outputs": ["video: Generated transition video between the two frames"]
+        },
+        "capabilities": {
+          "workflow": ["api", "flf2v"]
+        }
+      },
+      {
+        "name": "api_runway_gen3a_turbo_image_to_video",
+        "title": "Runway: Gen3a Turbo Image to Video",
+        "task": "Image to Video",
+        "model": "Runway",
+        "freshness": "established",
+        "usage": 57,
+        "recommend": "low",
+        "description": "Generate cinematic videos from static images using Runway Gen3a Turbo. This workflow takes a reference image as input and produces a video output, leveraging the model for high-quality motion synthesis. Execution is handled via a third-party API, with response time depending on server-side processing.",
+        "io": {
+          "inputs": ["image: Reference image to animate into a cinematic video"],
+          "outputs": ["video: Generated cinematic video from the input image"]
+        },
+        "capabilities": {
+          "workflow": ["image-to-video", "api"]
+        }
+      },
+      {
+        "name": "api_kling_flf",
+        "title": "Kling1.6: FLF2V",
+        "task": "FLF2V",
+        "model": "Kling",
+        "freshness": "established",
+        "usage": 33,
+        "recommend": "not_recommended",
+        "description": "Upload a first and last frame to define the start and end of a video; Kling 1.6 generates a smooth transition between them, handling complex scenes with high quality. This FLF2V workflow calls a third-party API, so execution time depends on server-side response.",
+        "io": {
+          "inputs": ["image×2: First frame and last frame defining the start and end of the video transition"],
+          "outputs": ["video: Generated video bridging the first and last frame"]
+        },
+        "capabilities": {
+          "workflow": ["api", "flf2v"]
+        }
+      },
+      {
+        "name": "api_kling_i2v",
+        "title": "Kling2.0: Image to Video",
+        "task": "Image to Video",
+        "model": "Kling",
+        "freshness": "established",
+        "usage": 121,
+        "recommend": "low",
+        "description": "Generate a video from a reference image using Kling 2.0, which delivers high quality and great aesthetics. This workflow accepts a single image as input and outputs a video with controlled motion and camera movement. It operates via a third‑party API, so execution time depends on server‑side response.",
+        "io": {
+          "inputs": ["image: Reference image to animate into a video"],
+          "outputs": ["video: Generated video with controlled motion and camera movement"]
+        },
+        "capabilities": {
+          "workflow": ["image-to-video", "api"]
+        }
+      },
+      {
+        "name": "api_kling_dual_characters_effects",
+        "title": "Kling: Dual Character Effect",
+        "task": "Video Generation",
+        "model": "Kling 1.6",
+        "freshness": "current",
+        "usage": 11,
+        "recommend": "not_recommended",
+        "description": "Upload two character images side by side to generate a video where they interact through actions like hugging, kissing, or forming a heart gesture, powered by Kling 1.6. This workflow calls a third-party API; execution time depends on server-side response.",
+        "io": {
+          "inputs": ["image×2: Two character images for the dual character interaction effect"],
+          "outputs": ["video: Generated video showing the two characters performing the requested interaction"]
+        },
+        "capabilities": {
+          "workflow": ["api"]
+        }
+      },
+      {
+        "name": "api_kling_effects",
+        "title": "Kling 1.6: Video Effects",
+        "task": "Video Generation",
+        "model": "Kling",
+        "freshness": "established",
+        "usage": 1,
+        "recommend": "not_recommended",
+        "description": "This workflow applies visual effects to a reference image using Kling 1.6, a high-quality model for complex scenes, producing a dynamic video. It requires an image as input and returns a video with effects. Execution depends on the third-party API.",
+        "io": {
+          "inputs": ["image: Reference image to apply video effects to"],
+          "outputs": ["video: Generated video with visual effects applied to the input image"]
+        },
+        "capabilities": {
+          "workflow": ["api"]
+        }
+      },
+      {
+        "name": "api_recraft_v4_1_image_to_vector",
+        "title": "Recraft 4.1: Image to Vector",
+        "task": "Image Generation",
+        "model": "Recraft",
+        "freshness": "new",
+        "usage": 0,
+        "recommend": "medium",
+        "description": "Convert a text prompt into a bold, expressive vector image using Recraft 4.1's illustration engine. This workflow produces clean vector output ideal for logos, flat character art, or consistent branding assets, leveraging Recraft's high quality and style consistency.",
+        "io": {
+          "inputs": ["text: Prompt"],
+          "outputs": ["image: Generated output"]
+        },
+        "capabilities": {
+          "workflow": ["api", "vector"]
+        }
+      },
+      {
+        "name": "api_hailuo_minimax_i2v",
+        "title": "MiniMax: Image to Video",
+        "task": "Image to Video",
+        "model": "MiniMax",
+        "freshness": "established",
+        "usage": 6,
+        "recommend": "not_recommended",
+        "description": "Turn a reference image into an animated video using MiniMax’s image-to-video models (I2V-01-Director, I2V-01, or I2V-01-live). The workflow accepts a starting image and outputs a generated video with dynamic motion. Execution relies on a third‑party API, so completion time depends on server response.",
+        "io": {
+          "inputs": ["image: Reference image to use as the starting frame for video generation"],
+          "outputs": ["video: Generated video animation starting from the input image"]
+        },
+        "capabilities": {
+          "workflow": ["image-to-video", "api"],
+          "model_options": {
+            "MinimaxImageToVideoNode": ["I2V-01-Director", "I2V-01", "I2V-01-live"]
+          }
+        }
+      },
+      {
+        "name": "api_hailuo_minimax_t2v",
+        "title": "MiniMax: Text to Video",
+        "task": "Text to Video",
+        "model": "MiniMax",
+        "freshness": "established",
+        "usage": 8,
+        "recommend": "not_recommended",
+        "description": "Generate high-quality videos from text prompts using MiniMax's frontier video models. Provide a text description, and the workflow returns a generated video with dynamic motion. This template calls the MiniMax API and supports T2V-01 and T2V-01-Director model variants for diverse visual narratives.",
+        "io": {
+          "inputs": ["text: Text prompt describing the desired video"],
+          "outputs": ["video: Generated video from the text prompt using MiniMax"]
+        },
+        "capabilities": {
+          "workflow": ["text-to-video", "api"],
+          "model_options": {
+            "MinimaxTextToVideoNode": ["T2V-01", "T2V-01-Director"]
+          }
+        }
+      },
+      {
+        "name": "api_hailuo_minimax_video",
+        "title": "MiniMax: Video",
+        "task": "Text to Video",
+        "model": "MiniMax",
+        "freshness": "established",
+        "usage": 6,
+        "recommend": "not_recommended",
+        "description": "Generate high-quality videos from text prompts using MiniMax Hailuo-02, with optional first-frame image control for guidance. This API-driven workflow supports multiple resolutions and durations. Execution relies on a third-party server response.",
+        "io": {
+          "inputs": ["text: Text prompt describing the desired video", "image: Optional first-frame reference image to guide the video"],
+          "outputs": ["video: Generated video from the text prompt using MiniMax Hailuo-02"]
+        },
+        "capabilities": {
+          "workflow": ["api", "text-to-video"]
+        }
+      },
+      {
+        "name": "api_reve_image_create",
+        "title": "Reve: Text to Image",
+        "task": "Text to Image",
+        "model": "Reve",
+        "freshness": "current",
+        "usage": 15,
+        "recommend": "not_recommended",
+        "description": "This workflow creates high-quality images from text prompts using Reve’s image generation model, which delivers detailed aesthetics and accurate text rendering. It takes a text description as input and outputs a generated image. Execution uses a third-party API, so response time depends on server-side processing.",
+        "io": {
+          "inputs": ["text: Text prompt describing the desired image"],
+          "outputs": ["image: Generated image"]
+        },
+        "capabilities": {
+          "workflow": ["api", "text-to-image"]
+        }
+      },
+      {
+        "name": "api_reve_image_edit",
+        "title": "Reve: Image Edit",
+        "task": "Image Edit",
+        "model": "Reve",
+        "freshness": "current",
+        "usage": 15,
+        "recommend": "not_recommended",
+        "description": "Upload an image with text instructions to edit it using Reve's editing model. It supports object removal, restoration, and recomposition with optional upscaling. This workflow calls a third-party API, so execution time depends on server-side response.",
+        "io": {
+          "inputs": ["image: Input image to be edited", "text: Text instructions describing the desired edits"],
+          "outputs": ["image: Edited output image"]
+        },
+        "capabilities": {
+          "workflow": ["api", "image-edit"]
+        }
+      },
+      {
+        "name": "api_reve_image_remix",
+        "title": "Reve: Image Remix And Edit",
+        "task": "Image Edit",
+        "model": "Reve",
+        "freshness": "current",
+        "usage": 10,
+        "recommend": "not_recommended",
+        "description": "Remix and edit images by combining up to three reference images into a single output using the Reve model. This workflow calls a third-party API, so execution time depends on server‑side response. Input: three reference images. Output: one blended, remixed image.",
+        "io": {
+          "inputs": ["image×3: Reference images to combine and remix into a single output"],
+          "outputs": ["image: Remixed image combining elements from all inputs"]
+        },
+        "capabilities": {
+          "workflow": ["image-edit", "api"]
+        }
+      },
+      {
+        "name": "api_ltxv_image_to_video",
+        "title": "LTX-2: Image to Video",
+        "task": "Image to Video",
+        "model": "LTX-2",
+        "freshness": "established",
+        "usage": 184,
+        "recommend": "low",
+        "description": "Transform a static image into a dynamic cinematic video using the LTX‑2 model (Pro or Fast variant). The workflow accepts a reference image and generates a video with natural motion and optional synchronized audio. This workflow calls a third‑party API, so execution time depends on server‑side response.",
+        "io": {
+          "inputs": ["image: Reference image to animate into a cinematic video sequence"],
+          "outputs": ["video: Generated cinematic video with natural motion and optional audio"]
+        },
+        "capabilities": {
+          "workflow": ["image-to-video", "api"],
+          "model_options": {
+            "LtxvApiImageToVideo": ["LTX-2 (Pro)", "LTX-2 (Fast)"]
+          }
+        }
+      },
+      {
+        "name": "api_ltxv_text_to_video",
+        "title": "LTX-2: Text to Video",
+        "task": "Text to Video",
+        "model": "LTX-2",
+        "freshness": "established",
+        "usage": 28,
+        "recommend": "not_recommended",
+        "description": "Use Lightricks LTX-2, an affordable medium-quality model that natively generates audio with video. This workflow accepts a text prompt and returns a generated video, with Fast and Pro mode options. It calls a third-party API, so execution time depends on server response.",
+        "io": {
+          "inputs": ["text: Text prompt describing the desired video content"],
+          "outputs": ["video: Generated high-quality video from the text prompt with LTX-2"]
+        },
+        "capabilities": {
+          "workflow": ["text-to-video", "api"],
+          "model_options": {
+            "LtxvApiTextToVideo": ["LTX-2 (Pro)", "LTX-2 (Fast)"]
+          }
+        }
+      },
+      {
+        "name": "api_kling_avatar2",
+        "title": "Kling: Avatar 2.0",
+        "task": "Lip Sync",
+        "model": "Kling",
+        "freshness": "current",
+        "usage": 17,
+        "recommend": "not_recommended",
+        "description": "This workflow uses the Kling Avatar 2.0 API to generate a talking avatar video from a portrait image and audio file. It produces synchronized lip movements and natural facial expressions by leveraging Kling's top-tier video generation capabilities. Execution goes through a third-party API, so response time depends on server-side processing.",
+        "io": {
+          "inputs": ["image: Portrait image of the avatar", "audio: Audio file for the avatar to lip-sync to"],
+          "outputs": ["video: Talking avatar video with synchronized lips"]
+        },
+        "capabilities": {
+          "workflow": ["lip-sync", "api"]
+        }
+      },
+      {
+        "name": "api_veo2_i2v",
+        "title": "Veo2: Image to Video",
+        "task": "Image to Video",
+        "model": "Veo",
+        "freshness": "established",
+        "usage": 13,
+        "recommend": "not_recommended",
+        "description": "Generate a video from an input image using the Google Veo2 API. This workflow controls aspect ratio, duration, and other parameters, and its execution time depends on server-side response. It uses the veo-2.0-generate-001 model to animate a reference image into a video output.",
+        "io": {
+          "inputs": ["image: Reference image to animate into a video"],
+          "outputs": ["video: Generated video from the input image"]
+        },
+        "minComfyUIVersion": "0.3.32",
+        "capabilities": {
+          "workflow": ["image-to-video", "api"],
+          "model_options": {
+            "VeoVideoGenerationNode": ["veo-2.0-generate-001"]
+          }
+        }
+      },
+      {
+        "name": "api_veo3",
+        "title": "Veo3: Image to Video",
+        "task": "Image to Video",
+        "model": "Google",
+        "freshness": "established",
+        "usage": 67,
+        "recommend": "low",
+        "description": "This workflow uses Google’s Veo 3 API to generate an 8‑second video from a text prompt or an image, with optional audio and prompt enhancement. It supports multiple model versions for speed or quality. The primary input is a prompt; the output is a video file.",
+        "io": {
+          "inputs": ["image: Optional input image to animate", "text: Text prompt describing the video content"],
+          "outputs": ["video: Generated video with optional audio"]
+        },
+        "minComfyUIVersion": "0.3.49",
+        "capabilities": {
+          "workflow": ["api", "image-to-video", "text-to-video"],
+          "model_options": {
+            "Veo3VideoGenerationNode": ["veo-3.1-generate", "veo-3.1-fast-generate", "veo-3.1-lite", "veo-3.0-generate-001", "veo-3.0-fast-generate-001"]
+          }
+        }
+      },
+      {
+        "name": "api_openai_dall_e_2_inpaint",
+        "title": "OpenAI: Dall-E 2 Inpaint",
+        "task": "Image Inpainting",
+        "model": "OpenAI",
+        "freshness": "established",
+        "usage": 7,
+        "recommend": "not_recommended",
+        "description": "Edit images using inpainting with OpenAI DALL-E 2 via a third-party API. You supply an original image, a mask to define the area to regenerate, and a text prompt describing the desired content. The workflow returns the inpainted result. Execution depends on the server-side API response.",
+        "io": {
+          "inputs": ["image×2: Input image and mask for inpainting area selection", "text: Text prompt describing the desired fill content"],
+          "outputs": ["image: Inpainted result image"]
+        },
+        "minComfyUIVersion": "0.3.30",
+        "capabilities": {
+          "workflow": ["inpainting", "api"]
+        }
+      },
+      {
+        "name": "api_openai_dall_e_2_t2i",
+        "title": "OpenAI: Dall-E 2 Text to Image",
+        "task": "Text to Image",
+        "model": "OpenAI",
+        "freshness": "established",
+        "usage": 6,
+        "recommend": "not_recommended",
+        "description": "Generate images from text prompts using the OpenAI DALL-E 2 API in ComfyUI. This workflow accepts a descriptive text prompt as input and returns a generated image, with support for configurable image size and number of outputs. Execution time depends on the third-party API response.",
+        "io": {
+          "inputs": ["text: Text prompt describing the desired image"],
+          "outputs": ["image: Generated image"]
+        },
+        "minComfyUIVersion": "0.3.30",
+        "capabilities": {
+          "workflow": ["api", "text-to-image"]
+        }
+      },
+      {
+        "name": "api_openai_dall_e_3_t2i",
+        "title": "OpenAI: Dall-E 3 Text to Image",
+        "task": "Text to Image",
+        "model": "OpenAI",
+        "freshness": "established",
+        "usage": 10,
+        "recommend": "not_recommended",
+        "description": "Generate high-quality images from text prompts using OpenAI's DALL-E 3 API. This workflow takes a user-provided text description and returns a generated image, supporting configurable size and HD quality. API access is required, with response time dependent on the server.",
+        "io": {
+          "inputs": ["text: Text prompt describing the desired image"],
+          "outputs": ["image: Generated high-quality image"]
+        },
+        "minComfyUIVersion": "0.3.30",
+        "capabilities": {
+          "workflow": ["api", "text-to-image"]
+        }
+      },
+      {
+        "name": "api_luma_i2v",
+        "title": "Luma: Image to Video",
+        "task": "Image to Video",
+        "model": "Luma",
+        "freshness": "established",
+        "usage": 11,
+        "recommend": "not_recommended",
+        "description": "This workflow uses Luma’s legacy model to animate a static image into a video. It accepts a reference image and outputs an animated video, with API-based execution so response time depends on server-side processing.",
+        "io": {
+          "inputs": ["image: Reference image to animate into a video"],
+          "outputs": ["video: Generated animated video from the input image"]
+        },
+        "minComfyUIVersion": "0.3.32",
+        "capabilities": {
+          "workflow": ["image-to-video", "api"]
+        }
+      },
+      {
+        "name": "api_luma_t2v",
+        "title": "Luma: Text to Video",
+        "task": "Text to Video",
+        "model": "Luma",
+        "freshness": "established",
+        "usage": 1,
+        "recommend": "not_recommended",
+        "description": "Generate video from text using Luma Ray 1.6, an older medium model from Luma Labs known for natural motion. You provide a text prompt, and the workflow calls a third-party API to produce the output video. Execution time depends on server-side response.",
+        "io": {
+          "inputs": ["text: Text prompt describing the desired video"],
+          "outputs": ["video: Generated video from the text prompt using Luma"]
+        },
+        "minComfyUIVersion": "0.3.32",
+        "capabilities": {
+          "workflow": ["text-to-video", "api"]
+        }
+      },
+      {
+        "name": "api_bytedance_seedance1_5_image_to_video",
+        "title": "Seedance 1.5 Pro: Image to Video",
+        "task": "Image to Video",
+        "model": "Seedance",
+        "freshness": "established",
+        "usage": 286,
+        "recommend": "medium",
+        "description": "Transform a single image into an animated video with synchronized audio using ByteDance’s Seedance 1.5 Pro API. This image-to-video workflow accepts an input image and returns a video with sound effects and speech. Multiple Seedance model variants are available for different speed and quality trade-offs. Execution depends on server-side response time as it calls a third-party API.",
+        "io": {
+          "inputs": ["image: Input image to animate"],
+          "outputs": ["video: Generated animated video with audio"]
+        },
+        "minComfyUIVersion": "0.3.58",
+        "capabilities": {
+          "workflow": ["api", "image-to-video"],
+          "model_options": {
+            "ByteDanceImageToVideoNode": ["seedance-1-5-pro-251215", "seedance-1-0-pro-250528", "seedance-1-0-pro-fast-251015"]
+          }
+        }
+      },
+      {
+        "name": "api_bytedance_seedance1_5_flf2v",
+        "title": "Seedance 1.5 Pro: FLF2V",
+        "task": "FLF2V",
+        "model": "ByteDance",
+        "freshness": "established",
+        "usage": 16,
+        "recommend": "not_recommended",
+        "description": "Uses ByteDance's Seedance 1.5 Pro model to generate a smooth video transition from a first frame and a last frame. You provide two images as the start and end frames, and the workflow outputs a video bridging them. This is an API-based workflow, so execution depends on server-side response.",
+        "io": {
+          "inputs": ["image×2: First frame and last frame to define the video transition"],
+          "outputs": ["video: Generated video bridging the first and last frame"]
+        },
+        "minComfyUIVersion": "0.3.58",
+        "capabilities": {
+          "workflow": ["flf2v", "image-to-video", "api"],
+          "model_options": {
+            "ByteDanceFirstLastFrameNode": ["seedance-1-5-pro-251215", "seedance-1-0-pro-250528"]
+          }
+        }
+      },
+      {
+        "name": "api_bytedance_seedance1_5_text_to_video",
+        "title": "Seedance1.5 Pro: Text to Video",
+        "task": "Text to Video",
+        "model": "Seedance",
+        "freshness": "established",
+        "usage": 19,
+        "recommend": "not_recommended",
+        "description": "Create complete audio-visual stories from text with Seedance 1.5 Pro by ByteDance. This text-to-video workflow accepts a textual prompt and outputs a generated video with synchronized narration and sound effects. Execution uses a third-party API, so completion depends on server response.",
+        "io": {
+          "inputs": ["text: Text prompt describing the desired video story and audio elements"],
+          "outputs": ["video: Generated video with synchronized audio narration and effects"]
+        },
+        "minComfyUIVersion": "0.3.58",
+        "capabilities": {
+          "workflow": ["api", "text-to-video"],
+          "model_options": {
+            "ByteDanceTextToVideoNode": ["seedance-1-5-pro-251215", "seedance-1-0-pro-250528", "seedance-1-0-pro-fast-251015"]
+          }
+        }
+      },
+      {
+        "name": "api_openai_image_1_inpaint",
+        "title": "OpenAI: GPT-Image-1 Inpaint",
+        "task": "Image Inpainting",
+        "model": "GPT-Image-1",
+        "freshness": "established",
+        "usage": 47,
+        "recommend": "not_recommended",
+        "description": "Edit images using inpainting with OpenAI GPT Image 1 API.",
+        "io": {
+          "inputs": ["text: Prompt"],
+          "outputs": ["image: Generated output"]
+        },
+        "minComfyUIVersion": "0.3.30",
+        "capabilities": {
+          "workflow": ["inpainting", "api"],
+          "model_options": {
+            "OpenAIGPTImageNodeV2": ["gpt-image-2.5-flare", "gpt-image-2.5-sunburst", "gpt-image-2", "gpt-image-1.5", "gpt-image-1"]
+          }
+        }
+      },
+      {
+        "name": "api_openai_image_1_i2i",
+        "title": "OpenAI: GPT-Image-1 Image to Image",
+        "task": "Image Edit",
+        "model": "GPT-Image-1",
+        "freshness": "established",
+        "usage": 33,
+        "recommend": "not_recommended",
+        "description": "Generate images from input images using OpenAI GPT Image 1 API.",
+        "io": {
+          "inputs": ["image: Reference image", "text: Edit prompt"],
+          "outputs": ["image: Edited image"]
+        },
+        "minComfyUIVersion": "0.3.30",
+        "capabilities": {
+          "workflow": ["api", "image-edit"],
+          "model_options": {
+            "OpenAIGPTImageNodeV2": ["gpt-image-2.5-flare", "gpt-image-2.5-sunburst", "gpt-image-2", "gpt-image-1.5", "gpt-image-1"]
+          }
+        }
+      },
+      {
+        "name": "api_openai_image_1_multi_inputs",
+        "title": "OpenAI: GPT-Image-1 Multi Inputs",
+        "task": "Text to Image",
+        "model": "GPT-Image-1",
+        "freshness": "established",
+        "usage": 24,
+        "recommend": "not_recommended",
+        "description": "Generate images from text prompts using OpenAI's GPT-Image-1 API. This workflow leverages the model's intelligent prompt adherence and sharp semi-realistic output for text-to-image generation via ComfyUI.",
+        "io": {
+          "inputs": ["image×2: Reference images for generation"],
+          "outputs": ["image: Generated output image"]
+        },
+        "minComfyUIVersion": "0.23.0",
+        "capabilities": {
+          "workflow": ["text-to-image", "api"],
+          "model_options": {
+            "OpenAIGPTImageNodeV2": ["gpt-image-2.5-flare", "gpt-image-2.5-sunburst", "gpt-image-2", "gpt-image-1.5", "gpt-image-1"]
+          }
+        }
+      },
+      {
+        "name": "api_openai_image_1_t2i",
+        "title": "OpenAI: GPT-Image-1 Text to Image",
+        "task": "Text to Image",
+        "model": "GPT-Image-1",
+        "freshness": "established",
+        "usage": 15,
+        "recommend": "not_recommended",
+        "description": "Generate images from text prompts using OpenAI GPT Image 1 API.",
+        "io": {
+          "inputs": ["text: Prompt"],
+          "outputs": ["image: Generated image"]
+        },
+        "minComfyUIVersion": "0.3.30",
+        "capabilities": {
+          "workflow": ["api", "text-to-image"],
+          "model_options": {
+            "OpenAIGPTImageNodeV2": ["gpt-image-2.5-flare", "gpt-image-2.5-sunburst", "gpt-image-2", "gpt-image-1.5", "gpt-image-1"]
+          }
+        }
+      }
+    ]
+  }
+]

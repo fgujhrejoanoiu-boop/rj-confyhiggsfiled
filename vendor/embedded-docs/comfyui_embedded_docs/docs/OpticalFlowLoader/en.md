@@ -1,0 +1,22 @@
+# Load Optical Flow Model
+
+Loads an optical flow model from the `models/optical_flow/` folder. Currently, only torchvision's RAFT-large format is supported, which is the model used by the VOIDWarpedNoise node. ComfyUI does not download optical flow weights automatically; you must place the checkpoint file manually in the `models/optical_flow/` directory.
+
+## Inputs
+
+| Parameter | Description | Data Type | Required | Range |
+| --- | --- | --- | --- | --- |
+| `model_name` | Optical flow model to load. Files must be placed in the `optical_flow` folder. Today only torchvision's `raft_large.pth` is supported. | COMBO | Yes | List of files in the `models/optical_flow/` folder |
+
+Note: The selected checkpoint must be a torchvision RAFT-large state dict containing keys prefixed with `feature_encoder.`, `context_encoder.`, and `update_block.`. If the file does not match this format, the node raises a ValueError.
+
+## Outputs
+
+| Output Name | Description | Data Type |
+| --- | --- | --- |
+| `OPTICAL_FLOW` | The loaded optical flow model, set to evaluation mode, in fp16 precision where the device supports it and `--force-fp32` is not set (float32 otherwise), wrapped in a ModelPatcher for use with other nodes. | OPTICAL_FLOW |
+
+> This documentation was AI-generated. If you find any errors or have suggestions for improvement, please feel free to contribute! [Edit on GitHub](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/OpticalFlowLoader/en.md)
+
+---
+**Source fingerprint (SHA-256):** `82e5d747679ede113ec4d72fd6eda4b8f20d098832612bebf26ef65de8b4b3dc`

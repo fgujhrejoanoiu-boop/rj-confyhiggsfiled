@@ -1,0 +1,39 @@
+name: Test server launches without errors
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install CPU build and vendored companions
+        run: |
+          python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements.txt
+          scripts/install_vendored.sh --with-optional
+      - name: Smoke-test local server
+        run: |
+          python main.py --cpu --listen 127.0.0.1 --port 8188 --enable-manager --offline >console_output.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --retry 30 --retry-connrefused --retry-max-time 75 http://127.0.0.1:8188/ -o index.html
+          grep -F '<title>RJ ComfyHiggsField</title>' index.html
+          curl --fail http://127.0.0.1:8188/system_stats -o system_stats.json
+          curl --fail http://127.0.0.1:8188/object_info -o object_info.json
+          python -m json.tool system_stats.json >/dev/null
+          python -m json.tool object_info.json >/dev/null
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: console-output
+          path: console_output.log
+          retention-days: 30

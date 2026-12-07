@@ -1,0 +1,14 @@
+GitPython
+pygit2>=1.18  # clone_repository(proxy=...) requires 1.18.0+
+PyGithub
+# matrix-nio
+transformers
+huggingface-hub
+typer
+rich
+typing-extensions
+toml
+uv
+chardet
+packaging
+nh3>=0.3.7

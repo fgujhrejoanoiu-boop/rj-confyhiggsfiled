@@ -1,0 +1,20 @@
+# Recraft Crisp Upscale Image
+
+This node upscales an image synchronously using the "crisp upscale" tool. It enhances a given raster image by increasing its resolution, making the image sharper and cleaner. When a batch of images is provided, each image is processed independently and the upscaled results are returned as a batch.
+
+## Inputs
+
+| Parameter | Description | Data Type | Required | Range |
+|-----------|-------------|-----------|----------|-------|
+| `image` | The input image to be upscaled. Accepts a batch of images; each image is processed independently. | IMAGE | Yes | — |
+
+## Outputs
+
+| Output Name | Description | Data Type |
+|-------------|-------------|-----------|
+| `image` | The upscaled image with enhanced resolution and clarity. Returns a batch of images if a batch was provided as input. | IMAGE |
+
+> This documentation was AI-generated. If you find any errors or have suggestions for improvement, please feel free to contribute! [Edit on GitHub](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/RecraftCrispUpscaleNode/en.md)
+
+---
+**Source fingerprint (SHA-256):** `7a60c563504df7a81ce5d50e989bc4a8853f4bb30805a014c9fb567d8ec83e33`

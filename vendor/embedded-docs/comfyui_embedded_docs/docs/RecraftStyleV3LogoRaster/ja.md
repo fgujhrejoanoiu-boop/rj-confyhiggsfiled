@@ -1,0 +1,22 @@
+# Recraft Style - ロゴラスタ
+
+このノードは、ロゴ画像を生成するためのロゴラスタースタイルと特定のサブスタイルを選択します。ラスターベースの視覚表現を用いたロゴデザインの作成に特化しています。選択されたスタイルは Recraft スタイル設定として返され、他の Recraft ノードに渡すことができます。
+
+## 入力
+
+| パラメータ | 説明 | データ型 | 必須 | 範囲 |
+|-----------|-------------|-----------|----------|-------|
+| `サブスタイル` | ロゴ生成に適用する特定のロゴラスターサブスタイル | COMBO | はい | `"bold"`<br>`"minimal"`<br>`"vibrant"`<br>`"handdrawn"`<br>`"geometric"`<br>`"vintage"`<br>`"neon"`<br>`"gradient"`<br>`"flat"`<br>`"outline"`<br>`"mascot"`<br>`"badge"`<br>`"abstract"`<br>`"retro"`<br>`"modern"`<br>`"playful"`<br>`"luxury"`<br>`"tech"`<br>`"nature"`<br>`"food"`<br>`"sport"`<br>`"fashion"`<br>`"music"`<br>`"travel"`<br>`"education"`<br>`"health"`<br>`"finance"`<br>`"realestate"`<br>`"nonprofit"` |
+
+注：サブスタイルは常に選択する必要があります。「none」オプションはありません。
+
+## 出力
+
+| 出力名 | 説明 | データ型 |
+|-------------|-------------|-----------|
+| `recraft_style` | 選択された Recraft スタイル設定。ロゴラスタースタイルと選択されたサブスタイルを含みます | CUSTOM |
+
+> このドキュメントは AI によって生成されました。エラーを見つけた場合や改善のご提案がある場合は、ぜひ貢献してください！ [GitHub で編集](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/RecraftStyleV3LogoRaster/ja.md)
+
+---
+**Source fingerprint (SHA-256):** `59c3af980261d2b20b6d401980639c6bbc3a8b7c4e2370ca048ccb07535b10e7`

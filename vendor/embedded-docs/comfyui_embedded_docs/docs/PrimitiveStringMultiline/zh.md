@@ -1,0 +1,20 @@
+# 字符串（多行）
+
+Text (Multiline) 节点提供了一个多行文本输入字段，供您在工作流中输入和传递字符串值。它接受跨越多行的文本，并原样输出同一字符串值。当您需要提供较长的文本内容或格式化的多行文本时，此节点非常有用。
+
+## 输入
+
+| 参数 | 描述 | 数据类型 | 是否必需 | 范围 |
+| --- | --- | --- | --- | --- |
+| `值` | 可跨越多行的文本输入值 | STRING | 是 | N/A |
+
+## 输出
+
+| 输出名称 | 描述 | 数据类型 |
+| --- | --- | --- |
+| `output` | 与输入相同的字符串值 | STRING |
+
+> 本文档由 AI 生成。如果您发现任何错误或有改进建议，欢迎贡献！ [在 GitHub 上编辑](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/PrimitiveStringMultiline/zh.md)
+
+---
+**Source fingerprint (SHA-256):** `7e50ab0c4adfb68b3fe2ad4e31f9dec059224555d68cd53335f89ff0b83a83b6`

@@ -1,0 +1,25 @@
+# Tripo：分割模型
+
+此节点将 3D 模型拆分为各个部件。它会将模型发送到 Tripo 分割服务，等待任务完成，然后返回 GLB 格式的分割后模型，以及以逗号分隔的部件名称列表。这些部件名称会提供给下游步骤，例如 Tripo: Complete Mesh Parts、Tripo: Retopology 和 Tripo: Convert model。
+
+> **注意:** Tripo 仅在其服务器上保留任务记录 7 天（自 2026年12月1日起生效）。超过该期限的任务 ID 将无法再解析，因此在期限之后重新运行已保存的工作流时，会在此节点失败。若要继续，请重新运行先前的 Tripo 节点以创建新的任务 ID，或使用 **Tripo：导入模型** 重新导入您已下载的模型。
+
+## 输入
+
+| 参数 | 描述 | 数据类型 | 必填 | 范围 |
+|-----------|-------------|-----------|----------|-------|
+| `model_task_id` | 要分割为部件的 3D 模型的任务 ID。 | MODEL_TASK_ID | 是 | N/A |
+
+## 输出
+
+| 输出名称 | 描述 | 数据类型 |
+|-------------|-------------|-----------|
+| `model_file` | 分割后 GLB 模型的输出文件名，格式为 `<task_id>.glb`。仅为向后兼容而保留。 | STRING |
+| `segment task_id` | 生成结果的分割任务的任务 ID。 | SEGMENT_TASK_ID |
+| `GLB` | 分割后的 3D 模型，为 GLB 文件。 | GLB |
+| `part_names` | 以逗号分隔的部件名称。 | STRING |
+
+> 本文档由 AI 生成。如果您发现任何错误或有改进建议，欢迎贡献！ [在 GitHub 上编辑](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/TripoSegmentNode/zh.md)
+
+---
+**Source fingerprint (SHA-256):** `3218f87bfdc347d58b639cbe57b01cf7625c95c753bf381e35b4a28376eeb0e8`

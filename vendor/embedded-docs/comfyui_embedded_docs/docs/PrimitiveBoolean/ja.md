@@ -1,0 +1,20 @@
+# ブール値
+
+Boolean ノードは、ワークフロー内でブール値（true/false）を通過させます。ブール値の入力を受け取り、同じ値を変更せずに返すため、true/false 設定を必要とする他のノードに渡すことができます。
+
+## 入力
+
+| パラメータ | 説明 | データ型 | 必須 | 範囲 |
+| --- | --- | --- | --- | --- |
+| `値` | ノードを通過させるブール値 | BOOLEAN | はい | true<br>false |
+
+## 出力
+
+| 出力名 | 説明 | データ型 |
+| --- | --- | --- |
+| `output` | 入力として提供された同じブール値 | BOOLEAN |
+
+> このドキュメントは AI によって生成されました。エラーを見つけた場合や改善のご提案がある場合は、ぜひ貢献してください！ [GitHub で編集](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/PrimitiveBoolean/ja.md)
+
+---
+**Source fingerprint (SHA-256):** `2f4bd009a927f0c7f511db3455e74d3dfc7eb54f642cda1aa3159d495b6452db`

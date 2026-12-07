@@ -1,0 +1,14 @@
+
+.dot-animation[data-v-a0e37792] {
+  animation: dot-pulse-a0e37792 1s ease-in-out infinite;
+}
+@keyframes dot-pulse-a0e37792 {
+0%,
+  80%,
+  100% {
+    opacity: 0.3;
+}
+40% {
+    opacity: 1;
+}
+}

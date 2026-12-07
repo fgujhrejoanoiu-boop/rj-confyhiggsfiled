@@ -1,0 +1,38 @@
+# Bria 移除图像背景
+
+此节点使用 Bria RMBG 2.0 或 RMBG 3.0 服务从图像中移除背景。它会将图像发送到外部 API 进行处理，并返回已移除背景的结果。
+
+## 输入
+
+当 `moderation` 选择器设置为 `"true"` 时，会显示额外的审核选项。
+
+### 通用输入
+
+| 参数 | 描述 | 数据类型 | 必需 | 范围 |
+|-----------|-------------|-----------|----------|-------|
+| `图像` | 将从中移除背景的输入图像。 | IMAGE | 是 | - |
+| `内容审核` | 审核设置。设置为 `"true"` 时，额外的审核选项将变为可用。 | DYNAMIC_COMBO | 是 | `"false"`<br>`"true"` |
+| `种子` | 种子控制节点是否应重新运行；同一张图像无论种子如何，结果都相同。默认：`0`。 | INT | 是 | 0 到 2147483647 |
+| `模型` | 背景移除模型。默认为 `"RMBG2"`；`"RMBG3"` 使用更新的 Bria RMBG 3.0 模型。 | COMBO | 否 | `"RMBG2"`<br>`"RMBG3"` |
+
+### 审核 "true" 输入
+
+这些参数仅在 `moderation` 设置为 `"true"` 时出现。`"false"` 选项不会添加额外输入。
+
+| 参数 | 描述 | 数据类型 | 必需 | 范围 |
+|-----------|-------------|-----------|----------|-------|
+| `visual_input_moderation` | 对输入图像启用视觉内容审核。默认：`False`。 | BOOLEAN | 否 | - |
+| `visual_output_moderation` | 对输出图像启用视觉内容审核。默认：`True`。 | BOOLEAN | 否 | - |
+
+**注意：** `visual_input_moderation` 和 `visual_output_moderation` 参数依赖于 `moderation` 参数。它们仅在 `moderation` 设置为 `"true"` 时生效。
+
+## 输出
+
+| 输出名称 | 描述 | 数据类型 |
+|-------------|-------------|-----------|
+| `image` | 已移除背景的处理后图像。 | IMAGE |
+
+> 本文档由 AI 生成。如果您发现任何错误或有改进建议，欢迎贡献！ [在 GitHub 上编辑](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/BriaRemoveImageBackground/zh.md)
+
+---
+**Source fingerprint (SHA-256):** `82f7ec2ac2d1579a3da009b464bce7c56fa2d7b1f599744d6158177ecd462cb2`

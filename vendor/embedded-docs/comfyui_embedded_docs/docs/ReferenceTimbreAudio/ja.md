@@ -1,0 +1,21 @@
+# ReferenceTimbreAudio
+
+このノードは、「ace step 1.5」処理の参照オーディオを設定します。conditioning 入力と、任意でオーディオの潜在表現を受け取り、その潜在データを conditioning に付加します。これにより、後続のノードが参照オーディオの音色潜在表現として使用できるようになります。このノードは実験的としてマークされています。
+
+## 入力
+
+| パラメータ | 説明 | データ型 | 必須 | 範囲 |
+| --- | --- | --- | --- | --- |
+| `コンディショニング` | 参照オーディオ情報を付加する対象の conditioning データ。 | CONDITIONING | はい |  |
+| `latent` | 参照オーディオの任意の潜在表現（デフォルト: None）。指定された場合、そのサンプルは参照オーディオの音色潜在表現として conditioning に追加されます。 | LATENT | いいえ |  |
+
+## 出力
+
+| 出力名 | 説明 | データ型 |
+| --- | --- | --- |
+| `conditioning` | 変更された conditioning データ。任意の `latent` 入力が指定された場合は、参照オーディオの音色潜在表現を含むようになっています。 | CONDITIONING |
+
+> このドキュメントは AI によって生成されました。エラーを見つけた場合や改善のご提案がある場合は、ぜひ貢献してください！ [GitHub で編集](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/ReferenceTimbreAudio/ja.md)
+
+---
+**Source fingerprint (SHA-256):** `2ddccb7676fc45a5324ba32dde0cd2f8f24388ceec20c88a475e1aa9d4276be0`

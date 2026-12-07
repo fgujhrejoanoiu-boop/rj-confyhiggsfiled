@@ -1,0 +1,20 @@
+# FluxDisableGuidance
+
+このノードは、Flux および Flux 類似モデルにおいて guidance 埋め込みを完全に無効化します。conditioning データを入力として受け取り、その guidance 値を None に設定することで、生成プロセスにおける guidance ベースの conditioning を実質的にオフにします。
+
+## 入力
+
+| パラメータ | 説明 | データ型 | 必須 | 範囲 |
+| --- | --- | --- | --- | --- |
+| `conditioning` | 処理対象であり、guidance を削除する conditioning データ | CONDITIONING | はい | - |
+
+## 出力
+
+| 出力名 | 説明 | データ型 |
+| --- | --- | --- |
+| `conditioning` | guidance が無効化された、変更後の conditioning データ | CONDITIONING |
+
+> このドキュメントは AI によって生成されました。エラーを見つけた場合や改善のご提案がある場合は、ぜひ貢献してください！ [GitHub で編集](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/FluxDisableGuidance/ja.md)
+
+---
+**Source fingerprint (SHA-256):** `da3286194f9f5e7e49dd7047d6b0a0c97bb2570eaa9281abbd3992a743302fbf`

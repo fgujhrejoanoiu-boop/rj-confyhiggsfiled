@@ -1,0 +1,22 @@
+# オプティカルフローモデルの読み込み
+
+`models/optical_flow/` フォルダからオプティカルフローモデルを読み込みます。現時点では、torchvisionのRAFT-large形式のみがサポートされています。これはVOIDWarpedNoiseノードで使用されるモデルです。ComfyUIはオプティカルフローの重みを自動的にはダウンロードしません。チェックポイントファイルを手動で `models/optical_flow/` ディレクトリに配置する必要があります。
+
+## 入力
+
+| パラメータ | 説明 | データ型 | 必須 | 範囲 |
+| --- | --- | --- | --- | --- |
+| `model_name` | 読み込むオプティカルフローモデル。ファイルは `optical_flow` フォルダに配置する必要があります。現時点では、torchvisionの `raft_large.pth` のみがサポートされています。 | COMBO | はい | `models/optical_flow/` フォルダ内のファイル一覧 |
+
+注：選択したチェックポイントは、`feature_encoder.`、`context_encoder.`、`update_block.` の接頭辞を持つキーを含むtorchvision RAFT-largeのstate dictである必要があります。ファイルがこの形式に一致しない場合、ノードはValueErrorを発生させます。
+
+## 出力
+
+| 出力名 | 説明 | データ型 |
+| --- | --- | --- |
+| `OPTICAL_FLOW` | 読み込まれたオプティカルフローモデルです。評価モードに設定され、fp16をサポートするデバイスで `--force-fp32` が無効な場合はfp16精度で、それ以外ではfloat32精度で読み込まれ、他のノードで使用するためにModelPatcherでラップされています。 | OPTICAL_FLOW |
+
+> このドキュメントは AI によって生成されました。エラーを見つけた場合や改善のご提案がある場合は、ぜひ貢献してください！ [GitHub で編集](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/OpticalFlowLoader/ja.md)
+
+---
+**Source fingerprint (SHA-256):** `82e5d747679ede113ec4d72fd6eda4b8f20d098832612bebf26ef65de8b4b3dc`

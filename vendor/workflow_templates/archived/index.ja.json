@@ -1,0 +1,2267 @@
+[
+  {
+    "moduleName": "default",
+    "type": "image",
+    "category": null,
+    "icon": null,
+    "title": "Getting Started",
+    "templates": [
+      {
+        "name": "gligen_textbox_example",
+        "title": "Gligenテキストボックス",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "テキストボックスを使用して正確なオブジェクト配置で画像を生成します。",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/gligen/",
+        "tags": ["画像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 2974264852
+      },
+      {
+        "name": "area_composition_square_area_for_subject",
+        "title": "エリア構成主題用正方形エリア",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "エリア構成を使用して、一貫した主題配置で画像を生成します。",
+        "tags": ["テキストから画像", "画像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/area_composition/#increasing-consistency-of-images-with-area-composition",
+        "size": 2469606195
+      },
+      {
+        "name": "latent_upscale_different_prompt_model",
+        "title": "潜在アップスケール異なるプロンプトモデル",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "生成パス全体でプロンプトを変更しながら画像をアップスケールします。",
+        "thumbnailVariant": "zoomHover",
+        "tags": ["アップスケール", "画像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/2_pass_txt2img/#more-examples",
+        "size": 4262755041
+      },
+      {
+        "name": "embedding_example",
+        "title": "エンベッディング",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "一貫したスタイルのためにテキスト変換を使用して画像を生成します。",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/textual_inversion_embeddings/",
+        "tags": ["テキストから画像", "画像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 5218385265
+      },
+      {
+        "name": "area_composition",
+        "title": "エリア構成",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "定義されたエリアで構成を制御して画像を生成します。",
+        "tags": ["テキストから画像", "画像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/area_composition/",
+        "size": 2469606195
+      },
+      {
+        "name": "hiresfix_latent_workflow",
+        "title": "アップスケール",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "潜在空間で品質を向上させて画像をアップスケールします。",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["アップスケール", "画像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/2_pass_txt2img/",
+        "size": 2136746230
+      },
+      {
+        "name": "esrgan_example",
+        "title": "ESRGAN",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "ESRGANモデルを使用して品質を向上させて画像をアップスケールします。",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["アップスケール", "画像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/upscale_models/",
+        "size": 2201170739
+      },
+      {
+        "name": "hiresfix_esrgan_workflow",
+        "title": "HiresFix ESRGANワークフロー",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "中間生成ステップでESRGANモデルを使用して画像をアップスケールします。",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["アップスケール", "画像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/2_pass_txt2img/#non-latent-upscaling",
+        "size": 2201170739
+      },
+      {
+        "name": "2_pass_pose_worship",
+        "title": "ポーズControlNet 2パス",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "ControlNetを使用して、ポーズ参照でガイドされた画像を生成します。",
+        "thumbnailVariant": "hoverDissolve",
+        "tags": ["ControlNet", "画像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/controlnet/#pose-controlnet",
+        "size": 4660039516
+      },
+      {
+        "name": "depth_t2i_adapter",
+        "title": "深度T2Iアダプター",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "T2Iアダプターを使用して、深度情報でガイドされた画像を生成します。",
+        "thumbnailVariant": "hoverDissolve",
+        "tags": ["ControlNet", "画像", "テキストから画像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/controlnet/#t2i-adapter-vs-controlnets",
+        "size": 2523293286
+      },
+      {
+        "name": "mixing_controlnets",
+        "title": "ControlNet混合",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "複数のControlNetモデルを組み合わせて画像を生成します。",
+        "thumbnailVariant": "hoverDissolve",
+        "tags": ["ControlNet", "画像", "テキストから画像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/controlnet/#mixing-controlnets",
+        "size": 3328599654
+      },
+      {
+        "name": "image2image",
+        "title": "画像から画像",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "テキストプロンプトを使用して既存の画像を変換します。",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/basic/image-to-image",
+        "tags": ["画像から画像", "画像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 2136746230,
+        "thumbnailVariant": "hoverDissolve"
+      },
+      {
+        "name": "lora",
+        "title": "LoRA",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "LoRAモデルを使用して、特殊なスタイルやテーマの画像を生成します。",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/basic/lora",
+        "tags": ["テキストから画像", "画像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 2437393940
+      },
+      {
+        "name": "lora_multiple",
+        "title": "複数LoRA",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "複数のLoRAモデルを組み合わせて画像を生成します。",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/basic/lora",
+        "tags": ["テキストから画像", "画像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 2437393940
+      },
+      {
+        "name": "inpaint_model_outpainting",
+        "title": "アウトペイント",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "画像を元の境界線を超えて拡張します。",
+        "thumbnailVariant": "compareSlider",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/basic/inpaint",
+        "tags": ["アウトペインティング", "画像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 5218385265
+      },
+      {
+        "name": "controlnet_example",
+        "title": "スクリブルControlNet",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "ControlNetを使用して、スクリブル参照画像でガイドされた画像を生成します。",
+        "thumbnailVariant": "hoverDissolve",
+        "tags": ["ControlNet", "画像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/controlnet/",
+        "size": 3189013217
+      },
+      {
+        "name": "depth_controlnet",
+        "title": "深度ControlNet",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "ControlNetを使用して、深度情報でガイドされた画像を生成します。",
+        "thumbnailVariant": "hoverDissolve",
+        "tags": ["ControlNet", "画像", "テキストから画像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/controlnet/#t2i-adapter-vs-controlnets",
+        "size": 2888365507
+      },
+      {
+        "name": "inpaint_example",
+        "title": "インペイント",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "画像の特定の部分をシームレスに編集します。",
+        "thumbnailVariant": "compareSlider",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/basic/inpaint",
+        "tags": ["インペインティング", "画像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 5218385265,
+        "usage": 88
+      },
+      {
+        "name": "image_flux2_klein_9b_kv_image_edit",
+        "title": "FLUX.2 Klein KV：画像編集",
+        "description": "参照画像とテキストプロンプトをアップロードします。キャッシュされた画像データを使用して複数の編集済み画像を生成し、処理を高速化します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["画像編集", "画像"],
+        "models": ["Flux.2 Klein"],
+        "date": "2026-03-12",
+        "openSource": true,
+        "size": 18790481920,
+        "usage": 0,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 76,
+              "nodeType": "LoadImage",
+              "file": "man_in_street.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 81,
+              "nodeType": "LoadImage",
+              "file": "safari_outfit.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 94,
+              "nodeType": "SaveImage",
+              "file": "image_flux2_klein_9b_kv_image_edit.png",
+              "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_stability_ai_i2i",
+        "title": "Stability AI: 画像から画像",
+        "description": "Stability AIを使用して高品質な生成で画像を変換し、プロフェッショナルな編集とスタイル転送に最適です。",
+        "mediaType": "image",
+        "thumbnailVariant": "compareSlider",
+        "mediaSubtype": "webp",
+        "tags": ["画像", "API"],
+        "models": ["Stability"],
+        "date": "2025-03-01",
+        "openSource": false,
+        "size": 0,
+        "usage": 93,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 5,
+              "nodeType": "LoadImage",
+              "file": "api_stability_ai_i2i_input_image.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_stability_ai_sd3.5_i2i",
+        "title": "Stability AI: SD3.5画像から画像",
+        "description": "優れたプロンプト準拠度で高品質な画像を生成します。1メガピクセル解像度でのプロフェッショナルな使用例に最適です。",
+        "mediaType": "image",
+        "thumbnailVariant": "compareSlider",
+        "mediaSubtype": "webp",
+        "tags": ["画像", "API"],
+        "models": ["Stability"],
+        "date": "2025-03-01",
+        "openSource": false,
+        "size": 0,
+        "usage": 18,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 11,
+              "nodeType": "LoadImage",
+              "file": "api_stability_ai_sd3.5_i2i_input_image.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_stability_ai_stable_image_ultra_t2i",
+        "title": "Stability AI: Stable Image Ultraテキストから画像",
+        "description": "優れたプロンプト準拠度で高品質な画像を生成します。1メガピクセル解像度でのプロフェッショナルな使用例に最適です。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "画像", "テキストから画像へ"],
+        "models": ["Stability"],
+        "date": "2025-03-01",
+        "openSource": false,
+        "size": 0,
+        "usage": 10,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 57,
+              "nodeType": "LoadImage",
+              "file": "example.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 43,
+              "nodeType": "SaveImage",
+              "file": "api_stability_ai_stable_image_ultra_t2i.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "Stability"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_stability_ai_stable_image_ultra_t2i.png"]
+      },
+      {
+        "name": "api_stability_ai_sd3.5_t2i",
+        "title": "Stability AI: SD3.5テキストから画像",
+        "description": "優れたプロンプト準拠度で高品質な画像を生成します。1メガピクセル解像度でのプロフェッショナルな使用例に最適です。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "画像", "テキストから画像へ"],
+        "models": ["Stability"],
+        "date": "2025-03-01",
+        "openSource": false,
+        "size": 0,
+        "usage": 12,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "example.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveImage",
+              "file": "api_stability_ai_sd3.5_t2i.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "Stability"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_stability_ai_sd3.5_t2i.png"]
+      },
+      {
+        "name": "api_ideogram_v3_t2i",
+        "title": "Ideogram V3: テキストから画像",
+        "description": "Ideogram V3を使用して、優れたプロンプト整列、写実主義、テキストレンダリングでプロフェッショナル品質の画像を生成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "画像", "テキストから画像へ"],
+        "models": ["Ideogram"],
+        "date": "2025-03-01",
+        "openSource": false,
+        "size": 0,
+        "usage": 65,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 59,
+              "nodeType": "SaveImage",
+              "file": "api_ideogram_v3_t2i.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "Ideogram"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_ideogram_v3_t2i.png"]
+      },
+      {
+        "name": "api_stability_upscale_fast",
+        "title": "Stability AI：高速画像アップスケール",
+        "description": "画像をアップロードして、Stability AI APIで4倍に高速アップスケール。低品質や圧縮された画像の画質向上に最適です。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API", "画像拡大"],
+        "models": ["Stability"],
+        "logos": [
+          {
+            "provider": "Stability"
+          }
+        ],
+        "date": "2026-02-26",
+        "openSource": false,
+        "size": 0,
+        "usage": 82,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 9,
+              "nodeType": "LoadImage",
+              "file": "woman_with_red_hat.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveImage",
+              "file": "api_stability_upscale_fast.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["input/woman_with_red_hat.png", "output/api_stability_upscale_fast.png"]
+      },
+      {
+        "name": "api_recraft_v4_1_image_to_vector",
+        "title": "Recraft 4.1：画像からベクターへ",
+        "description": "Recraft 4.1のイラストレーションエンジンを使用して、スタンダード画像を大胆で表現力豊かなベクターに変換します。1つの画像入力を受け取り、1つのクリーンなベクター出力を生成します。ロゴの再デザイン、フラットキャラクターイラスト、アニメーションやブランディング用の一貫したキャラクターリファレンスシートの作成に最適です。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "ベクター"],
+        "models": ["Recraft"],
+        "logos": [
+          {
+            "provider": "Recraft"
+          }
+        ],
+        "date": "2026-07-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 26,
+              "nodeType": "LoadImage",
+              "file": "comfy_poster.png",
+              "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_reve_image_create",
+        "title": "Reve: テキストから画像へ",
+        "description": "詳細な美学と正確なテキストレンダリングを備えた高品質な画像を生成するためのテキストプロンプトを入力します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "テキストから画像へ"],
+        "models": ["Reve"],
+        "logos": [
+          {
+            "provider": "Reve"
+          }
+        ],
+        "date": "2026-03-13",
+        "openSource": false,
+        "size": 0,
+        "usage": 15,
+        "searchRank": 0,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveImage",
+              "file": "api_reve_image_create.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["output/api_reve_image_create.png"]
+      },
+      {
+        "name": "api_reve_image_edit",
+        "title": "Reve：画像編集",
+        "description": "画像をアップロードし、テキスト指示を提供して編集します。Reveの高度な編集モデルを使用して、オブジェクトの削除、復元、再構成などのタスクに対応した出力画像を生成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API", "画像編集"],
+        "models": ["Reve"],
+        "logos": [
+          {
+            "provider": "Reve"
+          }
+        ],
+        "date": "2026-03-14",
+        "openSource": false,
+        "size": 0,
+        "usage": 15,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "woman_running_in_field.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 5,
+              "nodeType": "SaveImage",
+              "file": "api_reve_image_edit.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["input/woman_running_in_field.png", "output/api_reve_image_edit.png"]
+      },
+      {
+        "name": "api_reve_image_remix",
+        "title": "Reve：画像リミックスと編集",
+        "description": "Reveの高度なモデルを使用して画像をリミックスおよび編集します。複数の参照画像を単一の出力に結合",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["画像編集", "API"],
+        "models": ["Reve"],
+        "logos": [
+          {
+            "provider": "Reve"
+          }
+        ],
+        "date": "2026-03-14",
+        "openSource": false,
+        "size": 0,
+        "usage": 10,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "iced_drink_cup.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "casual_male_portrait.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "LoadImage",
+              "file": "japanese_street_alley.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "SaveImage",
+              "file": "api_reve_image_remix.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["thumbnail/api_reve_image_remix.png"]
+      },
+      {
+        "name": "gsl_starter_1_1",
+        "title": "1.1 スターター – テキストから画像へ",
+        "description": "ComfyUIでの画像生成の基本を学びましょう — モデルを読み込み、プロンプトを書き、最初の画像を生成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["画像", "テキストから画像へ"],
+        "models": ["SD1.5"],
+        "date": "2026-02-12",
+        "openSource": true,
+        "includeOnDistributions": ["local"],
+        "size": 2147483648,
+        "usage": 28,
+        "searchRank": 0,
+        "username": "ComfyUI"
+      },
+      {
+        "name": "gsc_starter_1",
+        "title": "1.1 スターター - テキストから画像へ",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Z-Image Turbo を使用して、画像を生成し、ノードを接続し、ワークフローを実行し、画像をダウンロードする方法を学びます。",
+        "models": ["Z-Image-Turbo"],
+        "date": "2026-02-11",
+        "searchRank": 3,
+        "includeOnDistributions": ["cloud"],
+        "size": 20723217203,
+        "usage": 260,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 76,
+              "nodeType": "SaveImage",
+              "file": "gsc_starter_1_output.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "tags": ["画像", "テキストから画像へ"],
+        "openSource": true,
+        "username": "ComfyUI",
+        "thumbnail": ["output/gsc_starter_1_output.png"]
+      },
+      {
+        "name": "gsl_starter_1_2",
+        "title": "1.2 スターター – 画像から動画へ",
+        "description": "Wan 2.2 を使用して画像を読み込み、動画を生成し、ノードを見つける方法を学ぶ",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["動画", "始終フレーム動画"],
+        "models": ["Wan2.2"],
+        "date": "2026-02-10",
+        "openSource": true,
+        "includeOnDistributions": ["local"],
+        "size": 36829344563,
+        "usage": 28,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 122,
+              "nodeType": "LoadImage",
+              "file": "gs2_image1.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 124,
+              "nodeType": "LoadImage",
+              "file": "gs2_image2.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 126,
+              "nodeType": "LoadImage",
+              "file": "gs2_image3.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 130,
+              "nodeType": "LoadImage",
+              "file": "gs2_image4.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "gsc_starter_2",
+        "title": "1.2 スターター - 画像から動画へ",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Wan 2.2 を使用して画像を読み込み、ビデオを生成し、ノードを見つける方法を学びます。",
+        "models": ["Wan2.2", "Wan"],
+        "date": "2026-02-09",
+        "searchRank": 3,
+        "includeOnDistributions": ["cloud"],
+        "size": 0,
+        "requiresCustomNodes": ["comfyui_essentials"],
+        "usage": 33,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 213,
+              "nodeType": "LoadImage",
+              "file": "gs2_image1.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 214,
+              "nodeType": "LoadImage",
+              "file": "gs2_image2.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 215,
+              "nodeType": "LoadImage",
+              "file": "gs2_image3.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 217,
+              "nodeType": "LoadImage",
+              "file": "gs2_image4.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "tags": ["動画", "始終フレーム動画"]
+      },
+      {
+        "name": "gsl_starter_1_3",
+        "title": "1.3 スターター – 製品写真",
+        "description": "Qwen画像編集を使用して、製品の再点灯、サブグラフへの入力、ノードのバイパス解除方法を学びます。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["画像", "画像編集"],
+        "models": ["Flux.2 Klein"],
+        "date": "2026-02-08",
+        "openSource": true,
+        "includeOnDistributions": ["local"],
+        "size": 12455405158,
+        "usage": 38,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "gsc3_landscape.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 7,
+              "nodeType": "LoadImage",
+              "file": "gsc3_car.jpeg",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveImage",
+              "file": "gsl_starter_1_2.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["output/gsl_starter_1_2.png"]
+      },
+      {
+        "name": "gsc_starter_3",
+        "title": "1.3 スターター：商品写真",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "画像入力を使用してプロダクトフォトグラフィを作成し、サブグラフに入力し、ノードのバイパスを解除し、Nano Banana Proを使用してパートナーノードについて知る方法を学びます。",
+        "models": ["Nano Banana Pro", "Google"],
+        "date": "2026-02-07",
+        "searchRank": 3,
+        "includeOnDistributions": ["cloud"],
+        "size": 0,
+        "requiresCustomNodes": ["comfyui-kjnodes", "comfyui_essentials"],
+        "usage": 30,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "gsc3_landscape.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 7,
+              "nodeType": "LoadImage",
+              "file": "gsc3_car.jpeg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "tags": ["API", "画像", "画像編集"]
+      },
+      {
+        "name": "gsc_creator_2_1",
+        "title": "2.1 クリエイター - 拡散の基礎",
+        "description": "Z-Image-Turbo を使用して拡散の基礎を学ぶ。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["テキストから画像へ"],
+        "models": ["Z-Image-Turbo"],
+        "date": "2026-02-06",
+        "openSource": true,
+        "includeOnDistributions": ["cloud"],
+        "size": 20723217203,
+        "usage": 36,
+        "searchRank": 0,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 100,
+              "nodeType": "SaveImage",
+              "file": "gsc_creator_2_1.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["output/gsc_creator_2_1.png"]
+      },
+      {
+        "name": "gsl_creator_2",
+        "title": "2.2 Creator - Image Editing",
+        "description": "画像を読み込み、編集する領域にマスクを描画し、プロンプトを入力します。マスクされた領域のみがプロンプトに従って再描画された新しい画像を生成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["画像修復"],
+        "models": ["Z-Image-Turbo"],
+        "date": "2026-02-05",
+        "openSource": true,
+        "includeOnDistributions": ["local"],
+        "size": 27380416512,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 137,
+              "nodeType": "LoadImage",
+              "file": "old_school_style_girl.png",
+              "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "gsc_creator_2_2",
+        "title": "2.2 クリエイター - 拡散ガイダンス",
+        "description": "Z Image Turbo を使用して、ControlNet とインペイントによる拡散をガイドし、正確な画像編集を行う方法を学びます。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["画像修復", "画像"],
+        "models": ["Z-Image-Turbo"],
+        "date": "2026-02-04",
+        "openSource": true,
+        "includeOnDistributions": ["cloud"],
+        "size": 27380416512,
+        "usage": 41,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 107,
+              "nodeType": "LoadImage",
+              "file": "gsc_creator_2_2_input.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 100,
+              "nodeType": "SaveImage",
+              "file": "gsc_creator_2_2_output.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["input/gsc_creator_2_2_input.png", "output/gsc_creator_2_2_output.png"]
+      },
+      {
+        "name": "gsc_creator_2_3",
+        "title": "2.3 クリエイター：画像アップスケールと分析",
+        "description": "Z Image Turbo を使用して画像をアップスケールし、プロンプトを自動生成する方法を学びます。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["画像", "画像拡大"],
+        "models": ["Z-Image-Turbo"],
+        "date": "2026-02-03",
+        "openSource": true,
+        "includeOnDistributions": ["cloud"],
+        "size": 20723217203,
+        "usage": 92,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 132,
+              "nodeType": "LoadImage",
+              "file": "dragon_fruit_cream.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 143,
+              "nodeType": "SaveImage",
+              "file": "gsc_creator_2_3.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["input/dragon_fruit_cream.png", "output/gsc_creator_2_3.png"]
+      },
+      {
+        "name": "gsc_advanced_3_1",
+        "title": "3.1 上級：マルチショット動画",
+        "description": "アプリモードでキャラクターと製品を使用してUGC動画を作成する方法を学びましょう。",
+        "mediaType": "image",
+        "includeOnDistributions": ["cloud"],
+        "mediaSubtype": "webp",
+        "tags": ["API", "画像から動画へ", "動画"],
+        "models": ["Kling 3.0", "Nano Banana 2"],
+        "logos": [
+          {
+            "provider": ["Google", "Kling"]
+          }
+        ],
+        "date": "2026-02-02",
+        "openSource": false,
+        "size": 0,
+        "usage": 77,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 483,
+              "nodeType": "LoadImage",
+              "file": "close_up_portrait.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 1185,
+              "nodeType": "LoadImage",
+              "file": "product_photo.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 1237,
+              "nodeType": "SaveVideo",
+              "file": "gsc_advanced_3_1.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": ["output/gsc_advanced_3_1.mp4"]
+      },
+      {
+        "name": "gsc_advanced_3_2",
+        "title": "3.2 上級：ビデオ生成の制御",
+        "description": "ポーズ推定とWan Animateを使用してビデオを制御する方法を学びます。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["動画", "テキストから動画へ"],
+        "models": ["wan2.2 Animate"],
+        "date": "2026-02-01",
+        "openSource": true,
+        "size": 28346784154,
+        "usage": 12,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "includeOnDistributions": ["cloud"],
+        "requiresCustomNodes": ["comfyui_controlnet_aux"],
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 420,
+              "nodeType": "LoadVideo",
+              "file": "gsc_input_video_3_2.mp4",
+              "mediaType": "video"
+            },
+            {
+              "nodeId": 479,
+              "nodeType": "LoadImage",
+              "file": "gsc_input_image_3_2.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 471,
+              "nodeType": "SaveVideo",
+              "file": "gsc_advanced_3_2.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": ["output/gsc_advanced_3_2.mp4"]
+      },
+      {
+        "name": "01_get_started_text_to_image",
+        "title": "テキストから画像へ",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "z-image-turboモデルを使ってテキストプロンプトから画像を生成します",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/image/z-image/z-image-turbo",
+        "tags": ["画像", "テキストから画像へ"],
+        "models": ["Z-Image-Turbo"],
+        "date": "2025-10-17",
+        "size": 20830591386,
+        "usage": 68,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 60,
+              "nodeType": "SaveImage",
+              "file": "01_get_started_text_to_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "openSource": true,
+        "searchRank": 0,
+        "thumbnail": ["output/01_get_started_text_to_image.png"]
+      },
+      {
+        "name": "02_qwen_Image_edit_subgraphed",
+        "title": "画像編集",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Qwen-Image-Edit で画像を編集しましょう",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit",
+        "tags": ["ControlNet", "画像編集"],
+        "models": ["Qwen-Image-Edit"],
+        "date": "2025-10-17",
+        "size": 31782757990,
+        "usage": 154,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 78,
+              "nodeType": "LoadImage",
+              "file": "02_qwen_Image_edit_subgraphed_input_image.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 60,
+              "nodeType": "SaveImage",
+              "file": "02_qwen_Image_edit_subgraphed.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnailVariant": "compareSlider",
+        "openSource": true,
+        "searchRank": 0,
+        "thumbnail": ["input/02_qwen_Image_edit_subgraphed_input_image.png", "output/02_qwen_Image_edit_subgraphed.png"]
+      },
+      {
+        "name": "03_video_wan2_2_14B_i2v_subgraphed",
+        "title": "画像から動画へ",
+        "description": "Wan2.2 14Bを使用して入力画像から動画を生成",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/video/wan/wan2_2",
+        "tags": ["画像から動画へ", "動画"],
+        "models": ["Wan", "Wan2.2"],
+        "date": "2025-10-17",
+        "size": 38010460570,
+        "usage": 1722,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 97,
+              "nodeType": "LoadImage",
+              "file": "03_video_wan2_2_14B_i2v_subgraphed_input_image.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 108,
+              "nodeType": "SaveVideo",
+              "file": "03_video_wan2_2_14B_i2v_subgraphed.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "openSource": true,
+        "searchRank": 0,
+        "thumbnail": ["output/03_video_wan2_2_14B_i2v_subgraphed.mp4"]
+      },
+      {
+        "name": "04_hunyuan_3d_2.1_subgraphed",
+        "title": "画像から3D",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Hunyuan3D 2.0を使って1枚の画像から3Dモデルを生成します。",
+        "tags": ["画像から3Dへ", "3D"],
+        "models": ["Hunyuan3D"],
+        "date": "2025-10-17",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/3d/hunyuan3D-2",
+        "size": 4939212390,
+        "usage": 368,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "04_hunyuan_3d_2.1_subgraphed_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "openSource": true,
+        "searchRank": 0
+      },
+      {
+        "name": "05_audio_ace_step_1_t2a_song_subgraphed",
+        "title": "テキストからオーディオへ",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "ACE-Step v1 を使ってテキストプロンプトからオーディオを生成する",
+        "tags": ["オーディオ", "テキストからオーディオへ"],
+        "models": ["ACE-Step"],
+        "date": "2025-10-17",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/audio/ace-step/ace-step-v1",
+        "size": 7730941133,
+        "usage": 9,
+        "username": "ComfyUI",
+        "openSource": true,
+        "searchRank": 0
+      },
+      {
+        "name": "default",
+        "title": "画像生成",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "テキストプロンプトから画像を生成します。",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/basic/text-to-image",
+        "tags": ["テキストから画像へ", "画像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 2147483648,
+        "usage": 341,
+        "username": "ComfyUI",
+        "openSource": true,
+        "searchRank": 0
+      },
+      {
+        "name": "api_openai_dall_e_2_inpaint",
+        "title": "OpenAI: Dall-E 2インペイント",
+        "description": "OpenAI Dall-E 2 APIを使用してインペイントで画像を編集します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["画像修復", "画像", "API"],
+        "models": ["OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/dall-e-2",
+        "openSource": false,
+        "size": 0,
+        "usage": 7,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 19,
+              "nodeType": "LoadImage",
+              "file": "api_openai_dall_e_2_inpaint_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.30"
+      },
+      {
+        "name": "api_openai_dall_e_2_t2i",
+        "title": "OpenAI: Dall-E 2 テキストから画像へ",
+        "description": "OpenAI Dall-E 2 APIを使用して、テキストプロンプトから画像を生成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "画像", "テキストから画像へ"],
+        "models": ["OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/dall-e-2",
+        "openSource": false,
+        "size": 0,
+        "usage": 6,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 20,
+              "nodeType": "SaveImage",
+              "file": "api_openai_dall_e_2_t2i.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "OpenAI"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_openai_dall_e_2_t2i.png"],
+        "minComfyUIVersion": "0.3.30"
+      },
+      {
+        "name": "api_openai_dall_e_3_t2i",
+        "title": "OpenAI: Dall-E 3 テキストから画像へ",
+        "description": "OpenAI Dall-E 3 APIを使用して、テキストプロンプトから画像を生成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "画像", "テキストから画像へ"],
+        "models": ["OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/dall-e-3",
+        "openSource": false,
+        "size": 0,
+        "usage": 10,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 24,
+              "nodeType": "SaveImage",
+              "file": "api_openai_dall_e_3_t2i.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "OpenAI"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_openai_dall_e_3_t2i.png"],
+        "minComfyUIVersion": "0.3.30"
+      },
+      {
+        "name": "api_openai_image_1_inpaint",
+        "title": "OpenAI: GPT-Image-1インペイント",
+        "description": "OpenAI GPT Image 1 APIを使用してインペイントで画像を編集します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["画像修復", "画像", "API"],
+        "models": ["GPT-Image-1", "OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/gpt-image-1",
+        "openSource": false,
+        "size": 0,
+        "usage": 40,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 29,
+              "nodeType": "LoadImage",
+              "file": "api_openai_image_1_input_image_mask.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.30"
+      },
+      {
+        "name": "api_openai_image_1_i2i",
+        "title": "OpenAI: GPT-Image-1 画像から画像へ",
+        "description": "OpenAI GPT Image 1 APIを使用して、入力画像から画像を生成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["画像", "API", "画像編集"],
+        "models": ["GPT-Image-1", "OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/gpt-image-1",
+        "openSource": false,
+        "size": 0,
+        "usage": 106,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 14,
+              "nodeType": "LoadImage",
+              "file": "api_openai_image_1_input_image.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.30"
+      },
+      {
+        "name": "api_openai_image_1_multi_inputs",
+        "title": "OpenAI: GPT-Image-1複数入力",
+        "description": "OpenAI GPT Image 1 APIを使用して、複数の入力から画像を生成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["テキストから画像へ", "画像", "API"],
+        "models": ["GPT-Image-1", "OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/gpt-image-1",
+        "openSource": false,
+        "size": 0,
+        "usage": 13,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "api_openai_image_1_hat.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "api_openai_image_1_input_image.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.23.0"
+      },
+      {
+        "name": "api_openai_image_1_t2i",
+        "title": "OpenAI: GPT-Image-1 テキストから画像へ",
+        "description": "OpenAI GPT Image 1 APIを使用して、テキストプロンプトから画像を生成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "画像", "テキストから画像へ"],
+        "models": ["GPT-Image-1", "OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/gpt-image-1",
+        "openSource": false,
+        "size": 0,
+        "usage": 15,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 14,
+              "nodeType": "SaveImage",
+              "file": "api_openai_image_1_t2i.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "OpenAI"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_openai_image_1_t2i.png"],
+        "minComfyUIVersion": "0.3.30"
+      }
+    ]
+  },
+  {
+    "moduleName": "default",
+    "type": "video",
+    "category": "生成タイプ",
+    "icon": "icon-[lucide--film]",
+    "title": "ビデオ",
+    "templates": [
+      {
+        "name": "api_pika_i2v",
+        "title": "Pika: 画像からビデオ",
+        "description": "Pika AIを使用して、単一の静止画像から滑らかなアニメーションビデオを生成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["画像から動画", "動画", "API"],
+        "models": ["Pika"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0
+      },
+      {
+        "name": "api_pika_scene",
+        "title": "Pika Scenes: 画像からビデオ",
+        "description": "Pika Scenesを使用して、複数の入力画像を組み込むビデオを生成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["画像から動画", "動画", "API"],
+        "models": ["Pika"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0
+      },
+      {
+        "name": "mochi_text_to_video_example",
+        "title": "Mochiテキストからビデオ",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Mochiモデルを使用して、テキストプロンプトからビデオを生成します。",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/mochi/",
+        "tags": ["テキストから動画", "動画"],
+        "models": ["Mochi"],
+        "date": "2025-03-01",
+        "size": 30762703258
+      },
+      {
+        "name": "image_to_video",
+        "title": "SVD画像からビデオ",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "静止画像からビデオを生成します。",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/video/#image-to-video",
+        "tags": ["画像から動画", "動画"],
+        "models": ["SVD", "Stability"],
+        "date": "2025-03-01",
+        "size": 9556302234
+      },
+      {
+        "name": "api_moonvalley_image_to_video",
+        "title": "Moonvalley: 画像からビデオ",
+        "description": "ライセンスされたデータのみで学習されたモデルを通じて、画像で映画的な1080pビデオを生成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["画像から動画へ", "動画", "API"],
+        "models": ["Moonvalley"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 4,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 29,
+              "nodeType": "LoadImage",
+              "file": "api_moonvalley_image_to_video_input_image.jpg",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 27,
+              "nodeType": "SaveVideo",
+              "file": "",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_moonvalley_video_to_video_motion_transfer",
+        "title": "Moonvalley: モーション転送",
+        "description": "あるビデオから別のビデオにモーションを適用します。",
+        "mediaType": "image",
+        "thumbnailVariant": "hoverDissolve",
+        "mediaSubtype": "webp",
+        "tags": ["動画から動画へ", "動画", "API"],
+        "models": ["Moonvalley"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 4,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 31,
+              "nodeType": "LoadVideo",
+              "file": "api_moonvalley_video_to_video_motion_transfer_input_video.mp4",
+              "mediaType": "video"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 32,
+              "nodeType": "SaveVideo",
+              "file": "",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_moonvalley_video_to_video_pose_control",
+        "title": "Moonvalley: ポーズ制御",
+        "description": "あるビデオから別のビデオに人間のポーズと動きを適用します。",
+        "mediaType": "image",
+        "thumbnailVariant": "hoverDissolve",
+        "mediaSubtype": "webp",
+        "tags": ["動画から動画へ", "動画", "API"],
+        "models": ["Moonvalley"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 7,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 31,
+              "nodeType": "LoadVideo",
+              "file": "api_moonvalley_video_to_video_pose_control_input_video.mp4",
+              "mediaType": "video"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 32,
+              "nodeType": "SaveVideo",
+              "file": "",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_moonvalley_text_to_video",
+        "title": "Moonvalley: テキストからビデオ",
+        "description": "ライセンスされたデータのみで学習されたモデルを通じて、テキストプロンプトから映画的な1080pビデオを生成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["テキストから動画へ", "動画", "API"],
+        "models": ["Moonvalley"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 2,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 27,
+              "nodeType": "SaveVideo",
+              "file": "",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_openai_sora_video",
+        "title": "Sora 2: テキストと画像から動画",
+        "description": "OpenAIのSora-2およびSora-2 Proによる同期音声付きビデオ生成。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["画像から動画へ", "テキストから動画へ", "API"],
+        "models": ["OpenAI"],
+        "date": "2025-10-08",
+        "openSource": false,
+        "size": 0,
+        "usage": 89,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 12,
+              "nodeType": "LoadImage",
+              "file": "api_openai_sora_video_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_runway_first_last_frame",
+        "title": "Runway: 最初と終了フレームからビデオへ",
+        "description": "Runwayの精度で、2つのキーフレーム間で滑らかなビデオ遷移を生成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["動画", "API", "先末フレーム動画"],
+        "models": ["Runway"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 33,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 10,
+              "nodeType": "LoadImage",
+              "file": "api_runway_first_last_frame_first_frame.jpg",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 11,
+              "nodeType": "LoadImage",
+              "file": "api_runway_first_last_frame_last_frame.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_runway_gen3a_turbo_image_to_video",
+        "title": "Runway: Gen3a Turbo 画像から動画へ",
+        "description": "Runway Gen3a Turboを使用して、静止画像から映画的なビデオを生成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["画像から動画へ", "動画", "API"],
+        "models": ["Runway"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 57,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "api_runway_gen3a_turbo_image_to_video_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_kling_flf",
+        "title": "Kling: FLF2V",
+        "description": "最初と最後のフレームを制御してビデオを生成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["動画", "API", "先末フレーム動画"],
+        "models": ["Kling", "Kling 1.6"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 33,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 40,
+              "nodeType": "LoadImage",
+              "file": "api_kling_flf_first_frame.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 42,
+              "nodeType": "LoadImage",
+              "file": "api_kling_flf_last_frame.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_kling_i2v",
+        "title": "Kling2.0: 画像から動画へ",
+        "description": "Klingを使用して、アクション、表情、カメラの動きに対して優れたプロンプト追従性を持つ動画を生成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["画像から動画へ", "動画", "API"],
+        "models": ["Kling", "Kling 2.0"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 121,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 40,
+              "nodeType": "LoadImage",
+              "file": "api_kling_i2v_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_kling_dual_characters_effects",
+        "title": "Kling：デュアルキャラクター効果",
+        "description": "2枚のキャラクター画像を並べてアップロードしてください。キャラクターが抱擁、キス、または一緒にハートのジェスチャーをする動画を生成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "動画"],
+        "models": ["Kling 1.6", "Kling"],
+        "logos": [
+          {
+            "provider": "Kling"
+          }
+        ],
+        "date": "2026-03-02",
+        "openSource": false,
+        "size": 0,
+        "usage": 11,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 13,
+              "nodeType": "LoadImage",
+              "file": "deep_curl_portrait.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 14,
+              "nodeType": "LoadImage",
+              "file": "blue_tone_woman.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 17,
+              "nodeType": "SaveVideo",
+              "file": "api_kling_dual_characters_effects.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["output/api_kling_dual_characters_effects.mp4"]
+      },
+      {
+        "name": "api_kling_effects",
+        "title": "Kling: ビデオ効果",
+        "description": "Klingを使用して、画像に視覚効果を適用してダイナミックなビデオを生成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["動画", "API"],
+        "models": ["Kling", "Kling 1.6"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 1,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "api_kling_effects_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_hailuo_minimax_i2v",
+        "title": "MiniMax: 画像から動画へ",
+        "description": "MiniMaxを使用して、CGI統合で画像とテキストから洗練されたビデオを生成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["画像から動画へ", "動画", "API"],
+        "models": ["MiniMax"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 6,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "api_hailuo_minimax_i2v_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_hailuo_minimax_t2v",
+        "title": "MiniMax: テキストから動画へ",
+        "description": "テキストプロンプトから直接高品質なビデオを生成します。MiniMaxの高度なAI機能を探索して、プロフェッショナルなCGI効果とスタイル要素で多様な視覚的ナラティブを作成し、説明を生き生きとさせます。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["テキストから動画へ", "動画", "API"],
+        "models": ["MiniMax"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 8,
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_hailuo_minimax_video",
+        "title": "MiniMax: ビデオ",
+        "description": "MiniMax Hailuo-02モデルを使用して、テキストプロンプトから高品質な動画を生成します。オプションの最初のフレーム制御に対応。複数の解像度（768P/1080P）と長さ（6/10秒）をサポートし、インテリジェントなプロンプト最適化機能を備えています。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "テキストから動画へ", "動画"],
+        "models": ["MiniMax"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 6,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 13,
+              "nodeType": "LoadImage",
+              "file": "api_hailuo_minimax_video_first_frame.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 14,
+              "nodeType": "SaveVideo",
+              "file": "api_hailuo_minimax_video.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "MiniMax"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_hailuo_minimax_video.mp4"]
+      },
+      {
+        "name": "api_ltxv_image_to_video",
+        "title": "LTX-2: 画像から動画へ",
+        "description": "LTX-2 Pro を使って静止画像をダイナミックな動画に変換します。自然な動きと同期オーディオ、最大4K解像度50fps対応のシネマティック動画を生成できます。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["画像から動画へ", "動画", "API"],
+        "models": ["LTX-2", "Lightricks"],
+        "date": "2025-10-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 177,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 47,
+              "nodeType": "LoadImage",
+              "file": "api_ltxv_image_to_video_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_ltxv_text_to_video",
+        "title": "LTX-2: テキストから動画へ",
+        "description": "Lightricks LTX-2と同期オーディオを使い、テキストプロンプトから高品質な動画を生成します。最大4K解像度・50fps対応で、ファスト・プロ・ウルトラ各モードにより様々な制作ニーズに応えます。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["テキストから動画へ", "動画", "API"],
+        "models": ["LTX-2", "Lightricks"],
+        "date": "2025-10-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 27,
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_kling_avatar2",
+        "title": "Kling：Avatar 2.0",
+        "description": "肖像と音声ファイルをアップロードして、同期した口の動きと自然な表情を持つ話すアバター動画を生成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["リップシンク", "API"],
+        "models": ["Kling"],
+        "logos": [
+          {
+            "provider": "Kling"
+          }
+        ],
+        "date": "2026-02-26",
+        "openSource": false,
+        "size": 0,
+        "usage": 17,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "woman_in_red.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadAudio",
+              "file": "kling_avatar_input.mp3",
+              "mediaType": "audio"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 5,
+              "nodeType": "SaveVideo",
+              "file": "api_kling_avatar2.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["output/api_kling_avatar2.mp4"]
+      },
+      {
+        "name": "api_veo2_i2v",
+        "title": "Veo2: 画像から動画へ",
+        "description": "Google Veo2 APIを使用して、画像からビデオを生成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["画像から動画へ", "動画", "API"],
+        "models": ["Veo", "Google"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 19,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 61,
+              "nodeType": "LoadImage",
+              "file": "api_veo2_i2v_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.32"
+      },
+      {
+        "name": "api_veo3",
+        "title": "Veo3：画像から動画へ",
+        "description": "Googleの高度なVeo 3 APIを使用して、テキストプロンプトまたは画像から高品質の8秒動画を生成します。オーディオ生成、プロンプト強化、速度または品質のためのデュアルモデルオプションを備えています。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "画像から動画へ", "テキストから動画へ"],
+        "models": ["Google", "Veo"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 67,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 11,
+              "nodeType": "LoadImage",
+              "file": "api_veo3_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "searchRank": 0,
+        "minComfyUIVersion": "0.3.49"
+      },
+      {
+        "name": "api_luma_i2v",
+        "title": "Luma: 画像から動画へ",
+        "description": "静止画像を取り込み、即座に魔法のような高品質なアニメーションを作成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["画像から動画へ", "動画", "API"],
+        "models": ["Luma"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 11,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 9,
+              "nodeType": "LoadImage",
+              "file": "api_luma_i2v_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.32"
+      },
+      {
+        "name": "api_luma_t2v",
+        "title": "Luma: テキストから動画へ",
+        "description": "シンプルなプロンプトで高品質なビデオを生成できます。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["テキストから動画へ", "動画", "API"],
+        "models": ["Luma"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 1,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.32"
+      },
+      {
+        "name": "api_bytedance_seedance1_5_image_to_video",
+        "title": "Seedance 1.5 プロ：画像から動画へ",
+        "description": "seedance1.5 Proで画像を、音声、動き、同期したサウンドエフェクトを持つ生き生きとしたキャラクターに変えましょう。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "画像から動画へ"],
+        "models": ["Seedance"],
+        "date": "2026-01-19",
+        "openSource": false,
+        "size": 0,
+        "usage": 261,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "young_baseball_player.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 9,
+              "nodeType": "SaveVideo",
+              "file": "api_bytedance_seedance1_5_image_to_video.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "ByteDance"
+          }
+        ],
+        "thumbnail": ["output/api_bytedance_seedance1_5_image_to_video.mp4"],
+        "minComfyUIVersion": "0.3.58"
+      },
+      {
+        "name": "api_bytedance_seedance1_5_flf2v",
+        "title": "Seedance 1.5 Pro: FLF2V",
+        "description": "開始フレームと終了フレームをアップロードすると、Seedance 1.5 Proが自動的にそれらの間で同期されたオーディオ付きのスムーズなビデオトランジションを生成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["始終フレーム動画", "画像から動画へ", "API"],
+        "models": ["ByteDance", "Seedance"],
+        "date": "2026-01-19",
+        "openSource": false,
+        "size": 0,
+        "usage": 23,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "dancing_capybara.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 11,
+              "nodeType": "LoadImage",
+              "file": "dj_capybara.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.58"
+      },
+      {
+        "name": "api_bytedance_seedance1_5_text_to_video",
+        "title": "Seedance1.5 プロ：テキストから動画へ",
+        "description": "テキストから同期された音声、音楽、サウンドエフェクトを含む完全な視聴覚ストーリーを作成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "テキストから動画へ"],
+        "models": ["Seedance"],
+        "date": "2026-01-19",
+        "openSource": false,
+        "usage": 18,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.58"
+      }
+    ]
+  },
+  {
+    "moduleName": "default",
+    "type": "3d",
+    "category": "生成タイプ",
+    "icon": "icon-[lucide--box]",
+    "title": "3Dモデル",
+    "templates": [
+      {
+        "name": "api_hunyuan3d_texture_edit",
+        "title": "Hunyuan3D: 3D Texture Edit",
+        "description": "Upload a 3D model and input a text prompt to edit its material texture. Generate an updated 3D model with the modified texture applied.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "3Dモデル"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-02-13",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0
+      }
+    ]
+  },
+  {
+    "moduleName": "default",
+    "type": "audio",
+    "category": "生成タイプ",
+    "icon": "icon-[lucide--volume-2]",
+    "title": "オーディオ",
+    "templates": [
+      {
+        "name": "api_stability_ai_audio_to_audio",
+        "title": "Stable Audio 2.5：オーディオからオーディオへ",
+        "description": "Stable Audio 2.5を使ってオーディオを新しい楽曲に変換します。オーディオをアップロードするとAIが完全なトラックを作成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "オーディオ", "オーディオからオーディオへ"],
+        "date": "2025-09-09",
+        "models": ["Stability", "Stable Audio"],
+        "openSource": false,
+        "size": 0,
+        "usage": 93,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 11,
+              "nodeType": "LoadAudio",
+              "file": "api_stability_ai_audio_to_audio_input_audio.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "searchRank": 0,
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_stability_ai_text_to_audio",
+        "title": "Stable Audio 2.5：テキストからオーディオへ",
+        "description": "Stable Audio 2.5を使ってテキストから音楽を生成します。数分間のトラックを数秒で作成できます。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "オーディオ", "テキストからオーディオへ"],
+        "date": "2025-09-09",
+        "models": ["Stability", "Stable Audio"],
+        "openSource": false,
+        "size": 0,
+        "usage": 15,
+        "logos": [
+          {
+            "provider": "Stability"
+          }
+        ],
+        "searchRank": 0,
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_stability_ai_audio_inpaint",
+        "title": "Stability Audio 2.5：オーディオインペインティング",
+        "description": "Stable Audio 2.5を使ってオーディオトラックを補完または拡張します。オーディオをアップロードするとAIが残りを生成します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "オーディオ", "オーディオからオーディオへ"],
+        "date": "2025-09-09",
+        "models": ["Stability", "Stable Audio"],
+        "openSource": false,
+        "size": 0,
+        "usage": 18,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 11,
+              "nodeType": "LoadAudio",
+              "file": "api_stability_ai_audio_inpaint_input_audio.wav",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "logos": [
+          {
+            "provider": "Stability"
+          }
+        ],
+        "searchRank": 0,
+        "username": "ComfyUI"
+      }
+    ]
+  }
+]

@@ -1,0 +1,2267 @@
+[
+  {
+    "moduleName": "default",
+    "type": "image",
+    "category": null,
+    "icon": null,
+    "title": "Getting Started",
+    "templates": [
+      {
+        "name": "gligen_textbox_example",
+        "title": "Gligen文本框",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "使用文本框精确放置对象来生成图像。",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/gligen/",
+        "tags": ["图像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 2974264852
+      },
+      {
+        "name": "area_composition_square_area_for_subject",
+        "title": "区域构图主体方形区域",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "使用区域构图生成具有一致主体放置的图像。",
+        "tags": ["文生图", "图像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/area_composition/#increasing-consistency-of-images-with-area-composition",
+        "size": 2469606195
+      },
+      {
+        "name": "latent_upscale_different_prompt_model",
+        "title": "潜在超分辨率不同提示模型",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "在生成过程中更改提示来进行图像超分辨率。",
+        "thumbnailVariant": "zoomHover",
+        "tags": ["超分辨率", "图像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/2_pass_txt2img/#more-examples",
+        "size": 4262755041
+      },
+      {
+        "name": "embedding_example",
+        "title": "嵌入",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "使用文本反演生成具有一致风格的图像。",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/textual_inversion_embeddings/",
+        "tags": ["文生图", "图像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 5218385265
+      },
+      {
+        "name": "area_composition",
+        "title": "区域构图",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "通过控制定义区域的构图来生成图像。",
+        "tags": ["文生图", "图像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/area_composition/",
+        "size": 2469606195
+      },
+      {
+        "name": "hiresfix_latent_workflow",
+        "title": "超分辨率",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "通过在潜在空间中增强质量来进行图像超分辨率。",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["超分辨率", "图像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/2_pass_txt2img/",
+        "size": 2136746230
+      },
+      {
+        "name": "esrgan_example",
+        "title": "ESRGAN",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "使用ESRGAN模型进行图像超分辨率以提高质量。",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["超分辨率", "图像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/upscale_models/",
+        "size": 2201170739
+      },
+      {
+        "name": "hiresfix_esrgan_workflow",
+        "title": "HiresFix ESRGAN工作流",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "在中间生成步骤中使用ESRGAN模型进行图像超分辨率。",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["超分辨率", "图像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/2_pass_txt2img/#non-latent-upscaling",
+        "size": 2201170739
+      },
+      {
+        "name": "2_pass_pose_worship",
+        "title": "姿态ControlNet两遍",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "使用ControlNet通过姿态参考引导生成图像。",
+        "thumbnailVariant": "hoverDissolve",
+        "tags": ["ControlNet", "图像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/controlnet/#pose-controlnet",
+        "size": 4660039516
+      },
+      {
+        "name": "depth_t2i_adapter",
+        "title": "深度T2I适配器",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "使用T2I适配器通过深度信息引导生成图像。",
+        "thumbnailVariant": "hoverDissolve",
+        "tags": ["ControlNet", "图像", "文生图"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/controlnet/#t2i-adapter-vs-controlnets",
+        "size": 2523293286
+      },
+      {
+        "name": "mixing_controlnets",
+        "title": "混合ControlNets",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "通过组合多个ControlNet模型生成图像。",
+        "thumbnailVariant": "hoverDissolve",
+        "tags": ["ControlNet", "图像", "文生图"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/controlnet/#mixing-controlnets",
+        "size": 3328599654
+      },
+      {
+        "name": "image2image",
+        "title": "图生图",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "使用文本提示转换现有图像。",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/basic/image-to-image",
+        "tags": ["图生图", "图像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 2136746230,
+        "thumbnailVariant": "hoverDissolve"
+      },
+      {
+        "name": "lora",
+        "title": "LoRA",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "使用LoRA模型为专业风格或主题生成图像。",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/basic/lora",
+        "tags": ["文生图", "图像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 2437393940
+      },
+      {
+        "name": "lora_multiple",
+        "title": "多个LoRA",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "通过组合多个LoRA模型生成图像。",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/basic/lora",
+        "tags": ["文生图", "图像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 2437393940
+      },
+      {
+        "name": "inpaint_model_outpainting",
+        "title": "外绘",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "将图像扩展到其原始边界之外。",
+        "thumbnailVariant": "compareSlider",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/basic/inpaint",
+        "tags": ["外绘", "图像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 5218385265
+      },
+      {
+        "name": "controlnet_example",
+        "title": "涂鸦ControlNet",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "使用ControlNet通过涂鸦参考图像引导生成图像。",
+        "thumbnailVariant": "hoverDissolve",
+        "tags": ["ControlNet", "图像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/controlnet/",
+        "size": 3189013217
+      },
+      {
+        "name": "depth_controlnet",
+        "title": "深度ControlNet",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "使用ControlNet通过深度信息引导生成图像。",
+        "thumbnailVariant": "hoverDissolve",
+        "tags": ["ControlNet", "图像", "文生图"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/controlnet/#t2i-adapter-vs-controlnets",
+        "size": 2888365507
+      },
+      {
+        "name": "inpaint_example",
+        "title": "局部重绘",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "无缝编辑图像的特定部分。",
+        "thumbnailVariant": "compareSlider",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/basic/inpaint",
+        "tags": ["重绘", "图像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 5218385265,
+        "usage": 88
+      },
+      {
+        "name": "image_flux2_klein_9b_kv_image_edit",
+        "title": "FLUX.2 Klein KV：图像编辑",
+        "description": "上传参考图像和文本提示。使用缓存的图像数据生成多个编辑后的图像，以实现更快的处理。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["图片编辑", "图像"],
+        "models": ["Flux.2 Klein"],
+        "date": "2026-03-12",
+        "openSource": true,
+        "size": 18790481920,
+        "usage": 0,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 76,
+              "nodeType": "LoadImage",
+              "file": "man_in_street.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 81,
+              "nodeType": "LoadImage",
+              "file": "safari_outfit.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 94,
+              "nodeType": "SaveImage",
+              "file": "image_flux2_klein_9b_kv_image_edit.png",
+              "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_stability_ai_i2i",
+        "title": "Stability AI：图像到图像",
+        "description": "使用Stability AI进行高质量生成转换图像，非常适合专业编辑和风格迁移。",
+        "mediaType": "image",
+        "thumbnailVariant": "compareSlider",
+        "mediaSubtype": "webp",
+        "tags": ["图像", "API"],
+        "models": ["Stability"],
+        "date": "2025-03-01",
+        "openSource": false,
+        "size": 0,
+        "usage": 93,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 5,
+              "nodeType": "LoadImage",
+              "file": "api_stability_ai_i2i_input_image.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_stability_ai_sd3.5_i2i",
+        "title": "Stability AI：SD3.5图像到图像",
+        "description": "生成具有出色提示遵循性的高质量图像。适用于1百万像素分辨率的专业用例。",
+        "mediaType": "image",
+        "thumbnailVariant": "compareSlider",
+        "mediaSubtype": "webp",
+        "tags": ["图像", "API"],
+        "models": ["Stability"],
+        "date": "2025-03-01",
+        "openSource": false,
+        "size": 0,
+        "usage": 18,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 11,
+              "nodeType": "LoadImage",
+              "file": "api_stability_ai_sd3.5_i2i_input_image.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_stability_ai_stable_image_ultra_t2i",
+        "title": "Stability AI：Stable Image Ultra文生图",
+        "description": "生成具有出色提示遵循性的高质量图像。适用于1百万像素分辨率的专业用例。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "图像", "文生图"],
+        "models": ["Stability"],
+        "date": "2025-03-01",
+        "openSource": false,
+        "size": 0,
+        "usage": 10,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 57,
+              "nodeType": "LoadImage",
+              "file": "example.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 43,
+              "nodeType": "SaveImage",
+              "file": "api_stability_ai_stable_image_ultra_t2i.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "Stability"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_stability_ai_stable_image_ultra_t2i.png"]
+      },
+      {
+        "name": "api_stability_ai_sd3.5_t2i",
+        "title": "Stability AI：SD3.5文生图",
+        "description": "生成具有出色提示遵循性的高质量图像。适用于1百万像素分辨率的专业用例。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "图像", "文生图"],
+        "models": ["Stability"],
+        "date": "2025-03-01",
+        "openSource": false,
+        "size": 0,
+        "usage": 12,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "example.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveImage",
+              "file": "api_stability_ai_sd3.5_t2i.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "Stability"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_stability_ai_sd3.5_t2i.png"]
+      },
+      {
+        "name": "api_ideogram_v3_t2i",
+        "title": "Ideogram V3：文生图",
+        "description": "使用Ideogram V3生成具有出色提示对齐、照片级真实感和文本渲染的专业品质图像。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "图像", "文生图"],
+        "models": ["Ideogram"],
+        "date": "2025-03-01",
+        "openSource": false,
+        "size": 0,
+        "usage": 65,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 59,
+              "nodeType": "SaveImage",
+              "file": "api_ideogram_v3_t2i.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "Ideogram"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_ideogram_v3_t2i.png"]
+      },
+      {
+        "name": "api_stability_upscale_fast",
+        "title": "Stability AI：快速图像放大",
+        "description": "上传图片，通过Stability AI API快速将其放大4倍，非常适合提升低质量或压缩图片的画质。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API", "图像放大"],
+        "models": ["Stability"],
+        "logos": [
+          {
+            "provider": "Stability"
+          }
+        ],
+        "date": "2026-02-26",
+        "openSource": false,
+        "size": 0,
+        "usage": 82,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 9,
+              "nodeType": "LoadImage",
+              "file": "woman_with_red_hat.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveImage",
+              "file": "api_stability_upscale_fast.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["input/woman_with_red_hat.png", "output/api_stability_upscale_fast.png"]
+      },
+      {
+        "name": "api_recraft_v4_1_image_to_vector",
+        "title": "Recraft 4.1：图像转矢量",
+        "description": "使用Recraft 4.1的插图引擎，将标准图像转换为大胆、富有表现力的矢量图，接受1个图像输入并生成1个干净的矢量输出。适用于标志重新设计、扁平角色插图以及为动画或品牌创建一致的角色参考表。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "矢量"],
+        "models": ["Recraft"],
+        "logos": [
+          {
+            "provider": "Recraft"
+          }
+        ],
+        "date": "2026-07-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 26,
+              "nodeType": "LoadImage",
+              "file": "comfy_poster.png",
+              "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_reve_image_create",
+        "title": "Reve: 文生图",
+        "description": "输入文本提示以生成精细美学和准确文本渲染的高质量图像。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "文生图"],
+        "models": ["Reve"],
+        "logos": [
+          {
+            "provider": "Reve"
+          }
+        ],
+        "date": "2026-03-13",
+        "openSource": false,
+        "size": 0,
+        "usage": 15,
+        "searchRank": 0,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveImage",
+              "file": "api_reve_image_create.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["output/api_reve_image_create.png"]
+      },
+      {
+        "name": "api_reve_image_edit",
+        "title": "Reve：图像编辑",
+        "description": "上传图片并提供文本指令来编辑它。使用Reve的高级编辑模型生成修改后的输出图像，适用于对象移除、修复或重组等使用例。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API", "图片编辑"],
+        "models": ["Reve"],
+        "logos": [
+          {
+            "provider": "Reve"
+          }
+        ],
+        "date": "2026-03-14",
+        "openSource": false,
+        "size": 0,
+        "usage": 15,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "woman_running_in_field.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 5,
+              "nodeType": "SaveImage",
+              "file": "api_reve_image_edit.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["input/woman_running_in_field.png", "output/api_reve_image_edit.png"]
+      },
+      {
+        "name": "api_reve_image_remix",
+        "title": "Reve：图像混音与编辑",
+        "description": "使用Reve的高级模型重新混合和编辑图像。将多个参考图像合并为单一输出",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["图片编辑", "API"],
+        "models": ["Reve"],
+        "logos": [
+          {
+            "provider": "Reve"
+          }
+        ],
+        "date": "2026-03-14",
+        "openSource": false,
+        "size": 0,
+        "usage": 10,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "iced_drink_cup.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "casual_male_portrait.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "LoadImage",
+              "file": "japanese_street_alley.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "SaveImage",
+              "file": "api_reve_image_remix.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["thumbnail/api_reve_image_remix.png"]
+      },
+      {
+        "name": "gsl_starter_1_1",
+        "title": "1.1 入门 – 文生图",
+        "description": "学习ComfyUI中图像生成的基础知识 — 加载模型、编写提示词并生成您的第一张图像。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["图像", "文生图"],
+        "models": ["SD1.5"],
+        "date": "2026-02-12",
+        "openSource": true,
+        "includeOnDistributions": ["local"],
+        "size": 2147483648,
+        "usage": 28,
+        "searchRank": 0,
+        "username": "ComfyUI"
+      },
+      {
+        "name": "gsc_starter_1",
+        "title": "1.1 入门 - 文生图",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "了解如何使用 Z-Image Turbo 生成图像、连接节点、运行工作流并下载图像。",
+        "models": ["Z-Image-Turbo"],
+        "date": "2026-02-11",
+        "searchRank": 3,
+        "includeOnDistributions": ["cloud"],
+        "size": 20723217203,
+        "usage": 260,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 76,
+              "nodeType": "SaveImage",
+              "file": "gsc_starter_1_output.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "tags": ["图像", "文生图"],
+        "openSource": true,
+        "username": "ComfyUI",
+        "thumbnail": ["output/gsc_starter_1_output.png"]
+      },
+      {
+        "name": "gsl_starter_1_2",
+        "title": "1.2 入门 – 图生视频",
+        "description": "了解如何使用 Wan 2.2 加载图像、生成视频以及查找节点",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["视频", "首尾帧视频"],
+        "models": ["Wan2.2"],
+        "date": "2026-02-10",
+        "openSource": true,
+        "includeOnDistributions": ["local"],
+        "size": 36829344563,
+        "usage": 28,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 122,
+              "nodeType": "LoadImage",
+              "file": "gs2_image1.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 124,
+              "nodeType": "LoadImage",
+              "file": "gs2_image2.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 126,
+              "nodeType": "LoadImage",
+              "file": "gs2_image3.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 130,
+              "nodeType": "LoadImage",
+              "file": "gs2_image4.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "gsc_starter_2",
+        "title": "1.2 入门 - 图生视频",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "了解如何使用 Wan 万相 2.2 加载图像、生成视频以及查找节点。",
+        "models": ["Wan2.2", "Wan"],
+        "date": "2026-02-09",
+        "searchRank": 3,
+        "includeOnDistributions": ["cloud"],
+        "size": 0,
+        "requiresCustomNodes": ["comfyui_essentials"],
+        "usage": 33,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 213,
+              "nodeType": "LoadImage",
+              "file": "gs2_image1.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 214,
+              "nodeType": "LoadImage",
+              "file": "gs2_image2.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 215,
+              "nodeType": "LoadImage",
+              "file": "gs2_image3.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 217,
+              "nodeType": "LoadImage",
+              "file": "gs2_image4.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "tags": ["视频", "首尾帧视频"]
+      },
+      {
+        "name": "gsl_starter_1_3",
+        "title": "1.3 入门 – 产品摄影",
+        "description": "了解如何使用Qwen图像编辑重新点亮产品、进入子图、取消绕过节点。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["图像", "图片编辑"],
+        "models": ["Flux.2 Klein"],
+        "date": "2026-02-08",
+        "openSource": true,
+        "includeOnDistributions": ["local"],
+        "size": 12455405158,
+        "usage": 38,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "gsc3_landscape.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 7,
+              "nodeType": "LoadImage",
+              "file": "gsc3_car.jpeg",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveImage",
+              "file": "gsl_starter_1_2.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["output/gsl_starter_1_2.png"]
+      },
+      {
+        "name": "gsc_starter_3",
+        "title": "1.3 入门：产品摄影",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "了解如何使用图像输入创建产品摄影，进入子图，取消绕过节点，并使用Nano Banana Pro了解合作节点。",
+        "models": ["Nano Banana Pro", "Google"],
+        "date": "2026-02-07",
+        "searchRank": 3,
+        "includeOnDistributions": ["cloud"],
+        "size": 0,
+        "requiresCustomNodes": ["comfyui-kjnodes", "comfyui_essentials"],
+        "usage": 30,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "gsc3_landscape.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 7,
+              "nodeType": "LoadImage",
+              "file": "gsc3_car.jpeg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "tags": ["API", "图像", "图片编辑"]
+      },
+      {
+        "name": "gsc_creator_2_1",
+        "title": "2.1 创作者 - 扩散基础",
+        "description": "使用 Z-Image-Turbo 学习扩散基础知识。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["文生图"],
+        "models": ["Z-Image-Turbo"],
+        "date": "2026-02-06",
+        "openSource": true,
+        "includeOnDistributions": ["cloud"],
+        "size": 20723217203,
+        "usage": 36,
+        "searchRank": 0,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 100,
+              "nodeType": "SaveImage",
+              "file": "gsc_creator_2_1.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["output/gsc_creator_2_1.png"]
+      },
+      {
+        "name": "gsl_creator_2",
+        "title": "2.2 Creator - Image Editing",
+        "description": "加载一张图像，在要编辑的区域上绘制遮罩，并输入提示词。生成一张新图像，其中只有遮罩区域会根据您的提示词重新绘制。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["图像修复"],
+        "models": ["Z-Image-Turbo"],
+        "date": "2026-02-05",
+        "openSource": true,
+        "includeOnDistributions": ["local"],
+        "size": 27380416512,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 137,
+              "nodeType": "LoadImage",
+              "file": "old_school_style_girl.png",
+              "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "gsc_creator_2_2",
+        "title": "2.2 创作者 - 扩散引导",
+        "description": "了解如何使用 Z Image Turbo 通过 ControlNet 和局部重绘引导扩散，实现精确的图像编辑。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["图像修复", "图像"],
+        "models": ["Z-Image-Turbo"],
+        "date": "2026-02-04",
+        "openSource": true,
+        "includeOnDistributions": ["cloud"],
+        "size": 27380416512,
+        "usage": 41,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 107,
+              "nodeType": "LoadImage",
+              "file": "gsc_creator_2_2_input.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 100,
+              "nodeType": "SaveImage",
+              "file": "gsc_creator_2_2_output.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["input/gsc_creator_2_2_input.png", "output/gsc_creator_2_2_output.png"]
+      },
+      {
+        "name": "gsc_creator_2_3",
+        "title": "2.3 创作者：图像放大与分析",
+        "description": "了解如何使用 Z Image Turbo 放大图像并自动生成提示词。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["图像", "图像放大"],
+        "models": ["Z-Image-Turbo"],
+        "date": "2026-02-03",
+        "openSource": true,
+        "includeOnDistributions": ["cloud"],
+        "size": 20723217203,
+        "usage": 92,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 132,
+              "nodeType": "LoadImage",
+              "file": "dragon_fruit_cream.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 143,
+              "nodeType": "SaveImage",
+              "file": "gsc_creator_2_3.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["input/dragon_fruit_cream.png", "output/gsc_creator_2_3.png"]
+      },
+      {
+        "name": "gsc_advanced_3_1",
+        "title": "3.1 高级：多镜头视频",
+        "description": "了解如何在应用模式下使用您的角色和产品创建UGC视频。",
+        "mediaType": "image",
+        "includeOnDistributions": ["cloud"],
+        "mediaSubtype": "webp",
+        "tags": ["API", "图生视频", "视频"],
+        "models": ["Kling 3.0", "Nano Banana 2"],
+        "logos": [
+          {
+            "provider": ["Google", "Kling"]
+          }
+        ],
+        "date": "2026-02-02",
+        "openSource": false,
+        "size": 0,
+        "usage": 77,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 483,
+              "nodeType": "LoadImage",
+              "file": "close_up_portrait.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 1185,
+              "nodeType": "LoadImage",
+              "file": "product_photo.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 1237,
+              "nodeType": "SaveVideo",
+              "file": "gsc_advanced_3_1.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": ["output/gsc_advanced_3_1.mp4"]
+      },
+      {
+        "name": "gsc_advanced_3_2",
+        "title": "3.2 高级：控制视频生成",
+        "description": "了解如何使用姿态估计和Wan万相动画控制视频。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["视频", "文生视频"],
+        "models": ["wan2.2 Animate"],
+        "date": "2026-02-01",
+        "openSource": true,
+        "size": 28346784154,
+        "usage": 12,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "includeOnDistributions": ["cloud"],
+        "requiresCustomNodes": ["comfyui_controlnet_aux"],
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 420,
+              "nodeType": "LoadVideo",
+              "file": "gsc_input_video_3_2.mp4",
+              "mediaType": "video"
+            },
+            {
+              "nodeId": 479,
+              "nodeType": "LoadImage",
+              "file": "gsc_input_image_3_2.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 471,
+              "nodeType": "SaveVideo",
+              "file": "gsc_advanced_3_2.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": ["output/gsc_advanced_3_2.mp4"]
+      },
+      {
+        "name": "01_get_started_text_to_image",
+        "title": "文生图",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "使用 z-image-turbo 模型根据文本提示生成图像",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/image/z-image/z-image-turbo",
+        "tags": ["图像", "文生图"],
+        "models": ["Z-Image-Turbo"],
+        "date": "2025-10-17",
+        "size": 20830591386,
+        "usage": 68,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 60,
+              "nodeType": "SaveImage",
+              "file": "01_get_started_text_to_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "openSource": true,
+        "searchRank": 0,
+        "thumbnail": ["output/01_get_started_text_to_image.png"]
+      },
+      {
+        "name": "02_qwen_Image_edit_subgraphed",
+        "title": "图像编辑",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "使用 Qwen-Image-Edit 编辑你的图片",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit",
+        "tags": ["ControlNet", "图片编辑"],
+        "models": ["Qwen-Image-Edit"],
+        "date": "2025-10-17",
+        "size": 31782757990,
+        "usage": 154,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 78,
+              "nodeType": "LoadImage",
+              "file": "02_qwen_Image_edit_subgraphed_input_image.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 60,
+              "nodeType": "SaveImage",
+              "file": "02_qwen_Image_edit_subgraphed.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnailVariant": "compareSlider",
+        "openSource": true,
+        "searchRank": 0,
+        "thumbnail": ["input/02_qwen_Image_edit_subgraphed_input_image.png", "output/02_qwen_Image_edit_subgraphed.png"]
+      },
+      {
+        "name": "03_video_wan2_2_14B_i2v_subgraphed",
+        "title": "图生视频",
+        "description": "使用Wan2.2 14B从输入图像生成视频",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/video/wan/wan2_2",
+        "tags": ["图生视频", "视频"],
+        "models": ["Wan", "Wan2.2"],
+        "date": "2025-10-17",
+        "size": 38010460570,
+        "usage": 1722,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 97,
+              "nodeType": "LoadImage",
+              "file": "03_video_wan2_2_14B_i2v_subgraphed_input_image.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 108,
+              "nodeType": "SaveVideo",
+              "file": "03_video_wan2_2_14B_i2v_subgraphed.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "openSource": true,
+        "searchRank": 0,
+        "thumbnail": ["output/03_video_wan2_2_14B_i2v_subgraphed.mp4"]
+      },
+      {
+        "name": "04_hunyuan_3d_2.1_subgraphed",
+        "title": "图生3D",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "使用 Hunyuan3D 2.1 从单张图片生成 3D 模型。",
+        "tags": ["图生3D模型", "3D"],
+        "models": ["Hunyuan3D"],
+        "date": "2025-10-17",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/3d/hunyuan3D-2",
+        "size": 4939212390,
+        "usage": 368,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "04_hunyuan_3d_2.1_subgraphed_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "openSource": true,
+        "searchRank": 0
+      },
+      {
+        "name": "05_audio_ace_step_1_t2a_song_subgraphed",
+        "title": "文生音频",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "使用ACE-Step v1根据文本提示生成音频",
+        "tags": ["音频", "文本转音频"],
+        "models": ["ACE-Step"],
+        "date": "2025-10-17",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/audio/ace-step/ace-step-v1",
+        "size": 7730941133,
+        "usage": 9,
+        "username": "ComfyUI",
+        "openSource": true,
+        "searchRank": 0
+      },
+      {
+        "name": "default",
+        "title": "图像生成",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "通过文本提示生成图像。",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/basic/text-to-image",
+        "tags": ["文生图", "图像"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 2147483648,
+        "usage": 341,
+        "username": "ComfyUI",
+        "openSource": true,
+        "searchRank": 0
+      },
+      {
+        "name": "api_openai_dall_e_2_inpaint",
+        "title": "OpenAI：Dall-E 2修复",
+        "description": "使用OpenAI Dall-E 2 API通过局部重绘编辑图像。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["图像修复", "图像", "API"],
+        "models": ["OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/dall-e-2",
+        "openSource": false,
+        "size": 0,
+        "usage": 7,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 19,
+              "nodeType": "LoadImage",
+              "file": "api_openai_dall_e_2_inpaint_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.30"
+      },
+      {
+        "name": "api_openai_dall_e_2_t2i",
+        "title": "OpenAI: Dall-E 2 文生图",
+        "description": "使用OpenAI Dall-E 2 API从文本提示生成图像。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "图像", "文生图"],
+        "models": ["OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/dall-e-2",
+        "openSource": false,
+        "size": 0,
+        "usage": 6,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 20,
+              "nodeType": "SaveImage",
+              "file": "api_openai_dall_e_2_t2i.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "OpenAI"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_openai_dall_e_2_t2i.png"],
+        "minComfyUIVersion": "0.3.30"
+      },
+      {
+        "name": "api_openai_dall_e_3_t2i",
+        "title": "OpenAI: Dall-E 3 文生图",
+        "description": "使用OpenAI Dall-E 3 API从文本提示生成图像。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "图像", "文生图"],
+        "models": ["OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/dall-e-3",
+        "openSource": false,
+        "size": 0,
+        "usage": 10,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 24,
+              "nodeType": "SaveImage",
+              "file": "api_openai_dall_e_3_t2i.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "OpenAI"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_openai_dall_e_3_t2i.png"],
+        "minComfyUIVersion": "0.3.30"
+      },
+      {
+        "name": "api_openai_image_1_inpaint",
+        "title": "OpenAI：GPT-Image-1修复",
+        "description": "使用OpenAI GPT Image 1 API通过局部重绘编辑图像。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["图像修复", "图像", "API"],
+        "models": ["GPT-Image-1", "OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/gpt-image-1",
+        "openSource": false,
+        "size": 0,
+        "usage": 40,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 29,
+              "nodeType": "LoadImage",
+              "file": "api_openai_image_1_input_image_mask.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.30"
+      },
+      {
+        "name": "api_openai_image_1_i2i",
+        "title": "OpenAI: GPT-Image-1 图生图",
+        "description": "使用OpenAI GPT Image 1 API从输入图像生成图像。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["图像", "API", "图片编辑"],
+        "models": ["GPT-Image-1", "OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/gpt-image-1",
+        "openSource": false,
+        "size": 0,
+        "usage": 106,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 14,
+              "nodeType": "LoadImage",
+              "file": "api_openai_image_1_input_image.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.30"
+      },
+      {
+        "name": "api_openai_image_1_multi_inputs",
+        "title": "OpenAI：GPT-Image-1多输入",
+        "description": "使用OpenAI GPT Image 1 API从多个输入生成图像。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["文生图", "图像", "API"],
+        "models": ["GPT-Image-1", "OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/gpt-image-1",
+        "openSource": false,
+        "size": 0,
+        "usage": 13,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "api_openai_image_1_hat.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "api_openai_image_1_input_image.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.23.0"
+      },
+      {
+        "name": "api_openai_image_1_t2i",
+        "title": "OpenAI：GPT-Image-1 文生图",
+        "description": "使用OpenAI GPT Image 1 API从文本提示生成图像。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "图像", "文生图"],
+        "models": ["GPT-Image-1", "OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/gpt-image-1",
+        "openSource": false,
+        "size": 0,
+        "usage": 15,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 14,
+              "nodeType": "SaveImage",
+              "file": "api_openai_image_1_t2i.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "OpenAI"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_openai_image_1_t2i.png"],
+        "minComfyUIVersion": "0.3.30"
+      }
+    ]
+  },
+  {
+    "moduleName": "default",
+    "type": "video",
+    "category": "生成类型",
+    "icon": "icon-[lucide--film]",
+    "title": "视频",
+    "templates": [
+      {
+        "name": "api_pika_i2v",
+        "title": "Pika：图生视频",
+        "description": "使用Pika AI从单个静态图像生成流畅的动画视频。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["图生视频", "视频", "API"],
+        "models": ["Pika"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0
+      },
+      {
+        "name": "api_pika_scene",
+        "title": "Pika场景：图生视频",
+        "description": "使用Pika场景生成包含多个输入图像的视频。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["图生视频", "视频", "API"],
+        "models": ["Pika"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0
+      },
+      {
+        "name": "mochi_text_to_video_example",
+        "title": "Mochi文生视频",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "使用Mochi模型从文本提示生成视频。",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/mochi/",
+        "tags": ["文生视频", "视频"],
+        "models": ["Mochi"],
+        "date": "2025-03-01",
+        "size": 30762703258
+      },
+      {
+        "name": "image_to_video",
+        "title": "SVD图生视频",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "从静态图像生成视频。",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/video/#image-to-video",
+        "tags": ["图生视频", "视频"],
+        "models": ["SVD", "Stability"],
+        "date": "2025-03-01",
+        "size": 9556302234
+      },
+      {
+        "name": "api_moonvalley_image_to_video",
+        "title": "Moonvalley：图生视频",
+        "description": "通过专为授权数据训练的模型，使用图像生成电影级1080p视频。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["图生视频", "视频", "API"],
+        "models": ["Moonvalley"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 4,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 29,
+              "nodeType": "LoadImage",
+              "file": "api_moonvalley_image_to_video_input_image.jpg",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 27,
+              "nodeType": "SaveVideo",
+              "file": "",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_moonvalley_video_to_video_motion_transfer",
+        "title": "Moonvalley：运动迁移",
+        "description": "将一个视频的运动应用到另一个视频。",
+        "mediaType": "image",
+        "thumbnailVariant": "hoverDissolve",
+        "mediaSubtype": "webp",
+        "tags": ["视频转视频", "视频", "API"],
+        "models": ["Moonvalley"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 4,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 31,
+              "nodeType": "LoadVideo",
+              "file": "api_moonvalley_video_to_video_motion_transfer_input_video.mp4",
+              "mediaType": "video"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 32,
+              "nodeType": "SaveVideo",
+              "file": "",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_moonvalley_video_to_video_pose_control",
+        "title": "Moonvalley：姿态控制",
+        "description": "将一个视频的人体姿态和运动应用到另一个视频。",
+        "mediaType": "image",
+        "thumbnailVariant": "hoverDissolve",
+        "mediaSubtype": "webp",
+        "tags": ["视频转视频", "视频", "API"],
+        "models": ["Moonvalley"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 7,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 31,
+              "nodeType": "LoadVideo",
+              "file": "api_moonvalley_video_to_video_pose_control_input_video.mp4",
+              "mediaType": "video"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 32,
+              "nodeType": "SaveVideo",
+              "file": "",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_moonvalley_text_to_video",
+        "title": "Moonvalley：文生视频",
+        "description": "通过专为授权数据训练的模型，从文本提示生成电影级1080p视频。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["文生视频", "视频", "API"],
+        "models": ["Moonvalley"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 2,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 27,
+              "nodeType": "SaveVideo",
+              "file": "",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_openai_sora_video",
+        "title": "Sora 2: 视频生成",
+        "description": "OpenAI 的 Sora-2 和 Sora-2 Pro 视频生成，具有同步音频。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["图生视频", "文生视频", "API"],
+        "models": ["OpenAI"],
+        "date": "2025-10-08",
+        "openSource": false,
+        "size": 0,
+        "usage": 89,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 12,
+              "nodeType": "LoadImage",
+              "file": "api_openai_sora_video_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_runway_first_last_frame",
+        "title": "Runway：首尾帧转视频",
+        "description": "使用Runway的精确度在两个关键帧之间生成流畅的视频过渡。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["视频", "API", "首尾帧视频"],
+        "models": ["Runway"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 33,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 10,
+              "nodeType": "LoadImage",
+              "file": "api_runway_first_last_frame_first_frame.jpg",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 11,
+              "nodeType": "LoadImage",
+              "file": "api_runway_first_last_frame_last_frame.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_runway_gen3a_turbo_image_to_video",
+        "title": "Runway: Gen3a Turbo 图生视频",
+        "description": "使用Runway Gen3a Turbo从静态图像生成电影级视频。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["图生视频", "视频", "API"],
+        "models": ["Runway"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 57,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "api_runway_gen3a_turbo_image_to_video_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_kling_flf",
+        "title": "Kling: 首尾帧",
+        "description": "通过控制首尾帧生成视频。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["视频", "API", "首尾帧视频"],
+        "models": ["Kling", "Kling 1.6"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 33,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 40,
+              "nodeType": "LoadImage",
+              "file": "api_kling_flf_first_frame.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 42,
+              "nodeType": "LoadImage",
+              "file": "api_kling_flf_last_frame.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_kling_i2v",
+        "title": "Kling2.0: 图生视频",
+        "description": "使用Kling生成视频，对动作、表情和相机运动具有出色的提示词遵循能力。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["图生视频", "视频", "API"],
+        "models": ["Kling", "Kling 2.0"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 121,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 40,
+              "nodeType": "LoadImage",
+              "file": "api_kling_i2v_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_kling_dual_characters_effects",
+        "title": "Kling：双重角色效果",
+        "description": "并排上传两张角色图像。生成角色拥抱、亲吻或一起比心手势的视频。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "视频"],
+        "models": ["Kling 1.6", "Kling"],
+        "logos": [
+          {
+            "provider": "Kling"
+          }
+        ],
+        "date": "2026-03-02",
+        "openSource": false,
+        "size": 0,
+        "usage": 11,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 13,
+              "nodeType": "LoadImage",
+              "file": "deep_curl_portrait.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 14,
+              "nodeType": "LoadImage",
+              "file": "blue_tone_woman.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 17,
+              "nodeType": "SaveVideo",
+              "file": "api_kling_dual_characters_effects.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["output/api_kling_dual_characters_effects.mp4"]
+      },
+      {
+        "name": "api_kling_effects",
+        "title": "Kling：视频效果",
+        "description": "使用Kling通过对图像应用视觉效果生成动态视频。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["视频", "API"],
+        "models": ["Kling", "Kling 1.6"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 1,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "api_kling_effects_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_hailuo_minimax_i2v",
+        "title": "MiniMax: 图生视频",
+        "description": "使用MiniMax通过CGI集成从图像和文本生成精美的视频。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["图生视频", "视频", "API"],
+        "models": ["MiniMax"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 6,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "api_hailuo_minimax_i2v_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_hailuo_minimax_t2v",
+        "title": "MiniMax: 文生视频",
+        "description": "直接从文本提示生成高质量视频。探索MiniMax的高级AI功能，利用专业CGI效果和风格元素创建多样化的视觉叙事，让您的描述生动起来。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["文生视频", "视频", "API"],
+        "models": ["MiniMax"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 8,
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_hailuo_minimax_video",
+        "title": "MiniMax：视频",
+        "description": "使用 MiniMax Hailuo-02 根据文本提示生成高质量视频，支持可选起始帧控制，提供 768P/1080P 分辨率与 6/10 秒时长，并支持智能提示词优化。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "文生视频", "视频"],
+        "models": ["MiniMax"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 6,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 13,
+              "nodeType": "LoadImage",
+              "file": "api_hailuo_minimax_video_first_frame.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 14,
+              "nodeType": "SaveVideo",
+              "file": "api_hailuo_minimax_video.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "MiniMax"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_hailuo_minimax_video.mp4"]
+      },
+      {
+        "name": "api_ltxv_image_to_video",
+        "title": "LTX-2：图生视频",
+        "description": "使用 LTX-2 Pro 将静态图像转为动态视频，可生成运动自然、带同步音频的电影级视频，最高支持 4K@50fps。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["图生视频", "视频", "API"],
+        "models": ["LTX-2", "Lightricks"],
+        "date": "2025-10-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 177,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 47,
+              "nodeType": "LoadImage",
+              "file": "api_ltxv_image_to_video_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_ltxv_text_to_video",
+        "title": "LTX-2: 文生视频",
+        "description": "使用 Lightricks LTX-2 根据文本提示生成带同步音频的高质量视频，最高支持 4K、50fps，提供快速、专业、超清等多种模式。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["文生视频", "视频", "API"],
+        "models": ["LTX-2", "Lightricks"],
+        "date": "2025-10-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 27,
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_kling_avatar2",
+        "title": "Kling：Avatar 2.0",
+        "description": "上传一张肖像和一个音频文件，生成同步唇形和自然面部表情的说话头像视频。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["口型同步", "API"],
+        "models": ["Kling"],
+        "logos": [
+          {
+            "provider": "Kling"
+          }
+        ],
+        "date": "2026-02-26",
+        "openSource": false,
+        "size": 0,
+        "usage": 17,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "woman_in_red.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadAudio",
+              "file": "kling_avatar_input.mp3",
+              "mediaType": "audio"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 5,
+              "nodeType": "SaveVideo",
+              "file": "api_kling_avatar2.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["output/api_kling_avatar2.mp4"]
+      },
+      {
+        "name": "api_veo2_i2v",
+        "title": "Veo2: 图生视频",
+        "description": "使用Google Veo2 API从图像生成视频。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["图生视频", "视频", "API"],
+        "models": ["Veo", "Google"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 19,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 61,
+              "nodeType": "LoadImage",
+              "file": "api_veo2_i2v_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.32"
+      },
+      {
+        "name": "api_veo3",
+        "title": "Veo3：图生视频",
+        "description": "使用Google先进的Veo 3 API，从文本提示词或图像生成高质量8秒视频。支持音频生成、提示词增强以及速度或质量双模型选项。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "图生视频", "文生视频"],
+        "models": ["Google", "Veo"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 67,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 11,
+              "nodeType": "LoadImage",
+              "file": "api_veo3_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "searchRank": 0,
+        "minComfyUIVersion": "0.3.49"
+      },
+      {
+        "name": "api_luma_i2v",
+        "title": "Luma: 图生视频",
+        "description": "获取静态图像并立即创建神奇的高质量动画。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["图生视频", "视频", "API"],
+        "models": ["Luma"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 11,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 9,
+              "nodeType": "LoadImage",
+              "file": "api_luma_i2v_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.32"
+      },
+      {
+        "name": "api_luma_t2v",
+        "title": "Luma: 文生视频",
+        "description": "可以使用简单的提示生成高质量视频。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["文生视频", "视频", "API"],
+        "models": ["Luma"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 1,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.32"
+      },
+      {
+        "name": "api_bytedance_seedance1_5_image_to_video",
+        "title": "Seedance 1.5 Pro：图生视频",
+        "description": "使用 Seedance 1.5 Pro 将图像转化为鲜活角色，支持语音、动作与同步音效。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "图生视频"],
+        "models": ["Seedance"],
+        "date": "2026-01-19",
+        "openSource": false,
+        "size": 0,
+        "usage": 261,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "young_baseball_player.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 9,
+              "nodeType": "SaveVideo",
+              "file": "api_bytedance_seedance1_5_image_to_video.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "ByteDance"
+          }
+        ],
+        "thumbnail": ["output/api_bytedance_seedance1_5_image_to_video.mp4"],
+        "minComfyUIVersion": "0.3.58"
+      },
+      {
+        "name": "api_bytedance_seedance1_5_flf2v",
+        "title": "Seedance 1.5 Pro: FLF2V",
+        "description": "在设定的起始帧与结束帧之间创建流畅视频过渡，运动插值自然、画质稳定。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["首尾帧视频", "图生视频", "API"],
+        "models": ["ByteDance", "Seedance"],
+        "date": "2026-01-19",
+        "openSource": false,
+        "size": 0,
+        "usage": 23,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "dancing_capybara.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 11,
+              "nodeType": "LoadImage",
+              "file": "dj_capybara.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.58"
+      },
+      {
+        "name": "api_bytedance_seedance1_5_text_to_video",
+        "title": "Seedance1.5 Pro：文生视频",
+        "description": "通过文本创建完整的视听故事，包含同步语音、音乐和音效。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "文生视频"],
+        "models": ["Seedance"],
+        "date": "2026-01-19",
+        "openSource": false,
+        "usage": 18,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.58"
+      }
+    ]
+  },
+  {
+    "moduleName": "default",
+    "type": "3d",
+    "category": "生成类型",
+    "icon": "icon-[lucide--box]",
+    "title": "3D模型",
+    "templates": [
+      {
+        "name": "api_hunyuan3d_texture_edit",
+        "title": "Hunyuan3D: 3D Texture Edit",
+        "description": "Upload a 3D model and input a text prompt to edit its material texture. Generate an updated 3D model with the modified texture applied.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "3D模型"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-02-13",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0
+      }
+    ]
+  },
+  {
+    "moduleName": "default",
+    "type": "audio",
+    "category": "生成类型",
+    "icon": "icon-[lucide--volume-2]",
+    "title": "音频",
+    "templates": [
+      {
+        "name": "api_stability_ai_audio_to_audio",
+        "title": "Stable Audio 2.5：音频转音频",
+        "description": "使用 Stable Audio 2.5 将现有音频转化为全新作品，上传音频，AI 自动生成完整音轨。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "音频", "音频转音频"],
+        "date": "2025-09-09",
+        "models": ["Stability", "Stable Audio"],
+        "openSource": false,
+        "size": 0,
+        "usage": 93,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 11,
+              "nodeType": "LoadAudio",
+              "file": "api_stability_ai_audio_to_audio_input_audio.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "searchRank": 0,
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_stability_ai_text_to_audio",
+        "title": "Stable Audio 2.5：文生音频",
+        "description": "使用 Stable Audio 2.5 从文本描述生成音乐，几秒钟内创作数分钟的音轨。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "音频", "文本转音频"],
+        "date": "2025-09-09",
+        "models": ["Stability", "Stable Audio"],
+        "openSource": false,
+        "size": 0,
+        "usage": 15,
+        "logos": [
+          {
+            "provider": "Stability"
+          }
+        ],
+        "searchRank": 0,
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_stability_ai_audio_inpaint",
+        "title": "Stability Audio 2.5：音频修复",
+        "description": "使用 Stable Audio 2.5 扩展音频，上传音频，AI 自动补充扩展剩余部分。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "音频", "音频转音频"],
+        "date": "2025-09-09",
+        "models": ["Stability", "Stable Audio"],
+        "openSource": false,
+        "size": 0,
+        "usage": 18,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 11,
+              "nodeType": "LoadAudio",
+              "file": "api_stability_ai_audio_inpaint_input_audio.wav",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "logos": [
+          {
+            "provider": "Stability"
+          }
+        ],
+        "searchRank": 0,
+        "username": "ComfyUI"
+      }
+    ]
+  }
+]

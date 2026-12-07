@@ -1,0 +1,22 @@
+# Latent操作色调映射Reinhard
+
+此节点会创建一个 latent 操作，用于对 latent 向量应用 Reinhard 色调映射。它会先对每个 latent 向量进行归一化，测量整体的幅度分布（均值与标准差），然后使用 Reinhard 曲线压缩极端幅度，整体强度由 `multiplier` 控制。该节点被标记为实验性（也可通过「hdr latent」搜索到）。
+
+## 概述
+
+## 输入
+
+| 参数 | 描述 | 数据类型 | 是否必需 | 范围 |
+| --- | --- | --- | --- | --- |
+| `乘数` | 控制色调映射效果的强度（默认值：1.0） | FLOAT | 是 | 0.0 到 100.0（步长 0.01） |
+
+## 输出
+
+| 输出名称 | 描述 | 数据类型 |
+| --- | --- | --- |
+| `operation` | 返回一个可应用于 latent 向量的色调映射操作 | LATENT_OPERATION |
+
+> 本文档由 AI 生成。如果您发现任何错误或有改进建议，欢迎贡献！ [在 GitHub 上编辑](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/LatentOperationTonemapReinhard/zh.md)
+
+---
+**Source fingerprint (SHA-256):** `19d58c288967ab27eb1e84e60bc35a6d6c8b4e643168de689132396ae0ee3cbe`

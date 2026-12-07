@@ -1,0 +1,21 @@
+# 视频三角形CFG引导
+
+VideoTriangleCFGGuidance 节点将三角形无分类器引导 (CFG) 缩放模式应用于视频模型。它使用在 `min_cfg` 与模型原始条件缩放比例之间振荡的三角波来改变条件缩放比例。这会创建动态引导模式，有助于提升视频生成的一致性和质量。
+
+## 输入
+
+| 参数 | 描述 | 数据类型 | 必需 | 范围 |
+| --- | --- | --- | --- | --- |
+| `模型` | 要应用三角形 CFG 引导的视频模型。 | MODEL | 是 | - |
+| `最小配置` | 三角形模式的最小 CFG 缩放值。此参数显示在节点界面的高级部分中（默认值：1.0）。 | FLOAT | 是 | 0.0 - 100.0 (step: 0.5, round: 0.01) |
+
+## 输出
+
+| 输出名称 | 描述 | 数据类型 |
+| --- | --- | --- |
+| `model` | 已应用三角形 CFG 引导的修改后模型。 | MODEL |
+
+> 本文档由 AI 生成。如果您发现任何错误或有改进建议，欢迎贡献！ [在 GitHub 上编辑](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/VideoTriangleCFGGuidance/zh.md)
+
+---
+**Source fingerprint (SHA-256):** `412d84d402f8c9a4852ee7b3f0ca0ab5650658fc26a37d10333a653e92e0294e`

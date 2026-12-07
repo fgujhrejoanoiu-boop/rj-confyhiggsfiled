@@ -1,0 +1,23 @@
+# Meshy：アニメートモデル
+
+このノードは、Meshy サービスを使用して、以前にリギング済みの3Dキャラクターに特定のアニメーションアクションを適用します。以前のリギング操作で得られたタスクIDと、ライブラリから目的のアニメーションを選択するためのアクションIDを受け取り、アニメーション付きモデルを GLB 形式と FBX 形式の両方で返します。
+
+## 入力
+
+| パラメータ | 説明 | データ型 | 必須 | 範囲 |
+|-----------|-------------|-----------|----------|-------|
+| `rig_task_id` | 以前に完了した Meshy キャラクターリギング操作で得られた一意のタスクID。 | MESHY_RIGGED_TASK_ID, STRING | はい | N/A |
+| `action_id` | 適用するアニメーションアクションのID番号。利用可能な値の一覧については、https://docs.meshy.ai/en/api/animation-library をご覧ください。（デフォルト: 0） | INT | はい | 0 〜 696 |
+
+## 出力
+
+| 出力名 | 説明 | データ型 |
+|-------------|-------------|-----------|
+| `model_file` | アニメーション付きモデルの文字列識別子です。この出力は後方互換性のためにのみ提供されています。 | STRING |
+| `GLB` | アニメーション付き3Dモデルファイル（GLB形式）。 | FILE3DGLB |
+| `FBX` | アニメーション付き3Dモデルファイル（FBX形式）。 | FILE3DFBX |
+
+> このドキュメントは AI によって生成されました。エラーを見つけた場合や改善のご提案がある場合は、ぜひ貢献してください！ [GitHub で編集](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/MeshyAnimateModelNode/ja.md)
+
+---
+**Source fingerprint (SHA-256):** `d2fe5e62d8261880fe55cf305bc8bac4cb85367914d9ddfe2308ad1b43c85a16`

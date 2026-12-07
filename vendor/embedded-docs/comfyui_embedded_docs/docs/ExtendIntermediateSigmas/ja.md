@@ -1,0 +1,26 @@
+# ExtendIntermediateSigmas
+
+ExtendIntermediateSigmas ノードは、既存の sigma 値のシーケンスを受け取り、それらの間に追加の中間 sigma 値を挿入します。追加するステップ数、補間の間隔方法、および拡張を行う sigma シーケンス内の位置を制御するためのオプションの開始・終了 sigma 境界を指定できます。
+
+## 入力
+
+| パラメータ | 説明 | データ型 | 必須 | 範囲 |
+| --- | --- | --- | --- | --- |
+| `sigmas` | 中間値を挿入して拡張する入力 sigma シーケンス | SIGMAS | はい | - |
+| `ステップ数` | 各既存 sigma ペアの間に挿入する中間 sigma 値の数を制御します。2 つの sigma 間の区間は `steps` 個の部分に分割され、各ペアごとに `steps - 1` 個の新しい値が生成されます（デフォルト: 2。この場合、各ペアに 1 つの値が挿入されます） | INT | はい | 1 〜 100 |
+| `開始シグマ` | 拡張の上限 sigma 境界。開始 sigma がこの値以下である sigma 区間のみが拡張されます。-1.0 に設定すると無限大として扱われ、上限が適用されません。デフォルト: -1.0 | FLOAT | はい | -1.0 〜 20000.0 |
+| `終了シグマ` | 拡張の下限 sigma 境界。開始 sigma がこの値以上である sigma 区間のみが拡張されます。デフォルト: 12.0 | FLOAT | はい | 0.0 〜 20000.0 |
+| `間隔` | 中間 sigma 値の間隔を決める補間方法（デフォルト: "linear"） | COMBO | はい | `"linear"`<br>`"cosine"`<br>`"sine"` |
+
+**注意:** このノードは、開始 sigma が `start_at_sigma` 以下かつ `end_at_sigma` 以上である sigma 区間に対してのみ中間 sigma を挿入します。`start_at_sigma` が -1.0 に設定されている場合は無限大として扱われるため、`end_at_sigma` の下限のみが適用されます。
+
+## 出力
+
+| 出力名 | 説明 | データ型 |
+| --- | --- | --- |
+| `sigmas` | 追加の中間値が挿入された、拡張済みの sigma シーケンス | SIGMAS |
+
+> このドキュメントは AI によって生成されました。エラーを見つけた場合や改善のご提案がある場合は、ぜひ貢献してください！ [GitHub で編集](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/ExtendIntermediateSigmas/ja.md)
+
+---
+**Source fingerprint (SHA-256):** `d761e82ce055bc56a551d3e446117febb2cdbd6c0286ef620d0a078c96f047ba`

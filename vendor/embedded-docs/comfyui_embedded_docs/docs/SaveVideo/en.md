@@ -1,0 +1,46 @@
+# Save Video
+
+The Save Video node saves the input video to your ComfyUI output directory. You can choose the file name prefix, the container format, the video codec, and encoding options such as quality. The node automatically generates a unique file name using a counter and can embed workflow metadata in the saved file.
+
+## Inputs
+
+### Common Inputs
+
+| Parameter | Description | Data Type | Required | Range |
+| --- | --- | --- | --- | --- |
+| `video` | The video to save. | VIDEO | Yes | - |
+| `filename_prefix` | The prefix for the file to save. This may include formatting information such as `%date:yyyy-MM-dd%` or `%Empty Latent Image.width%` to include values from nodes (default: `video/ComfyUI`). | STRING | Yes | - |
+| `format` | The output container. Auto uses MOV for ProRes, WebM for AV1, and MP4 otherwise. MP4, MKV, WebM, and MOV select a specific container. Selecting a format also determines which codec options are available (default: `auto`). | DYNAMIC_COMBO | Yes | `"auto"`<br>`"mp4"`<br>`"mkv"`<br>`"webm"`<br>`"mov"` |
+| `codec` | The output video codec. Auto preserves a compatible source stream. H.264 and AV1 re-encoding support SDR, HDR (HLG), and HDR PQ. This selector is nested under the chosen format (default: `auto`). | DYNAMIC_COMBO | No | `"auto"`<br>`"h264"`<br>`"av1"` (not available with the `webm` format)<br>`"prores"` (only with the `auto`, `mkv`, and `mov` formats) |
+
+### H.264 Inputs
+
+These inputs appear when `codec` is `"h264"` and are available with the `auto`, `mp4`, and `mkv` formats.
+
+| Parameter | Description | Data Type | Required | Range |
+| --- | --- | --- | --- | --- |
+| `encoding` | Automatic preserves compatible H.264 streams. Re-encode applies custom encoding options. | DYNAMIC_COMBO | No | `"auto"`<br>`"re-encode"` |
+| `crf` | Lower values produce higher quality and larger files. Appears when `encoding` is `"re-encode"` (default: 23.0). | FLOAT | No | 0.0 to 51.0 |
+
+### AV1 Inputs
+
+These inputs appear when `codec` is `"av1"` and are available with the `auto`, `mp4`, `mkv`, and `webm` formats.
+
+| Parameter | Description | Data Type | Required | Range |
+| --- | --- | --- | --- | --- |
+| `encoding` | Automatic preserves compatible AV1 streams. Re-encode applies custom encoding options. | DYNAMIC_COMBO | No | `"auto"`<br>`"re-encode"` |
+| `crf` | Lower values produce higher quality and larger files. Appears when `encoding` is `"re-encode"` (default: 30.0). | FLOAT | No | 0.0 to 63.0 |
+
+Note: When `format` is `"auto"`, the saved container is chosen automatically: `av1` produces WebM, `prores` produces MOV, while `auto` and `h264` produce MP4. The `webm` format only allows the `auto` and `av1` codecs, and the `mov` format only allows `prores`. When `codec` is `"auto"`, the source video stream is preserved rather than re-encoded. The saved file uses a counter suffix to avoid overwriting existing files. The file extension is determined by the resolved container. Workflow metadata (the prompt and extra node information) is embedded in the saved file unless metadata saving is disabled at startup.
+
+## Outputs
+
+| Output Name | Description | Data Type |
+| --- | --- | --- |
+| `video` | The input video, unchanged. | VIDEO |
+| `ui` | A preview of the saved video file, including the file path and subfolder information for display in the UI. | PREVIEW_VIDEO |
+
+> This documentation was AI-generated. If you find any errors or have suggestions for improvement, please feel free to contribute! [Edit on GitHub](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/SaveVideo/en.md)
+
+---
+**Source fingerprint (SHA-256):** `b8d3b6191a3e14ee305a7dd848c0988877a0b0ec8963daaff6568092a0939197`

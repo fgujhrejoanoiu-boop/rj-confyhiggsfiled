@@ -1,0 +1,36 @@
+# ElevenLabs Text to Sound Effects
+
+The ElevenLabs Text to Sound Effects node generates audio sound effects from a text description. It uses the ElevenLabs API to create sound effects based on your prompt, allowing you to control the duration, looping behavior, and how closely the sound follows the text.
+
+## Inputs
+
+### Common Inputs
+
+| Parameter | Description | Data Type | Required | Range |
+|-----------|-------------|-----------|----------|-------|
+| `model` | Model to use for sound effect generation. Two models are available: `eleven_sfx_v3` (default) and `eleven_sfx_v2`. | DYNAMIC_COMBO | Yes | `"eleven_sfx_v3"`<br>`"eleven_sfx_v2"` |
+| `text` | Text description of the sound effect to generate. Write it in English, up to 450 characters; prompts in other languages are often spoken aloud instead of turned into a sound. (default: empty) | STRING | Yes | 1 to 450 characters |
+| `output_format` | Audio output format. | COMBO | Yes | `"mp3_44100_192"`<br>`"opus_48000_192"` |
+
+### eleven_sfx_v3 and eleven_sfx_v2 Inputs
+
+These parameters are shown when either model is selected; both models use the same settings.
+
+| Parameter | Description | Data Type | Required | Range |
+|-----------|-------------|-----------|----------|-------|
+| `duration` | Duration of generated sound in seconds. (default: 5.0) | FLOAT | Yes | 0.5 to 30.0 |
+| `loop` | Create a smoothly looping sound effect. (default: False) | BOOLEAN | No | True<br>False |
+| `prompt_influence` | How closely generation follows the prompt. Higher values make the sound follow the text more closely. (default: 0.3) | FLOAT | Yes | 0.0 to 1.0 |
+
+**Note:** The `text` parameter must contain 1 to 450 characters; it is validated before the sound generation request is sent.
+
+## Outputs
+
+| Output Name | Description | Data Type |
+|-------------|-------------|-----------|
+| `audio` | The generated sound effect audio file. | AUDIO |
+
+> This documentation was AI-generated. If you find any errors or have suggestions for improvement, please feel free to contribute! [Edit on GitHub](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/ElevenLabsTextToSoundEffects/en.md)
+
+---
+**Source fingerprint (SHA-256):** `bf7735aed642b2d795a18f7ca2631cab6856a2e0980f4c9e7a8699f08784177c`

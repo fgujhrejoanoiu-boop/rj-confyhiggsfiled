@@ -1,0 +1,29 @@
+# PixVerse Text to Video
+
+Generates videos from a text prompt using the PixVerse API. The node lets you control the video's shape, quality, length, and motion style, and can optionally apply a saved style template. It submits the request, waits for the generation to finish, and returns the finished video.
+
+## Inputs
+
+| Parameter | Description | Data Type | Required | Range |
+|-----------|-------------|-----------|----------|-------|
+| `prompt` | Prompt for the video generation (default: "") | STRING | Yes | Must contain at least 1 character |
+| `aspect_ratio` | Aspect ratio for the generated video | COMBO | Yes | `"16:9"`<br>`"9:16"`<br>`"1:1"` |
+| `quality` | Video quality setting (default: "540p") | COMBO | Yes | `"540p"`<br>`"1080p"` |
+| `duration_seconds` | Duration of the generated video in seconds | COMBO | Yes | `"5"`<br>`"10"` |
+| `motion_mode` | Motion style for the video generation | COMBO | Yes | `"normal"`<br>`"fast"` |
+| `seed` | Seed for video generation (default: 0) | INT | Yes | 0 to 2147483647 |
+| `negative_prompt` | An optional text description of undesired elements on an image (default: "") | STRING | No | - |
+| `pixverse_template` | An optional template to influence style of generation, created by the PixVerse Template node | CUSTOM | No | - |
+
+**Note:** The `prompt` must contain at least 1 character. When 1080p quality is selected, the motion mode is automatically set to `normal` and the duration is limited to 5 seconds. For any duration other than 5 seconds, the motion mode is also automatically set to `normal`.
+
+## Outputs
+
+| Output Name | Description | Data Type |
+|-------------|-------------|-----------|
+| `output` | The generated video file | VIDEO |
+
+> This documentation was AI-generated. If you find any errors or have suggestions for improvement, please feel free to contribute! [Edit on GitHub](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/PixverseTextToVideoNode/en.md)
+
+---
+**Source fingerprint (SHA-256):** `cb95579dc6c9afa17455b0216ec46571ad2c0455606cf3b9c725ca512c45f938`

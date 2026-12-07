@@ -1,0 +1,2267 @@
+[
+  {
+    "moduleName": "default",
+    "type": "image",
+    "category": null,
+    "icon": null,
+    "title": "Getting Started",
+    "templates": [
+      {
+        "name": "gligen_textbox_example",
+        "title": "Gligen صندوق النص",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "توليد صور مع تحديد دقيق لمكان الكائنات باستخدام صناديق النص.",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/gligen/",
+        "tags": ["صورة"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 2974264852
+      },
+      {
+        "name": "area_composition_square_area_for_subject",
+        "title": "تكوين المنطقة مربع للعنصر",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "توليد صور مع تموضع عنصر ثابت باستخدام تكوين المنطقة.",
+        "tags": ["من نص إلى صورة", "صورة"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/area_composition/#increasing-consistency-of-images-with-area-composition",
+        "size": 2469606195
+      },
+      {
+        "name": "latent_upscale_different_prompt_model",
+        "title": "رفع الدقة الكامنة مع نموذج ومطالبة مختلفة",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "رفع دقة الصور مع تغيير المطالبات والنماذج بين مراحل التوليد.",
+        "thumbnailVariant": "zoomHover",
+        "tags": ["تحسين الدقة", "صورة"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/2_pass_txt2img/#more-examples",
+        "size": 4262755041
+      },
+      {
+        "name": "embedding_example",
+        "title": "التضمين",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "توليد صور باستخدام الانعكاس النصي لتحقيق أنماط متناسقة.",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/textual_inversion_embeddings/",
+        "tags": ["من نص إلى صورة", "صورة"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 5218385265
+      },
+      {
+        "name": "area_composition",
+        "title": "تكوين المنطقة",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "توليد صور مع تحكم في التركيب باستخدام مناطق محددة.",
+        "tags": ["من نص إلى صورة", "صورة"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/area_composition/",
+        "size": 2469606195
+      },
+      {
+        "name": "hiresfix_latent_workflow",
+        "title": "رفع الدقة",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "رفع دقة الصور من خلال تحسين الجودة في الفضاء الكامن.",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["تحسين الدقة", "صورة"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/2_pass_txt2img/",
+        "size": 2136746230
+      },
+      {
+        "name": "esrgan_example",
+        "title": "ESRGAN",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "رفع دقة الصور باستخدام نماذج ESRGAN لتحسين الجودة.",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["تحسين الدقة", "صورة"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/upscale_models/",
+        "size": 2201170739
+      },
+      {
+        "name": "hiresfix_esrgan_workflow",
+        "title": "سير عمل HiresFix ESRGAN",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "رفع دقة الصور باستخدام نماذج ESRGAN خلال خطوات التوليد الوسيطة.",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["تحسين الدقة", "صورة"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/2_pass_txt2img/#non-latent-upscaling",
+        "size": 2201170739
+      },
+      {
+        "name": "2_pass_pose_worship",
+        "title": "ControlNet وضعيتين متتاليتين",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "توليد صور موجهة بإشارات وضعية باستخدام ControlNet.",
+        "thumbnailVariant": "hoverDissolve",
+        "tags": ["ControlNet", "صورة"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/controlnet/#pose-controlnet",
+        "size": 4660039516
+      },
+      {
+        "name": "depth_t2i_adapter",
+        "title": "مهايئ T2I العمق",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "توليد صور موجهة بمعلومات العمق باستخدام مهايئ T2I.",
+        "thumbnailVariant": "hoverDissolve",
+        "tags": ["ControlNet", "صورة", "من نص إلى صورة"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/controlnet/#t2i-adapter-vs-controlnets",
+        "size": 2523293286
+      },
+      {
+        "name": "mixing_controlnets",
+        "title": "مزج ControlNets",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "توليد صور من خلال مزج نماذج متعددة من ControlNet.",
+        "thumbnailVariant": "hoverDissolve",
+        "tags": ["ControlNet", "صورة", "من نص إلى صورة"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/controlnet/#mixing-controlnets",
+        "size": 3328599654
+      },
+      {
+        "name": "image2image",
+        "title": "من صورة إلى صورة",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "hoverDissolve",
+        "description": "تحويل الصور الموجودة باستخدام مطالبات نصية.",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/basic/image-to-image",
+        "tags": ["من صورة إلى صورة", "صورة"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 2136746230
+      },
+      {
+        "name": "lora",
+        "title": "LoRA",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "توليد صور باستخدام نماذج LoRA لأنماط أو مواضيع متخصصة.",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/basic/lora",
+        "tags": ["من نص إلى صورة", "صورة"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 2437393940
+      },
+      {
+        "name": "lora_multiple",
+        "title": "LoRA متعدد",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "توليد صور عبر دمج عدة نماذج LoRA.",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/basic/lora",
+        "tags": ["من نص إلى صورة", "صورة"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 2437393940
+      },
+      {
+        "name": "inpaint_model_outpainting",
+        "title": "رسم خارجي",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "توسيع الصور خارج حدودها الأصلية.",
+        "thumbnailVariant": "compareSlider",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/basic/inpaint",
+        "tags": ["رسم خارجي", "صورة"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 5218385265
+      },
+      {
+        "name": "controlnet_example",
+        "title": "ControlNet خط خربشة",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "توليد صور موجهة بخطوط خربشة مرجعية باستخدام ControlNet.",
+        "thumbnailVariant": "hoverDissolve",
+        "tags": ["ControlNet", "صورة"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/controlnet/",
+        "size": 3189013217
+      },
+      {
+        "name": "depth_controlnet",
+        "title": "ControlNet العمق",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "توليد صور موجهة بمعلومات العمق باستخدام ControlNet.",
+        "thumbnailVariant": "hoverDissolve",
+        "tags": ["ControlNet", "صورة", "من نص إلى صورة"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/controlnet/#t2i-adapter-vs-controlnets",
+        "size": 2888365507
+      },
+      {
+        "name": "inpaint_example",
+        "title": "إعادة طلاء",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "تحرير أجزاء محددة من الصور بسلاسة.",
+        "thumbnailVariant": "compareSlider",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/basic/inpaint",
+        "tags": ["إعادة رسم داخلي", "صورة"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 5218385265,
+        "usage": 88
+      },
+      {
+        "name": "image_flux2_klein_9b_kv_image_edit",
+        "title": "FLUX.2 Klein KV: تحرير الصورة",
+        "description": "قم بتحميل صور مرجعية وموجه نصي. قم بإنشاء صور معدلة متعددة باستخدام بيانات الصور المخزنة مؤقتًا لمعالجة أسرع.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["تحرير صورة", "صورة"],
+        "models": ["Flux.2 Klein"],
+        "date": "2026-03-12",
+        "openSource": true,
+        "size": 18790481920,
+        "usage": 0,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 76,
+              "nodeType": "LoadImage",
+              "file": "man_in_street.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 81,
+              "nodeType": "LoadImage",
+              "file": "safari_outfit.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 94,
+              "nodeType": "SaveImage",
+              "file": "image_flux2_klein_9b_kv_image_edit.png",
+              "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_stability_ai_i2i",
+        "title": "Stability AI: من صورة إلى صورة",
+        "description": "تحويل الصور بتوليد عالي الجودة باستخدام Stability AI، مثالي للتحرير الاحترافي ونقل الأساليب.",
+        "mediaType": "image",
+        "thumbnailVariant": "compareSlider",
+        "mediaSubtype": "webp",
+        "tags": ["صورة", "API"],
+        "models": ["Stability"],
+        "date": "2025-03-01",
+        "openSource": false,
+        "size": 0,
+        "usage": 93,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 5,
+              "nodeType": "LoadImage",
+              "file": "api_stability_ai_i2i_input_image.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_stability_ai_sd3.5_i2i",
+        "title": "Stability AI: SD3.5 من صورة إلى صورة",
+        "description": "توليد صور عالية الجودة مع التزام ممتاز بالأوامر النصية. مثالي للتوليد الاحترافي بدقة 1 ميجابكسل.",
+        "mediaType": "image",
+        "thumbnailVariant": "compareSlider",
+        "mediaSubtype": "webp",
+        "tags": ["صورة", "API"],
+        "models": ["Stability"],
+        "date": "2025-03-01",
+        "openSource": false,
+        "size": 0,
+        "usage": 18,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 11,
+              "nodeType": "LoadImage",
+              "file": "api_stability_ai_sd3.5_i2i_input_image.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_stability_ai_stable_image_ultra_t2i",
+        "title": "Stability AI: Stable Image Ultra من نص إلى صورة",
+        "description": "توليد صور عالية الجودة مع التزام ممتاز بالأوامر النصية. مثالي للتوليد الاحترافي بدقة 1 ميجابكسل.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "صورة", "نص إلى صورة"],
+        "models": ["Stability"],
+        "date": "2025-03-01",
+        "openSource": false,
+        "size": 0,
+        "usage": 10,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 57,
+              "nodeType": "LoadImage",
+              "file": "example.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 43,
+              "nodeType": "SaveImage",
+              "file": "api_stability_ai_stable_image_ultra_t2i.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "Stability"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_stability_ai_stable_image_ultra_t2i.png"]
+      },
+      {
+        "name": "api_stability_ai_sd3.5_t2i",
+        "title": "Stability AI: SD3.5 من نص إلى صورة",
+        "description": "توليد صور عالية الجودة مع التزام ممتاز بالأوامر النصية. مثالي للتوليد الاحترافي بدقة 1 ميجابكسل.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "صورة", "نص إلى صورة"],
+        "models": ["Stability"],
+        "date": "2025-03-01",
+        "openSource": false,
+        "size": 0,
+        "usage": 12,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "example.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveImage",
+              "file": "api_stability_ai_sd3.5_t2i.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "Stability"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_stability_ai_sd3.5_t2i.png"]
+      },
+      {
+        "name": "api_ideogram_v3_t2i",
+        "title": "Ideogram V3: من نص إلى صورة",
+        "description": "توليد صور بجودة احترافية مع محاذاة ممتازة للأوامر، وواقعية فوتوغرافية، وعرض نصوص باستخدام Ideogram V3.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "صورة", "نص إلى صورة"],
+        "models": ["Ideogram"],
+        "date": "2025-03-01",
+        "openSource": false,
+        "size": 0,
+        "usage": 65,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 59,
+              "nodeType": "SaveImage",
+              "file": "api_ideogram_v3_t2i.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "Ideogram"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_ideogram_v3_t2i.png"]
+      },
+      {
+        "name": "api_stability_upscale_fast",
+        "title": "Stability AI: تكبير الصور بسرعة",
+        "description": "قم بتحميل صورة لتحسين دقتها بسرعة 4 مرات عبر واجهة برمجة تطبيقات Stability AI، مثالي لتحسين جودة الصور المنخفضة أو المضغوطة.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API", "تكبير الصورة"],
+        "models": ["Stability"],
+        "logos": [
+          {
+            "provider": "Stability"
+          }
+        ],
+        "date": "2026-02-26",
+        "openSource": false,
+        "size": 0,
+        "usage": 82,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 9,
+              "nodeType": "LoadImage",
+              "file": "woman_with_red_hat.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveImage",
+              "file": "api_stability_upscale_fast.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["input/woman_with_red_hat.png", "output/api_stability_upscale_fast.png"]
+      },
+      {
+        "name": "api_recraft_v4_1_image_to_vector",
+        "title": "Recraft 4.1: صورة إلى متجه",
+        "description": "قم بتحويل صورة قياسية إلى متجه جريء ومعبر باستخدام محرك الرسم التوضيحي لـ Recraft 4.1، مع أخذ إدخال صورة واحدة وإنتاج إخراج متجه نظيف واحد. مثالي لإعادة تصميم الشعار، ورسم الشخصيات المسطحة، وإنشاء أوراق مرجعية متسقة للشخصيات للرسوم المتحركة أو العلامات التجارية.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "متجه"],
+        "models": ["Recraft"],
+        "logos": [
+          {
+            "provider": "Recraft"
+          }
+        ],
+        "date": "2026-07-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 26,
+              "nodeType": "LoadImage",
+              "file": "comfy_poster.png",
+              "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_reve_image_create",
+        "title": "Reve: نص إلى صورة",
+        "description": "أدخل نصوصًا توجيهية لتوليد صور عالية الجودة بجماليات مفصلة وعرض نص دقيق.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "نص إلى صورة"],
+        "models": ["Reve"],
+        "logos": [
+          {
+            "provider": "Reve"
+          }
+        ],
+        "date": "2026-03-13",
+        "openSource": false,
+        "size": 0,
+        "usage": 15,
+        "searchRank": 0,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveImage",
+              "file": "api_reve_image_create.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["output/api_reve_image_create.png"]
+      },
+      {
+        "name": "api_reve_image_edit",
+        "title": "Reve: تحرير الصور",
+        "description": "رفع صورة وتقديم تعليمات نصية لتحريرها. توليد صورة إخراج معدلة باستخدام نموذج التحرير المتقدم من Reve للمهام مثل إزالة الكائنات أو الاستعادة أو إعادة التركيب.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API", "تحرير صورة"],
+        "models": ["Reve"],
+        "logos": [
+          {
+            "provider": "Reve"
+          }
+        ],
+        "date": "2026-03-14",
+        "openSource": false,
+        "size": 0,
+        "usage": 15,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "woman_running_in_field.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 5,
+              "nodeType": "SaveImage",
+              "file": "api_reve_image_edit.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["input/woman_running_in_field.png", "output/api_reve_image_edit.png"]
+      },
+      {
+        "name": "api_reve_image_remix",
+        "title": "Reve: إعادة مزج وتحرير الصور",
+        "description": "أعد مزج الصور وقم بتحريرها باستخدام نموذج Reve المتقدم. اجمع عدة صور مرجعية في مخرج واحد",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["تحرير صورة", "API"],
+        "models": ["Reve"],
+        "logos": [
+          {
+            "provider": "Reve"
+          }
+        ],
+        "date": "2026-03-14",
+        "openSource": false,
+        "size": 0,
+        "usage": 10,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "iced_drink_cup.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "casual_male_portrait.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "LoadImage",
+              "file": "japanese_street_alley.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "SaveImage",
+              "file": "api_reve_image_remix.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["thumbnail/api_reve_image_remix.png"]
+      },
+      {
+        "name": "gsl_starter_1_1",
+        "title": "1.1 مبتدئ – نص إلى صورة",
+        "description": "تعلم أساسيات إنشاء الصور في ComfyUI — قم بتحميل نموذج، وكتابة المطالبات، وإنشاء صورتك الأولى.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["صورة", "نص إلى صورة"],
+        "models": ["SD1.5"],
+        "date": "2026-02-12",
+        "openSource": true,
+        "includeOnDistributions": ["local"],
+        "size": 2147483648,
+        "usage": 28,
+        "searchRank": 0,
+        "username": "ComfyUI"
+      },
+      {
+        "name": "gsc_starter_1",
+        "title": "1.1 مبتدئ - نص إلى صورة",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "تعلم كيفية توليد صورة، وتوصيل العقد، وتشغيل سير العمل، وتنزيل صورة باستخدام Z-Image Turbo.",
+        "models": ["Z-Image-Turbo"],
+        "date": "2026-02-11",
+        "searchRank": 3,
+        "includeOnDistributions": ["cloud"],
+        "size": 20723217203,
+        "usage": 260,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 76,
+              "nodeType": "SaveImage",
+              "file": "gsc_starter_1_output.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "tags": ["صورة", "نص إلى صورة"],
+        "openSource": true,
+        "username": "ComfyUI",
+        "thumbnail": ["output/gsc_starter_1_output.png"]
+      },
+      {
+        "name": "gsl_starter_1_2",
+        "title": "1.2 مبتدئ – صورة إلى فيديو",
+        "description": "تعلم كيفية تحميل الصور، وإنشاء مقطع فيديو وكيفية العثور على عقدة باستخدام Wan 2.2",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["فيديو", "فيديو الإطار الأول-الأخير"],
+        "models": ["Wan2.2"],
+        "date": "2026-02-10",
+        "openSource": true,
+        "includeOnDistributions": ["local"],
+        "size": 36829344563,
+        "usage": 28,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 122,
+              "nodeType": "LoadImage",
+              "file": "gs2_image1.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 124,
+              "nodeType": "LoadImage",
+              "file": "gs2_image2.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 126,
+              "nodeType": "LoadImage",
+              "file": "gs2_image3.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 130,
+              "nodeType": "LoadImage",
+              "file": "gs2_image4.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "gsc_starter_2",
+        "title": "1.2 مبتدئ - صورة إلى فيديو",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "تعلم كيفية تحميل الصور، توليد فيديو وكيفية العثور على عقدة باستخدام وان 2.2.",
+        "models": ["Wan2.2", "Wan"],
+        "date": "2026-02-09",
+        "searchRank": 3,
+        "includeOnDistributions": ["cloud"],
+        "size": 0,
+        "requiresCustomNodes": ["comfyui_essentials"],
+        "usage": 33,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 213,
+              "nodeType": "LoadImage",
+              "file": "gs2_image1.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 214,
+              "nodeType": "LoadImage",
+              "file": "gs2_image2.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 215,
+              "nodeType": "LoadImage",
+              "file": "gs2_image3.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 217,
+              "nodeType": "LoadImage",
+              "file": "gs2_image4.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "tags": ["فيديو", "فيديو الإطار الأول-الأخير"]
+      },
+      {
+        "name": "gsl_starter_1_3",
+        "title": "1.3 مبتدئ – تصوير المنتجات",
+        "description": "تعلم كيفية إعادة إضاءة منتج، وإدخال رسم فرعي، وإلغاء تجاوز عقدة باستخدام تشي وين تحرير الصورة.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["صورة", "تحرير صورة"],
+        "models": ["Flux.2 Klein"],
+        "date": "2026-02-08",
+        "openSource": true,
+        "includeOnDistributions": ["local"],
+        "size": 12455405158,
+        "usage": 38,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "gsc3_landscape.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 7,
+              "nodeType": "LoadImage",
+              "file": "gsc3_car.jpeg",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveImage",
+              "file": "gsl_starter_1_2.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["output/gsl_starter_1_2.png"]
+      },
+      {
+        "name": "gsc_starter_3",
+        "title": "1.3 المبتدئ: تصوير المنتج",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "تعلم كيفية إنشاء تصوير منتج باستخدام مدخلات الصورة، وإدخال رسم فرعي، وإلغاء تجاوز عقدة، والتعرف على العقد الشريكة باستخدام Nano Banana Pro.",
+        "models": ["Nano Banana Pro", "Google"],
+        "date": "2026-02-07",
+        "searchRank": 3,
+        "includeOnDistributions": ["cloud"],
+        "size": 0,
+        "requiresCustomNodes": ["comfyui-kjnodes", "comfyui_essentials"],
+        "usage": 30,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "gsc3_landscape.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 7,
+              "nodeType": "LoadImage",
+              "file": "gsc3_car.jpeg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "tags": ["API", "صورة", "تحرير صورة"]
+      },
+      {
+        "name": "gsc_creator_2_1",
+        "title": "2.1 المنشئ - أساسيات الانتشار",
+        "description": "تعلم أساسيات الانتشار باستخدام Z-Image-Turbo.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["نص إلى صورة"],
+        "models": ["Z-Image-Turbo"],
+        "date": "2026-02-06",
+        "openSource": true,
+        "includeOnDistributions": ["cloud"],
+        "size": 20723217203,
+        "usage": 36,
+        "searchRank": 0,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 100,
+              "nodeType": "SaveImage",
+              "file": "gsc_creator_2_1.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["output/gsc_creator_2_1.png"]
+      },
+      {
+        "name": "gsl_creator_2",
+        "title": "2.2 Creator - Image Editing",
+        "description": "قم بتحميل صورة، وارسم قناعًا فوق المنطقة المراد تحريرها، وأدخل موجهًا. قم بتوليد صورة جديدة حيث يتم إعادة رسم المنطقة المقنعة فقط وفقًا لموجهك.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["الملء التوليدي"],
+        "models": ["Z-Image-Turbo"],
+        "date": "2026-02-05",
+        "openSource": true,
+        "includeOnDistributions": ["local"],
+        "size": 27380416512,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 137,
+              "nodeType": "LoadImage",
+              "file": "old_school_style_girl.png",
+              "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "gsc_creator_2_2",
+        "title": "2.2 المنشئ - إرشاد الانتشار",
+        "description": "تعلم كيفية توجيه الانتشار لتحرير دقيق للصورة باستخدام إعادة الرسم الجزئي و ControlNet عبر Z Image Turbo.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["الملء التوليدي", "صورة"],
+        "models": ["Z-Image-Turbo"],
+        "date": "2026-02-04",
+        "openSource": true,
+        "includeOnDistributions": ["cloud"],
+        "size": 27380416512,
+        "usage": 41,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 107,
+              "nodeType": "LoadImage",
+              "file": "gsc_creator_2_2_input.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 100,
+              "nodeType": "SaveImage",
+              "file": "gsc_creator_2_2_output.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["input/gsc_creator_2_2_input.png", "output/gsc_creator_2_2_output.png"]
+      },
+      {
+        "name": "gsc_creator_2_3",
+        "title": "2.3 المُبدع: تكبير الصورة وتحليلها",
+        "description": "تعلم كيفية تكبير صورة وتوليد موجه تلقائيًا باستخدام Z Image Turbo.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["صورة", "تكبير الصورة"],
+        "models": ["Z-Image-Turbo"],
+        "date": "2026-02-03",
+        "openSource": true,
+        "includeOnDistributions": ["cloud"],
+        "size": 20723217203,
+        "usage": 92,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 132,
+              "nodeType": "LoadImage",
+              "file": "dragon_fruit_cream.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 143,
+              "nodeType": "SaveImage",
+              "file": "gsc_creator_2_3.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["input/dragon_fruit_cream.png", "output/gsc_creator_2_3.png"]
+      },
+      {
+        "name": "gsc_advanced_3_1",
+        "title": "3.1 متقدم: فيديو متعدد اللقطات",
+        "description": "تعلم كيفية إنشاء فيديو UGC باستخدام شخصيتك ومنتجك في وضع التطبيق.",
+        "mediaType": "image",
+        "includeOnDistributions": ["cloud"],
+        "mediaSubtype": "webp",
+        "tags": ["API", "صورة إلى فيديو", "فيديو"],
+        "models": ["Kling 3.0", "Nano Banana 2"],
+        "logos": [
+          {
+            "provider": ["Google", "Kling"]
+          }
+        ],
+        "date": "2026-02-02",
+        "openSource": false,
+        "size": 0,
+        "usage": 77,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 483,
+              "nodeType": "LoadImage",
+              "file": "close_up_portrait.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 1185,
+              "nodeType": "LoadImage",
+              "file": "product_photo.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 1237,
+              "nodeType": "SaveVideo",
+              "file": "gsc_advanced_3_1.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": ["output/gsc_advanced_3_1.mp4"]
+      },
+      {
+        "name": "gsc_advanced_3_2",
+        "title": "3.2 متقدم: التحكم في إنشاء الفيديو",
+        "description": "تعلم كيفية التحكم في فيديو باستخدام تقدير الوضعية ووان أنيميت.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["فيديو", "نص إلى فيديو"],
+        "models": ["wan2.2 Animate"],
+        "date": "2026-02-01",
+        "openSource": true,
+        "size": 28346784154,
+        "usage": 12,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "includeOnDistributions": ["cloud"],
+        "requiresCustomNodes": ["comfyui_controlnet_aux"],
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 420,
+              "nodeType": "LoadVideo",
+              "file": "gsc_input_video_3_2.mp4",
+              "mediaType": "video"
+            },
+            {
+              "nodeId": 479,
+              "nodeType": "LoadImage",
+              "file": "gsc_input_image_3_2.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 471,
+              "nodeType": "SaveVideo",
+              "file": "gsc_advanced_3_2.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": ["output/gsc_advanced_3_2.mp4"]
+      },
+      {
+        "name": "01_get_started_text_to_image",
+        "title": "نص إلى صورة",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "أنشئ صورًا من التعليمات النصية باستخدام نموذج z-image-turbo",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/image/z-image/z-image-turbo",
+        "tags": ["صورة", "نص إلى صورة"],
+        "models": ["Z-Image-Turbo"],
+        "date": "2025-10-17",
+        "size": 20830591386,
+        "usage": 68,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 60,
+              "nodeType": "SaveImage",
+              "file": "01_get_started_text_to_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "openSource": true,
+        "searchRank": 0,
+        "thumbnail": ["output/01_get_started_text_to_image.png"]
+      },
+      {
+        "name": "02_qwen_Image_edit_subgraphed",
+        "title": "تحرير الصور",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "حرر صورك باستخدام Qwen-Image-Edit",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit",
+        "tags": ["ControlNet", "تحرير صورة"],
+        "models": ["Qwen-Image-Edit"],
+        "date": "2025-10-17",
+        "size": 31782757990,
+        "usage": 154,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 78,
+              "nodeType": "LoadImage",
+              "file": "02_qwen_Image_edit_subgraphed_input_image.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 60,
+              "nodeType": "SaveImage",
+              "file": "02_qwen_Image_edit_subgraphed.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnailVariant": "compareSlider",
+        "openSource": true,
+        "searchRank": 0,
+        "thumbnail": ["input/02_qwen_Image_edit_subgraphed_input_image.png", "output/02_qwen_Image_edit_subgraphed.png"]
+      },
+      {
+        "name": "03_video_wan2_2_14B_i2v_subgraphed",
+        "title": "صورة إلى فيديو",
+        "description": "توليد فيديوهات من صورة الإدخال باستخدام Wan2.2 14B",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/video/wan/wan2_2",
+        "tags": ["صورة إلى فيديو", "فيديو"],
+        "models": ["Wan", "Wan2.2"],
+        "date": "2025-10-17",
+        "size": 38010460570,
+        "usage": 1722,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 97,
+              "nodeType": "LoadImage",
+              "file": "03_video_wan2_2_14B_i2v_subgraphed_input_image.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 108,
+              "nodeType": "SaveVideo",
+              "file": "03_video_wan2_2_14B_i2v_subgraphed.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "openSource": true,
+        "searchRank": 0,
+        "thumbnail": ["output/03_video_wan2_2_14B_i2v_subgraphed.mp4"]
+      },
+      {
+        "name": "04_hunyuan_3d_2.1_subgraphed",
+        "title": "صورة إلى ثلاثي الأبعاد",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "أنشئ نماذج ثلاثية الأبعاد من صورة واحدة باستخدام Hunyuan3D 2.1.",
+        "tags": ["صورة إلى ثلاثي الأبعاد", "3D"],
+        "models": ["Hunyuan3D"],
+        "date": "2025-10-17",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/3d/hunyuan3D-2",
+        "size": 4939212390,
+        "usage": 368,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "04_hunyuan_3d_2.1_subgraphed_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "openSource": true,
+        "searchRank": 0
+      },
+      {
+        "name": "05_audio_ace_step_1_t2a_song_subgraphed",
+        "title": "تحويل نص إلى صوت",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "إنشاء ملفات صوتية من مطالبات نصية باستخدام ACE-Step v1",
+        "tags": ["صوت", "نص إلى صوت"],
+        "models": ["ACE-Step"],
+        "date": "2025-10-17",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/audio/ace-step/ace-step-v1",
+        "size": 7730941133,
+        "usage": 9,
+        "username": "ComfyUI",
+        "openSource": true,
+        "searchRank": 0
+      },
+      {
+        "name": "default",
+        "title": "توليد الصور",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "إنشاء صور من مطالبات نصية.",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/basic/text-to-image",
+        "tags": ["نص إلى صورة", "صورة"],
+        "models": ["SD1.5", "Stability"],
+        "date": "2025-03-01",
+        "size": 2147483648,
+        "usage": 341,
+        "username": "ComfyUI",
+        "openSource": true,
+        "searchRank": 0
+      },
+      {
+        "name": "api_openai_dall_e_2_inpaint",
+        "title": "OpenAI: Dall-E 2 إعادة رسم داخلي",
+        "description": "تحرير الصور باستخدام إعادة رسم جزئي عبر API OpenAI Dall-E 2.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["الملء التوليدي", "صورة", "API"],
+        "models": ["OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/dall-e-2",
+        "openSource": false,
+        "size": 0,
+        "usage": 7,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 19,
+              "nodeType": "LoadImage",
+              "file": "api_openai_dall_e_2_inpaint_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.30"
+      },
+      {
+        "name": "api_openai_dall_e_2_t2i",
+        "title": "OpenAI: Dall-E 2 نص إلى صورة",
+        "description": "توليد صور من مطالبات نصية باستخدام واجهة OpenAI Dall-E 2.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "صورة", "نص إلى صورة"],
+        "models": ["OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/dall-e-2",
+        "openSource": false,
+        "size": 0,
+        "usage": 6,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 20,
+              "nodeType": "SaveImage",
+              "file": "api_openai_dall_e_2_t2i.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "OpenAI"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_openai_dall_e_2_t2i.png"],
+        "minComfyUIVersion": "0.3.30"
+      },
+      {
+        "name": "api_openai_dall_e_3_t2i",
+        "title": "OpenAI: Dall-E 3 نص إلى صورة",
+        "description": "توليد صور من مطالبات نصية باستخدام واجهة OpenAI Dall-E 3.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "صورة", "نص إلى صورة"],
+        "models": ["OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/dall-e-3",
+        "openSource": false,
+        "size": 0,
+        "usage": 10,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 24,
+              "nodeType": "SaveImage",
+              "file": "api_openai_dall_e_3_t2i.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "OpenAI"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_openai_dall_e_3_t2i.png"],
+        "minComfyUIVersion": "0.3.30"
+      },
+      {
+        "name": "api_openai_image_1_inpaint",
+        "title": "OpenAI: GPT-Image-1 إعادة رسم داخلي",
+        "description": "قم بتحرير الصور باستخدام إعادة رسم جزئي عبر API OpenAI GPT Image 1.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["الملء التوليدي", "صورة", "API"],
+        "models": ["GPT-Image-1", "OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/gpt-image-1",
+        "openSource": false,
+        "size": 0,
+        "usage": 40,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 29,
+              "nodeType": "LoadImage",
+              "file": "api_openai_image_1_input_image_mask.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.30"
+      },
+      {
+        "name": "api_openai_image_1_i2i",
+        "title": "OpenAI: GPT-Image-1 صورة إلى صورة",
+        "description": "توليد صور من صور إدخال باستخدام واجهة OpenAI GPT Image 1.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["صورة", "API", "تحرير صورة"],
+        "models": ["GPT-Image-1", "OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/gpt-image-1",
+        "openSource": false,
+        "size": 0,
+        "usage": 106,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 14,
+              "nodeType": "LoadImage",
+              "file": "api_openai_image_1_input_image.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.30"
+      },
+      {
+        "name": "api_openai_image_1_multi_inputs",
+        "title": "OpenAI: GPT-Image-1 مدخلات متعددة",
+        "description": "توليد صور من مدخلات متعددة باستخدام واجهة OpenAI GPT Image 1.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["نص إلى صورة", "صورة", "API"],
+        "models": ["GPT-Image-1", "OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/gpt-image-1",
+        "openSource": false,
+        "size": 0,
+        "usage": 13,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "api_openai_image_1_hat.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "api_openai_image_1_input_image.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.23.0"
+      },
+      {
+        "name": "api_openai_image_1_t2i",
+        "title": "OpenAI: GPT-Image-1 نص إلى صورة",
+        "description": "توليد صور من مطالبات نصية باستخدام واجهة OpenAI GPT Image 1.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "صورة", "نص إلى صورة"],
+        "models": ["GPT-Image-1", "OpenAI"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/partner-nodes/openai/gpt-image-1",
+        "openSource": false,
+        "size": 0,
+        "usage": 15,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 14,
+              "nodeType": "SaveImage",
+              "file": "api_openai_image_1_t2i.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "OpenAI"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_openai_image_1_t2i.png"],
+        "minComfyUIVersion": "0.3.30"
+      }
+    ]
+  },
+  {
+    "moduleName": "default",
+    "type": "video",
+    "category": "نوع التوليد",
+    "icon": "icon-[lucide--film]",
+    "title": "فيديو",
+    "templates": [
+      {
+        "name": "api_pika_i2v",
+        "title": "Pika: من صورة إلى فيديو",
+        "description": "توليد فيديوهات متحركة سلسة من صور ثابتة فردية باستخدام Pika AI.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["من صورة إلى فيديو", "فيديو", "API"],
+        "models": ["Pika"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0
+      },
+      {
+        "name": "api_pika_scene",
+        "title": "Pika مشاهد: من صور إلى فيديو",
+        "description": "توليد فيديوهات تدمج صور إدخال متعددة باستخدام Pika Scenes.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["من صورة إلى فيديو", "فيديو", "API"],
+        "models": ["Pika"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0
+      },
+      {
+        "name": "mochi_text_to_video_example",
+        "title": "Mochi من نص إلى فيديو",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "توليد فيديو من الأوامر النصية باستخدام موديل Mochi.",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/mochi/",
+        "tags": ["من نص إلى فيديو", "فيديو"],
+        "models": ["Mochi"],
+        "date": "2025-03-01",
+        "size": 30762703258
+      },
+      {
+        "name": "image_to_video",
+        "title": "SVD من صورة إلى فيديو",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "توليد فيديو من الصور الثابتة.",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/video/#image-to-video",
+        "tags": ["من صورة إلى فيديو", "فيديو"],
+        "models": ["SVD", "Stability"],
+        "date": "2025-03-01",
+        "size": 9556302234
+      },
+      {
+        "name": "api_moonvalley_image_to_video",
+        "title": "Moonvalley: من صورة إلى فيديو",
+        "description": "توليد فيديوهات سينمائية بدقة 1080p باستخدام صورة من خلال نموذج مدرب حصرياً على بيانات مرخصة.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["صورة إلى فيديو", "فيديو", "API"],
+        "models": ["Moonvalley"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 4,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 29,
+              "nodeType": "LoadImage",
+              "file": "api_moonvalley_image_to_video_input_image.jpg",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 27,
+              "nodeType": "SaveVideo",
+              "file": "",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_moonvalley_video_to_video_motion_transfer",
+        "title": "Moonvalley: نقل الحركة",
+        "description": "تطبيق الحركة من فيديو إلى آخر.",
+        "mediaType": "image",
+        "thumbnailVariant": "hoverDissolve",
+        "mediaSubtype": "webp",
+        "tags": ["فيديو إلى فيديو", "فيديو", "API"],
+        "models": ["Moonvalley"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 4,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 31,
+              "nodeType": "LoadVideo",
+              "file": "api_moonvalley_video_to_video_motion_transfer_input_video.mp4",
+              "mediaType": "video"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 32,
+              "nodeType": "SaveVideo",
+              "file": "",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_moonvalley_video_to_video_pose_control",
+        "title": "Moonvalley: التحكم بالوضعية",
+        "description": "تطبيق وضعية وحركة البشر من فيديو إلى آخر.",
+        "mediaType": "image",
+        "thumbnailVariant": "hoverDissolve",
+        "mediaSubtype": "webp",
+        "tags": ["فيديو إلى فيديو", "فيديو", "API"],
+        "models": ["Moonvalley"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 7,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 31,
+              "nodeType": "LoadVideo",
+              "file": "api_moonvalley_video_to_video_pose_control_input_video.mp4",
+              "mediaType": "video"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 32,
+              "nodeType": "SaveVideo",
+              "file": "",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_moonvalley_text_to_video",
+        "title": "Moonvalley: من نص إلى فيديو",
+        "description": "توليد فيديوهات سينمائية بدقة 1080p من مطالبات نصية من خلال نموذج مدرب حصرياً على بيانات مرخصة.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["نص إلى فيديو", "فيديو", "API"],
+        "models": ["Moonvalley"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 2,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 27,
+              "nodeType": "SaveVideo",
+              "file": "",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_openai_sora_video",
+        "title": "Sora 2: من نص وصورة إلى فيديو",
+        "description": "توليد فيديو من OpenAI Sora-2 و Sora-2 Pro مع صوت متزامن.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["صورة إلى فيديو", "نص إلى فيديو", "API"],
+        "models": ["OpenAI"],
+        "date": "2025-10-08",
+        "openSource": false,
+        "size": 0,
+        "usage": 89,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 12,
+              "nodeType": "LoadImage",
+              "file": "api_openai_sora_video_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_runway_first_last_frame",
+        "title": "رن واي: الإطار الأول والأخير إلى فيديو",
+        "description": "توليد انتقالات فيديو سلسة بين إطارين رئيسيين بدقة Runway.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["فيديو", "API", "فيديو الإطار الأول-الأخير"],
+        "models": ["Runway"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 33,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 10,
+              "nodeType": "LoadImage",
+              "file": "api_runway_first_last_frame_first_frame.jpg",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 11,
+              "nodeType": "LoadImage",
+              "file": "api_runway_first_last_frame_last_frame.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_runway_gen3a_turbo_image_to_video",
+        "title": "رن واي: Gen3a Turbo صورة إلى فيديو",
+        "description": "توليد فيديوهات سينمائية من صور ثابتة باستخدام Runway Gen3a Turbo.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["صورة إلى فيديو", "فيديو", "API"],
+        "models": ["Runway"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 57,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "api_runway_gen3a_turbo_image_to_video_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_kling_flf",
+        "title": "Kling: FLF2V",
+        "description": "توليد فيديوهات من خلال التحكم بالإطار الأول والأخير.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["فيديو", "API", "فيديو الإطار الأول-الأخير"],
+        "models": ["Kling", "Kling 1.6"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 33,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 40,
+              "nodeType": "LoadImage",
+              "file": "api_kling_flf_first_frame.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 42,
+              "nodeType": "LoadImage",
+              "file": "api_kling_flf_last_frame.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_kling_i2v",
+        "title": "Kling2.0: صورة إلى فيديو",
+        "description": "توليد مقاطع فيديو مع التزام ممتاز بالموجه للإجراءات والتعبيرات وحركات الكاميرا باستخدام Kling.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["صورة إلى فيديو", "فيديو", "API"],
+        "models": ["Kling", "Kling 2.0"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 121,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 40,
+              "nodeType": "LoadImage",
+              "file": "api_kling_i2v_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_kling_dual_characters_effects",
+        "title": "Kling: تأثير الشخصية المزدوجة",
+        "description": "قم بتحميل صورتين للشخصيات جنبًا إلى جنب. أنشئ مقطع فيديو تعانق فيه الشخصيات أو تقبل بعضها أو تشكل معًا إيماءة قلب.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "فيديو"],
+        "models": ["Kling 1.6", "Kling"],
+        "logos": [
+          {
+            "provider": "Kling"
+          }
+        ],
+        "date": "2026-03-02",
+        "openSource": false,
+        "size": 0,
+        "usage": 11,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 13,
+              "nodeType": "LoadImage",
+              "file": "deep_curl_portrait.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 14,
+              "nodeType": "LoadImage",
+              "file": "blue_tone_woman.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 17,
+              "nodeType": "SaveVideo",
+              "file": "api_kling_dual_characters_effects.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["output/api_kling_dual_characters_effects.mp4"]
+      },
+      {
+        "name": "api_kling_effects",
+        "title": "Kling: تأثيرات الفيديو",
+        "description": "توليد فيديوهات ديناميكية من خلال تطبيق تأثيرات بصرية على الصور باستخدام Kling.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["فيديو", "API"],
+        "models": ["Kling", "Kling 1.6"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 1,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "api_kling_effects_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_hailuo_minimax_i2v",
+        "title": "MiniMax: صورة إلى فيديو",
+        "description": "توليد فيديوهات محسّنة من الصور والنصوص مع تكامل CGI باستخدام MiniMax.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["صورة إلى فيديو", "فيديو", "API"],
+        "models": ["MiniMax"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 6,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "api_hailuo_minimax_i2v_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_hailuo_minimax_t2v",
+        "title": "MiniMax: نص إلى فيديو",
+        "description": "توليد فيديوهات عالية الجودة مباشرة من مطالبات نصية. اكتشف قدرات الذكاء الاصطناعي المتقدمة من MiniMax لإنشاء سرديات بصرية متنوعة مع تأثيرات CGI احترافية وعناصر أسلوبية لإحياء أوصافك.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["نص إلى فيديو", "فيديو", "API"],
+        "models": ["MiniMax"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 8,
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_hailuo_minimax_video",
+        "title": "MiniMax: فيديو",
+        "description": "توليد فيديوهات عالية الجودة من موجهات النص مع تحكم اختياري في الإطار الأول باستخدام نموذج MiniMax Hailuo-02. يدعم دقة متعددة (768P/1080P) ومدة (6/10 ثوانٍ) مع تحسين ذكي للموجهات.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "نص إلى فيديو", "فيديو"],
+        "models": ["MiniMax"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 6,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 13,
+              "nodeType": "LoadImage",
+              "file": "api_hailuo_minimax_video_first_frame.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 14,
+              "nodeType": "SaveVideo",
+              "file": "api_hailuo_minimax_video.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "MiniMax"
+          }
+        ],
+        "searchRank": 0,
+        "thumbnail": ["output/api_hailuo_minimax_video.mp4"]
+      },
+      {
+        "name": "api_ltxv_image_to_video",
+        "title": "LTX-2: صورة إلى فيديو",
+        "description": "حوّل الصور الثابتة إلى مقاطع فيديو ديناميكية باستخدام LTX-2 Pro. أنشئ تسلسلات فيديو سينمائية بحركة طبيعية وصوت متزامن ودعم حتى دقة 4K بمعدل 50 إطارًا في الثانية.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["صورة إلى فيديو", "فيديو", "API"],
+        "models": ["LTX-2", "Lightricks"],
+        "date": "2025-10-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 177,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 47,
+              "nodeType": "LoadImage",
+              "file": "api_ltxv_image_to_video_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_ltxv_text_to_video",
+        "title": "LTX-2: نص إلى فيديو",
+        "description": "أنشئ مقاطع فيديو عالية الجودة من مطالبات نصية باستخدام Lightricks LTX-2 مع صوت متزامن. يدعم دقة تصل إلى 4K بمعدل 50 إطارًا في الثانية مع أوضاع سريع، احترافي وفائق لتلبية مختلف احتياجات الإنتاج.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["نص إلى فيديو", "فيديو", "API"],
+        "models": ["LTX-2", "Lightricks"],
+        "date": "2025-10-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 27,
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_kling_avatar2",
+        "title": "Kling: Avatar 2.0",
+        "description": "قم بتحميل صورة شخصية وملف صوتي لإنشاء فيديو لأفاتار يتحدث بحركات شفاه متزامنة وتعبيرات وجه طبيعية.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["مزامنة الشفاه", "API"],
+        "models": ["Kling"],
+        "logos": [
+          {
+            "provider": "Kling"
+          }
+        ],
+        "date": "2026-02-26",
+        "openSource": false,
+        "size": 0,
+        "usage": 17,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "woman_in_red.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadAudio",
+              "file": "kling_avatar_input.mp3",
+              "mediaType": "audio"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 5,
+              "nodeType": "SaveVideo",
+              "file": "api_kling_avatar2.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["output/api_kling_avatar2.mp4"]
+      },
+      {
+        "name": "api_veo2_i2v",
+        "title": "Veo2: صورة إلى فيديو",
+        "description": "توليد فيديوهات من صور باستخدام واجهة Google Veo2.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["صورة إلى فيديو", "فيديو", "API"],
+        "models": ["Veo", "Google"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 19,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 61,
+              "nodeType": "LoadImage",
+              "file": "api_veo2_i2v_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.32"
+      },
+      {
+        "name": "api_veo3",
+        "title": "Veo3: صورة إلى فيديو",
+        "description": "توليد فيديوهات عالية الجودة مدتها 8 ثوانٍ من موجهات النص أو الصور باستخدام API Veo 3 المتقدم من Google. يتضمن توليد الصوت، وتحسين الموجه، وخيارات نموذج مزدوج للسرعة أو الجودة.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "صورة إلى فيديو", "نص إلى فيديو"],
+        "models": ["Google", "Veo"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 67,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 11,
+              "nodeType": "LoadImage",
+              "file": "api_veo3_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "searchRank": 0,
+        "minComfyUIVersion": "0.3.49"
+      },
+      {
+        "name": "api_luma_i2v",
+        "title": "Luma: صورة إلى فيديو",
+        "description": "أخذ الصور الثابتة وإنشاء رسوم متحركة عالية الجودة سحرية على الفور.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["صورة إلى فيديو", "فيديو", "API"],
+        "models": ["Luma"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 11,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 9,
+              "nodeType": "LoadImage",
+              "file": "api_luma_i2v_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.32"
+      },
+      {
+        "name": "api_luma_t2v",
+        "title": "Luma: نص إلى فيديو",
+        "description": "يمكن توليد فيديوهات عالية الجودة باستخدام أوامر بسيطة.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["نص إلى فيديو", "فيديو", "API"],
+        "models": ["Luma"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 1,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.32"
+      },
+      {
+        "name": "api_bytedance_seedance1_5_image_to_video",
+        "title": "Seedance 1.5 احترافي: صورة إلى فيديو",
+        "description": "حوّل الصور إلى شخصيات حية مع كلام وحركة وتأثيرات صوتية متزامنة باستخدام seedance1.5 Pro.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "صورة إلى فيديو"],
+        "models": ["Seedance"],
+        "date": "2026-01-19",
+        "openSource": false,
+        "size": 0,
+        "usage": 261,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "young_baseball_player.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 9,
+              "nodeType": "SaveVideo",
+              "file": "api_bytedance_seedance1_5_image_to_video.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "logos": [
+          {
+            "provider": "ByteDance"
+          }
+        ],
+        "thumbnail": ["output/api_bytedance_seedance1_5_image_to_video.mp4"],
+        "minComfyUIVersion": "0.3.58"
+      },
+      {
+        "name": "api_bytedance_seedance1_5_flf2v",
+        "title": "Seedance 1.5 Pro: FLF2V",
+        "description": "قم برفع إطار البداية وإطار النهاية، وسيقوم Seedance 1.5 Pro تلقائياً بإنشاء انتقال فيديو ناعم مع صوت متزامن بينهما.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["فيديو الإطار الأول-الأخير", "صورة إلى فيديو", "API"],
+        "models": ["ByteDance", "Seedance"],
+        "date": "2026-01-19",
+        "openSource": false,
+        "size": 0,
+        "usage": 23,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "dancing_capybara.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 11,
+              "nodeType": "LoadImage",
+              "file": "dj_capybara.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.58"
+      },
+      {
+        "name": "api_bytedance_seedance1_5_text_to_video",
+        "title": "Seedance1.5 احترافي: نص إلى فيديو",
+        "description": "أنشئ قصصًا سمعية بصرية كاملة من النص مع أصوات وموسيقى ومؤثرات صوتية متزامنة.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "نص إلى فيديو"],
+        "models": ["Seedance"],
+        "date": "2026-01-19",
+        "openSource": false,
+        "usage": 18,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.58"
+      }
+    ]
+  },
+  {
+    "moduleName": "default",
+    "type": "3d",
+    "category": "نوع التوليد",
+    "icon": "icon-[lucide--box]",
+    "title": "نموذج ثلاثي الأبعاد",
+    "templates": [
+      {
+        "name": "api_hunyuan3d_texture_edit",
+        "title": "Hunyuan3D: 3D Texture Edit",
+        "description": "Upload a 3D model and input a text prompt to edit its material texture. Generate an updated 3D model with the modified texture applied.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "نموذج ثلاثي الأبعاد"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-02-13",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0
+      }
+    ]
+  },
+  {
+    "moduleName": "default",
+    "type": "audio",
+    "category": "نوع التوليد",
+    "icon": "icon-[lucide--volume-2]",
+    "title": "صوتي",
+    "templates": [
+      {
+        "name": "api_stability_ai_audio_to_audio",
+        "title": "Stable Audio 2.5: الصوت إلى الصوت",
+        "description": "تحويل الصوت إلى تراكيب جديدة باستخدام Stable Audio 2.5. تحميل الصوت والذكاء الاصطناعي ينشئ مقاطع كاملة.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "صوت", "صوت إلى صوت"],
+        "date": "2025-09-09",
+        "models": ["Stability", "Stable Audio"],
+        "openSource": false,
+        "size": 0,
+        "usage": 93,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 11,
+              "nodeType": "LoadAudio",
+              "file": "api_stability_ai_audio_to_audio_input_audio.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "searchRank": 0,
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_stability_ai_text_to_audio",
+        "title": "Stable Audio 2.5: النص إلى الصوت",
+        "description": "توليد موسيقى من النص باستخدام Stable Audio 2.5. إنشاء مقاطع بطول دقائق في ثوانٍ.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "صوت", "نص إلى صوت"],
+        "date": "2025-09-09",
+        "models": ["Stability", "Stable Audio"],
+        "openSource": false,
+        "size": 0,
+        "usage": 15,
+        "logos": [
+          {
+            "provider": "Stability"
+          }
+        ],
+        "searchRank": 0,
+        "username": "ComfyUI"
+      },
+      {
+        "name": "api_stability_ai_audio_inpaint",
+        "title": "Stability Audio 2.5: ترميم الصوت",
+        "description": "إكمال أو تمديد المقاطع الصوتية باستخدام Stable Audio 2.5. تحميل الصوت والذكاء الاصطناعي يولد الباقي.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API", "صوت", "صوت إلى صوت"],
+        "date": "2025-09-09",
+        "models": ["Stability", "Stable Audio"],
+        "openSource": false,
+        "size": 0,
+        "usage": 18,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 11,
+              "nodeType": "LoadAudio",
+              "file": "api_stability_ai_audio_inpaint_input_audio.wav",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "logos": [
+          {
+            "provider": "Stability"
+          }
+        ],
+        "searchRank": 0,
+        "username": "ComfyUI"
+      }
+    ]
+  }
+]

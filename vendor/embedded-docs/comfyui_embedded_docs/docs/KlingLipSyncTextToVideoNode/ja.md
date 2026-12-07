@@ -1,0 +1,31 @@
+# Kling リップシンク動画（テキスト入力）
+
+Kling Lip Sync Text to Video ノードは、動画ファイル内の口の動きをテキストプロンプトに合わせて同期します。入力動画を受け取り、キャラクターの口の動きが指定されたテキストに合わせて調整された新しい動画を生成します。このノードは音声合成を使用して、自然な発話同期を作成します。
+
+## 入力
+
+| パラメータ | 説明 | データ型 | 必須 | 範囲 |
+|-----------|-------------|-----------|----------|-------|
+| `動画` | 口の同期に使用する入力動画ファイル。動画は高さ/幅が720px～1920px、長さが2秒～10秒、サイズが100MB以下である必要があります。 | VIDEO | はい | - |
+| `テキスト` | リップシンク動画生成用のテキストコンテンツ。mode が text2video の場合に必須です。最大長は120文字です。 | STRING | はい | - |
+| `音声` | リップシンク音声の声の選択（デフォルト："Melody"）。英語と中国語の音声オプションの両方を含みます。 | COMBO | いいえ | "Melody"<br>"Sunny"<br>"Sage"<br>"Ace"<br>"Blossom"<br>"Peppy"<br>"Dove"<br>"Shine"<br>"Anchor"<br>"Lyric"<br>"Tender"<br>"Siren"<br>"Zippy"<br>"Bud"<br>"Sprite"<br>"Candy"<br>"Beacon"<br>"Rock"<br>"Titan"<br>"Grace"<br>"Helen"<br>"Lore"<br>"Crag"<br>"Prattle"<br>"Hearth"<br>"The Reader"<br>"Commercial Lady"<br>"阳光少年"<br>"懂事小弟"<br>"运动少年"<br>"青春少女"<br>"温柔小妹"<br>"元气少女"<br>"阳光男生"<br>"幽默小哥"<br>"文艺小哥"<br>"甜美邻家"<br>"温柔姐姐"<br>"职场女青"<br>"活泼男童"<br>"俏皮女童"<br>"稳重老爸"<br>"温柔妈妈"<br>"严肃上司"<br>"优雅贵妇"<br>"慈祥爷爷"<br>"唠叨爷爷"<br>"唠叨奶奶"<br>"和蔼奶奶"<br>"东北老铁"<br>"重庆小伙"<br>"四川妹子"<br>"潮汕大叔"<br>"台湾男生"<br>"西安掌柜"<br>"天津姐姐"<br>"新闻播报男"<br>"译制片男"<br>"撒娇女友"<br>"刀片烟嗓"<br>"乖巧正太" |
+| `話速` | 話速。有効範囲：0.8～2.0、小数点以下1桁まで指定できます。（デフォルト：1） | FLOAT | いいえ | 0.8-2.0 |
+
+**動画の要件:**
+
+- 動画ファイルは100MB以下である必要があります
+- 高さ/幅は720px～1920pxの範囲である必要があります
+- 長さは2秒～10秒の範囲である必要があります
+
+## 出力
+
+| 出力名 | 説明 | データ型 |
+|-------------|-------------|-----------|
+| `output` | リップシンク音声付きの生成動画 | VIDEO |
+| `video_id` | 生成された動画の一意の識別子 | STRING |
+| `duration` | 生成された動画の長さ情報 | STRING |
+
+> このドキュメントは AI によって生成されました。エラーを見つけた場合や改善のご提案がある場合は、ぜひ貢献してください！ [GitHub で編集](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/KlingLipSyncTextToVideoNode/ja.md)
+
+---
+**Source fingerprint (SHA-256):** `28a7be92d7e8a57efeb7e2913124e4373dfc75fbdba6ff7036fafb3a8ae43a60`

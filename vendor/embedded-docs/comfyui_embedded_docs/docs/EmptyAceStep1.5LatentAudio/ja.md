@@ -1,0 +1,21 @@
+# EmptyAceStep1.5LatentAudio
+
+The Empty Ace Step 1.5 Latent Audio ノードは、オーディオ生成ワークフロー用の空の（無音の）オーディオ潜在テンソルを作成します。指定した長さから計算される時間方向の長さを持つ、64チャンネルの潜在を構築し、下流のオーディオノードで使用できるように音声データとしてタグ付けします。
+
+## 入力
+
+| パラメータ | 説明 | データ型 | 必須 | 範囲 |
+| --- | --- | --- | --- | --- |
+| `seconds` | 生成するオーディオの長さ（秒単位、デフォルト: 120.0）。潜在の長さは `seconds * 48000 / 1920` として計算され、最も近い整数に丸められます。 | FLOAT | はい | 1.0 - 1000.0 （ステップ 0.01） |
+| `batch_size` | バッチ内の潜在画像の数（デフォルト: 1）。 | INT | はい | 1 - 4096 |
+
+## 出力
+
+| 出力名 | 説明 | データ型 |
+| --- | --- | --- |
+| `LATENT` | 無音のオーディオを表す空の潜在テンソルです。テンソルの形状は [batch_size, 64, length] で、length は `seconds` から導出されます。出力には、タイプ識別子 "audio" と `downscale_ratio_temporal` の値 1764 も含まれます。これはオーディオ処理における時間方向のダウンスケーリングに使用されます。 | LATENT |
+
+> このドキュメントは AI によって生成されました。エラーを見つけた場合や改善のご提案がある場合は、ぜひ貢献してください！ [GitHub で編集](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/EmptyAceStep1.5LatentAudio/ja.md)
+
+---
+**Source fingerprint (SHA-256):** `bb7120c91ce5d779147cb8553d6f96fa160d87468d4d87550fb6dd4ec89b1557`

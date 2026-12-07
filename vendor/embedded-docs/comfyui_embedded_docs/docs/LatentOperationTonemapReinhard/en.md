@@ -1,0 +1,20 @@
+# LatentOperationTonemapReinhard
+
+This node creates a latent operation that applies Reinhard tonemapping to latent vectors. It normalizes each latent vector, measures the overall magnitude distribution (mean and standard deviation), and then compresses extreme magnitudes using the Reinhard curve, with the overall strength controlled by a multiplier. The node is marked as experimental (also searchable as "hdr latent").
+
+## Inputs
+
+| Parameter | Description | Data Type | Required | Range |
+| --- | --- | --- | --- | --- |
+| `multiplier` | Controls the intensity of the tonemapping effect (default: 1.0) | FLOAT | Yes | 0.0 to 100.0 (step 0.01) |
+
+## Outputs
+
+| Output Name | Description | Data Type |
+| --- | --- | --- |
+| `operation` | Returns a tonemapping operation that can be applied to latent vectors | LATENT_OPERATION |
+
+> This documentation was AI-generated. If you find any errors or have suggestions for improvement, please feel free to contribute! [Edit on GitHub](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/LatentOperationTonemapReinhard/en.md)
+
+---
+**Source fingerprint (SHA-256):** `19d58c288967ab27eb1e84e60bc35a6d6c8b4e643168de689132396ae0ee3cbe`

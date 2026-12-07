@@ -1,0 +1,20 @@
+# 潜在操作トーンマップライナード
+
+このノードは、latentベクトルにReinhardトーンマッピングを適用するlatent操作を作成します。各latentベクトルを正規化し、全体的な大きさの分布（平均と標準偏差）を測定してから、Reinhardカーブを使用して極端な大きさを圧縮します。全体的な強度は乗数によって制御されます。このノードは実験的とマークされています（「hdr latent」でも検索できます）。
+
+## 入力
+
+| パラメータ | 説明 | データ型 | 必須 | 範囲 |
+| --- | --- | --- | --- | --- |
+| `乗数` | トーンマッピング効果の強度を制御します（デフォルト: 1.0） | FLOAT | はい | 0.0 〜 100.0 （ステップ 0.01） |
+
+## 出力
+
+| 出力名 | 説明 | データ型 |
+| --- | --- | --- |
+| `operation` | latentベクトルに適用できるトーンマッピング操作を返します | LATENT_OPERATION |
+
+> このドキュメントは AI によって生成されました。エラーを見つけた場合や改善のご提案がある場合は、ぜひ貢献してください！ [GitHub で編集](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/LatentOperationTonemapReinhard/ja.md)
+
+---
+**Source fingerprint (SHA-256):** `19d58c288967ab27eb1e84e60bc35a6d6c8b4e643168de689132396ae0ee3cbe`

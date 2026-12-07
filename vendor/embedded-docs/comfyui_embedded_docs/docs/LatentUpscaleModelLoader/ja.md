@@ -1,0 +1,20 @@
+# Latent アップスケールモデルを読み込む
+
+LatentUpscaleModelLoader ノードは、ComfyUI の `latent_upscale_models` フォルダに保存されたファイルから、潜在表現のアップスケールに特化したモデルを読み込みます。ファイル内容からモデルアーキテクチャ（Hunyuan Video 720p、Hunyuan Video 1080p、または Latent Upsampler）を自動検出し、対応する内部モデルを構成するため、結果は他のノードですぐに使用できます。MiniMax H3 の潜在アップスケールモデルも検出し、対応する MiniMax H3 潜在アップスケーラーを構成します。
+
+## 入力
+
+| パラメータ | 説明 | データ型 | 必須 | 範囲 |
+| --- | --- | --- | --- | --- |
+| `model_name` | 読み込む潜在アップスケールモデルファイルの名前です。利用可能なオプションは、ComfyUI の `latent_upscale_models` ディレクトリにあるファイルから動的に生成されます。 | COMBO | はい | `latent_upscale_models` フォルダ内のすべてのファイル |
+
+## 出力
+
+| 出力名 | 説明 | データ型 |
+| --- | --- | --- |
+| `model` | 読み込まれた潜在アップスケールモデルで、構成済みかつ使用可能な状態です。検出されたファイル内容に応じて、720p Hunyuan Video アップスケーラー、1080p Hunyuan Video アップスケーラー、またはラップされた Latent Upsampler モデルのいずれかになります。MiniMax H3 の潜在アップスケールモデルは MiniMax H3 潜在アップスケーラーとして読み込まれます。 | LATENT_UPSCALE_MODEL |
+
+> このドキュメントは AI によって生成されました。エラーを見つけた場合や改善のご提案がある場合は、ぜひ貢献してください！ [GitHub で編集](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/LatentUpscaleModelLoader/ja.md)
+
+---
+**Source fingerprint (SHA-256):** `3de8e009e6ce777815db462117cdebf57842cdc6dd43b6760490e5d9ef8ed138`

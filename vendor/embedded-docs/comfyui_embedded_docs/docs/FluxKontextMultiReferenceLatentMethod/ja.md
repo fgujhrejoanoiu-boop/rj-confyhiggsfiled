@@ -1,0 +1,21 @@
+# FluxKontextMultiReferenceLatentMethod
+
+FluxKontextMultiReferenceLatentMethod ノードは、選択した参照 latent メソッドを conditioning データ内に保存することで、そのデータを更新します。保存されたメソッドは、以降の生成ステップで参照 latent が処理されるときに使用されます。このノードは experimental としてマークされており、Flux conditioning システムに属します。
+
+## 入力
+
+| パラメータ | 説明 | データ型 | 必須 | 範囲 |
+| --- | --- | --- | --- | --- |
+| `コンディショニング` | 参照 latent メソッドで変更される conditioning データ | CONDITIONING | はい | - |
+| `参照潜在変数メソッド` | 参照 latent の処理に使用されるメソッド。"uxo" または "uso" を含む値が選択された場合、保存される前に "uxo" に変換されます。このパラメータは詳細設定としてマークされています。 | COMBO | はい | `"offset"`<br>`"index"`<br>`"uxo/uno"`<br>`"index_timestep_zero"`<br>`"index_timestep_zero_isolated"`<br>`"index_timestep_zero_text_start"` |
+
+## 出力
+
+| 出力名 | 説明 | データ型 |
+| --- | --- | --- |
+| `conditioning` | 参照 latent メソッドが適用された、変更済みの conditioning データ | CONDITIONING |
+
+> このドキュメントは AI によって生成されました。エラーを見つけた場合や改善のご提案がある場合は、ぜひ貢献してください！ [GitHub で編集](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/FluxKontextMultiReferenceLatentMethod/ja.md)
+
+---
+**Source fingerprint (SHA-256):** `de2e3d34f9e47a90ff37300489bffef8082eb92deefbc2ce338b17b0d853ac77`

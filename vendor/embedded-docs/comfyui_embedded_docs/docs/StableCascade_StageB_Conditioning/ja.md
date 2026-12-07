@@ -1,0 +1,21 @@
+# 安定カスケード_ステージB条件付け
+
+StableCascade_StageB_Conditioning ノードは、既存のコンディショニング情報と Stage C によって生成された事前潜在表現を組み合わせることで、Stable Cascade Stage B 生成用のコンディショニングデータを準備します。各コンディショニングエントリをコピーし、そこに Stage C の潜在サンプルを格納するため、以降の生成ステップでこの事前情報を利用して、より一貫性のある結果を得ることができます。
+
+## 入力
+
+| パラメータ | 説明 | データ型 | 必須 | 範囲 |
+| --- | --- | --- | --- | --- |
+| `コンディショニング` | Stage C の事前情報によって変更されるコンディショニングデータです。リスト内の各エントリはコピーされ、Stage C のサンプルが付与されます。 | CONDITIONING | はい | - |
+| `ステージc` | Stage C からの潜在表現です。その `samples` 値が、コンディショニングに追加される事前情報として使用されます。 | LATENT | はい | - |
+
+## 出力
+
+| 出力名 | 説明 | データ型 |
+| --- | --- | --- |
+| `CONDITIONING` | Stage C の事前情報が統合された、変更済みのコンディショニングデータです。 | CONDITIONING |
+
+> このドキュメントは AI によって生成されました。エラーを見つけた場合や改善のご提案がある場合は、ぜひ貢献してください！ [GitHub で編集](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/StableCascade_StageB_Conditioning/ja.md)
+
+---
+**Source fingerprint (SHA-256):** `3154457773465e5b93221b6d83d2064b565cb653403e12e88615652c7832d1e8`

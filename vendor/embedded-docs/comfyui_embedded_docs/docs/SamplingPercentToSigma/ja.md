@@ -1,0 +1,24 @@
+# SamplingPercentToSigma
+
+選択したモデルのサンプリング設定を使用して、サンプリング率を対応するシグマ値に変換します。0.0～1.0 の割合をモデルのノイズスケジュールにマッピングし、オプションで両端点におけるモデルの実際の最大シグマ値または最小シグマ値を返すことができます。
+
+## 入力
+
+| パラメータ | 説明 | データ型 | 必須 | 範囲 |
+| --- | --- | --- | --- | --- |
+| `model` | 変換に使用されるサンプリングパラメータを含むモデル | MODEL | はい | - |
+| `sampling_percent` | シグマ値に変換するサンプリング率（デフォルト: 0.0） | FLOAT | はい | 0.0 〜 1.0 （ステップ 0.0001） |
+| `return_actual_sigma` | 区間チェックに使用される値の代わりに、実際のシグマ値を返します。これは 0.0 と 1.0 の結果にのみ影響します。（デフォルト: False） | BOOLEAN | はい | - |
+
+`return_actual_sigma` が有効な場合、`sampling_percent` が 0.0 のときはモデルの最大シグマ値（sigma_max）を返し、`sampling_percent` が 1.0 のときは最小シグマ値（sigma_min）を返します。それ以外の割合では、このオプションが有効かどうかに関係なく結果は同じです。
+
+## 出力
+
+| 出力名 | 説明 | データ型 |
+| --- | --- | --- |
+| `sigma_value` | 入力のサンプリング率に対応するシグマ値 | FLOAT |
+
+> このドキュメントは AI によって生成されました。エラーを見つけた場合や改善のご提案がある場合は、ぜひ貢献してください！ [GitHub で編集](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/SamplingPercentToSigma/ja.md)
+
+---
+**Source fingerprint (SHA-256):** `30decf1d4804accbdf2a70eba1a773b41ef0e09cfb74f2a9388044dadf0a1ac1`

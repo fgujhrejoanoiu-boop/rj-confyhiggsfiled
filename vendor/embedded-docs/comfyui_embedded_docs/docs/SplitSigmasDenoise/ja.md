@@ -1,0 +1,22 @@
+# シグマを分割してノイズ除去
+
+SplitSigmasDenoise ノードは、ノイズ除去強度パラメータに基づいて、sigma 値のシーケンスを 2 つの部分に分割します。入力 sigmas を高 sigma シーケンスと低 sigma シーケンスに分割し、分割点は総ステップ数（sigma 値の数より 1 少ない値）に denoise 係数を乗じて決定されます。これにより、ノイズスケジュールを異なる強度範囲に分離し、特殊な処理を行うことができます。
+
+## 入力
+
+| パラメータ | 説明 | データ型 | 必須 | 範囲 |
+| --- | --- | --- | --- | --- |
+| `シグマ` | ノイズスケジュールを表す sigma 値の入力シーケンス | SIGMAS | はい | - |
+| `ノイズ除去` | sigma シーケンスを分割する位置を決定するノイズ除去強度係数（デフォルト: 1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+
+## 出力
+
+| 出力名 | 説明 | データ型 |
+| --- | --- | --- |
+| `high_sigmas` | sigma シーケンスの最初の部分で、分割点までのより高い sigma 値を含みます | SIGMAS |
+| `low_sigmas` | sigma シーケンスの 2 番目の部分で、分割点以降のより低い sigma 値を含みます | SIGMAS |
+
+> このドキュメントは AI によって生成されました。エラーを見つけた場合や改善のご提案がある場合は、ぜひ貢献してください！ [GitHub で編集](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/SplitSigmasDenoise/ja.md)
+
+---
+**Source fingerprint (SHA-256):** `6198cdbc07b5c9aacf1137a5d6350e090ffd14050abbcc37ff79ff5e975a8c20`

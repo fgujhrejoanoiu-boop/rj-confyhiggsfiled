@@ -1,0 +1,21 @@
+# 空Latent音频（AceStep）
+
+Empty Ace Step 1.0 Latent Audio 节点为选定持续时间创建空的 latent 音频样本。它会填充一批静音（全零）音频 latent，其中长度根据 `seconds` 输入并使用音频处理参数计算得出。这通常用于初始化需要 latent 表示作为起点的音频工作流。
+
+## 输入
+
+| 参数 | 描述 | 数据类型 | 必填 | 范围 |
+| --- | --- | --- | --- | --- |
+| `秒数` | 音频时长，单位为秒（默认值：120.0，步长：0.1） | FLOAT | 是 | 1.0 - 1000.0 |
+| `批次大小` | 批次中的 latent 图像数量（默认值：1） | INT | 是 | 1 - 4096 |
+
+## 输出
+
+| 输出名称 | 描述 | 数据类型 |
+| --- | --- | --- |
+| `output` | 返回用零填充的空 latent 音频样本。输出包含一个 `samples` 张量和一个设置为 "audio" 的 `type` 字段。 | LATENT |
+
+> 本文档由 AI 生成。如果您发现任何错误或有改进建议，欢迎贡献！ [在 GitHub 上编辑](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/EmptyAceStepLatentAudio/zh.md)
+
+---
+**Source fingerprint (SHA-256):** `8268eb582a28c7acc495c52831cc6edd8f8fdd1b294857451ce94abc37ca0d14`

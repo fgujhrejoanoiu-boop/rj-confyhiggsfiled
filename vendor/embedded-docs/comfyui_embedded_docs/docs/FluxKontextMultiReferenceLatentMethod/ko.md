@@ -1,0 +1,21 @@
+# Flux Kontext 다중 참조 잠재 방법
+
+FluxKontextMultiReferenceLatentMethod 노드는 선택한 참조 레이턴트 방식을 내부에 저장하여 컨디셔닝 데이터를 업데이트합니다. 저장된 방식은 이후 생성 단계에서 참조 레이턴트를 처리할 때 사용됩니다. 이 노드는 실험적(experimental)으로 표시되어 있으며 Flux 컨디셔닝 시스템에 속합니다.
+
+## 입력
+
+| 매개변수 | 설명 | 데이터 타입 | 필수 | 범위 |
+| --- | --- | --- | --- | --- |
+| `조건화` | 참조 레이턴트 방식으로 수정할 컨디셔닝 데이터입니다 | CONDITIONING | 예 | - |
+| `참조 잠재 방법` | 참조 레이턴트 처리에 사용되는 방식입니다. "uxo" 또는 "uso"를 포함하는 값을 선택하면 저장되기 전에 "uxo"로 변환됩니다. 이 매개변수는 고급으로 표시됩니다. | COMBO | 예 | `"offset"`<br>`"index"`<br>`"uxo/uno"`<br>`"index_timestep_zero"`<br>`"index_timestep_zero_isolated"`<br>`"index_timestep_zero_text_start"` |
+
+## 출력
+
+| 출력 이름 | 설명 | 데이터 타입 |
+| --- | --- | --- |
+| `conditioning` | 참조 레이턴트 방식이 적용된 수정된 컨디셔닝 데이터입니다 | CONDITIONING |
+
+> 이 문서는 AI에 의해 생성되었습니다. 오류를 발견하거나 개선 제안이 있으시면 기여해 주세요! [GitHub에서 편집](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/FluxKontextMultiReferenceLatentMethod/ko.md)
+
+---
+**Source fingerprint (SHA-256):** `de2e3d34f9e47a90ff37300489bffef8082eb92deefbc2ce338b17b0d853ac77`

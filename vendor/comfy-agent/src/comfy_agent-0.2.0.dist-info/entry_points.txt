@@ -1,0 +1,5 @@
+[console_scripts]
+comfy-agent = comfy_agent._shim:main
+
+[comfyui.agent]
+v1 = comfy_agent.host:create

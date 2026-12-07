@@ -1,0 +1,26 @@
+Metadata-Version: 2.4
+Name: comfy-agent-node
+Version: 22.23.2.post1
+Summary: The Node.js runtime the local Comfy agent's document host runs on.
+Project-URL: Homepage, https://www.comfy.org
+Author: Comfy Org
+License-Expression: MIT
+License-File: LICENSE
+Keywords: agent,comfy,comfyui
+Classifier: License :: OSI Approved :: MIT License
+Classifier: Operating System :: MacOS
+Classifier: Operating System :: Microsoft :: Windows
+Classifier: Operating System :: POSIX :: Linux
+Classifier: Programming Language :: Python :: 3
+Requires-Python: >=3.9
+Description-Content-Type: text/markdown
+
+# comfy-agent-node
+
+The Node.js runtime used by the Comfy agent for [ComfyUI](https://github.com/Comfy-Org/ComfyUI), from [Comfy Org](https://www.comfy.org). It is installed as a dependency of [comfy-agent](https://pypi.org/project/comfy-agent/) and does nothing on its own.
+
+Each wheel is the official [nodejs.org](https://nodejs.org) build for its platform, unmodified. The package release is versioned separately from the embedded Node runtime so packaging-only corrections can use a `.postN` release without pretending to upgrade Node. It is a separate package so that upgrading the agent does not download Node again unless its exact runtime package requirement changes.
+
+## License
+
+The package is MIT. Node.js is under its own license, which ships beside the executable.

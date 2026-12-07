@@ -1,0 +1,38 @@
+# Install the local companions with scripts/install_vendored.sh.
+# Vendored: comfyui-frontend-package==1.61.13
+# Vendored: comfyui-workflow-templates==0.11.127
+# Vendored: comfyui-embedded-docs==0.5.18
+# Vendored: comfy-aimdo==0.6.2
+# Vendored: comfy-kitchen==0.2.42
+# Vendored: comfy-angle==0.1.1
+
+torch
+torchsde
+torchvision
+numpy>=1.25.0
+einops
+transformers>=4.50.3
+tokenizers>=0.13.3
+sentencepiece
+safetensors>=0.4.2
+aiohttp>=3.11.8
+yarl>=1.18.0
+pyyaml
+Pillow>=10.1.0
+scipy
+tqdm
+psutil
+alembic
+SQLAlchemy>=2.0.0
+filelock
+av>=17.1.0
+requests
+simpleeval>=1.0.0
+blake3
+
+#non essential dependencies:
+kornia>=0.7.1
+spandrel
+pydantic~=2.0
+pydantic-settings~=2.0
+PyOpenGL>=3.1.8

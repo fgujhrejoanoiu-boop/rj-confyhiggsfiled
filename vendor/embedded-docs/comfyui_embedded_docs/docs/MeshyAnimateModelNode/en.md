@@ -1,0 +1,23 @@
+# Meshy: Animate Model
+
+This node applies a specific animation action to a previously rigged 3D character using the Meshy service. It takes a task ID from an earlier rigging operation and an action ID to select the desired animation from the library, then returns the animated model in both GLB and FBX file formats.
+
+## Inputs
+
+| Parameter | Description | Data Type | Required | Range |
+|-----------|-------------|-----------|----------|-------|
+| `rig_task_id` | The unique task ID from a previously completed Meshy character rigging operation. | MESHY_RIGGED_TASK_ID, STRING | Yes | N/A |
+| `action_id` | The ID number of the animation action to apply. Visit https://docs.meshy.ai/en/api/animation-library for a list of available values. (default: 0) | INT | Yes | 0 to 696 |
+
+## Outputs
+
+| Output Name | Description | Data Type |
+|-------------|-------------|-----------|
+| `model_file` | A string identifier for the animated model. This output is provided for backward compatibility only. | STRING |
+| `GLB` | The animated 3D model file in GLB format. | FILE3DGLB |
+| `FBX` | The animated 3D model file in FBX format. | FILE3DFBX |
+
+> This documentation was AI-generated. If you find any errors or have suggestions for improvement, please feel free to contribute! [Edit on GitHub](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/MeshyAnimateModelNode/en.md)
+
+---
+**Source fingerprint (SHA-256):** `d2fe5e62d8261880fe55cf305bc8bac4cb85367914d9ddfe2308ad1b43c85a16`

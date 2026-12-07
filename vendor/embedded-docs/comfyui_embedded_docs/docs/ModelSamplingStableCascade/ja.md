@@ -1,0 +1,21 @@
+# モデルサンプリング安定カスケード
+
+ModelSamplingStableCascade ノードは、サンプリングパラメータに shift 値を適用することで、モデルに stable cascade サンプリング設定を適用します。元のモデルは変更せず、カスタムの stable cascade サンプリング設定が適用された入力モデルのパッチ済みコピーを返します。
+
+## 入力
+
+| パラメータ | 説明 | データ型 | 必須 | 範囲 |
+| --- | --- | --- | --- | --- |
+| `モデル` | stable cascade サンプリングを適用する入力モデル | MODEL | はい | - |
+| `シフト` | サンプリングパラメータに適用される shift 値（デフォルト: 2.0） | FLOAT | はい | 0.0 - 100.0 （ステップ 0.01） |
+
+## 出力
+
+| 出力名 | 説明 | データ型 |
+| --- | --- | --- |
+| `model` | stable cascade サンプリングが適用された変更済みモデル | MODEL |
+
+> このドキュメントは AI によって生成されました。エラーを見つけた場合や改善のご提案がある場合は、ぜひ貢献してください！ [GitHub で編集](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/ModelSamplingStableCascade/ja.md)
+
+---
+**Source fingerprint (SHA-256):** `358681a7c698d4335cde60780d5a8b134b75df4ea40102bf51544c53bbb08c42`

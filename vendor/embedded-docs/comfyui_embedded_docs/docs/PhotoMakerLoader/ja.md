@@ -1,0 +1,20 @@
+# フォトメーカーを読み込む
+
+PhotoMakerLoader ノードは、利用可能なモデルファイルから PhotoMaker モデルを読み込みます。選択されたファイルを読み取り、その ID エンコーダーの重みをロードし、ID ベースの画像生成タスクで使用できるように PhotoMaker ID エンコーダーを準備します。このノードは実験的としてマークされており、テスト目的で使用されることを意図しています。
+
+## 入力
+
+| パラメータ | 説明 | データ型 | 必須 | 範囲 |
+| --- | --- | --- | --- | --- |
+| `photomakerモデル名` | 読み込む PhotoMaker モデルファイルの名前です。利用可能なオプションは、`photomaker` フォルダーに存在するモデルファイルによって決まります。 | COMBO | はい | 複数のオプションが利用可能（`photomaker` フォルダーから動的に生成されます） |
+
+## 出力
+
+| 出力名 | 説明 | データ型 |
+| --- | --- | --- |
+| `photomaker_model` | ID エンコーダーを含む読み込み済みの PhotoMaker モデルです。ID エンコード操作で使用できる状態になっています。 | PHOTOMAKER |
+
+> このドキュメントは AI によって生成されました。エラーを見つけた場合や改善のご提案がある場合は、ぜひ貢献してください！ [GitHub で編集](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/PhotoMakerLoader/ja.md)
+
+---
+**Source fingerprint (SHA-256):** `1b26630fadbdc144cd42ca7393f743b079ee7463deb9c8b31b628b5dc7432317`

@@ -1,0 +1,26 @@
+# LazyCache
+
+LazyCache は、EasyCache の実験的な自作版であり、サンプリング中にキャッシュを追加して計算量を削減します。ComfyUI のモデルとの普遍的な互換性を目的として設計されていますが、一般的に EasyCache より性能が低く、まれなケースでのみ有効に機能する可能性があります。
+
+## 入力
+
+| パラメータ | 説明 | データ型 | 必須 | 範囲 |
+| --- | --- | --- | --- | --- |
+| `モデル` | LazyCache を追加するモデル。 | MODEL | はい | - |
+| `再利用しきい値` | キャッシュされたステップを再利用するためのしきい値。デフォルト: 0.2。 | FLOAT | はい | 0.0 - 3.0 （ステップ 0.01） |
+| `開始パーセント` | LazyCache の使用を開始する相対サンプリングステップ。デフォルト: 0.15。 | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `終了パーセント` | LazyCache の使用を終了する相対サンプリングステップ。デフォルト: 0.95。 | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `詳細表示` | 詳細情報をログに出力するかどうか。デフォルト: False。 | BOOLEAN | はい | - |
+
+注: `reuse_threshold`、`start_percent`、`end_percent`、`verbose` は詳細入力としてマークされています。
+
+## 出力
+
+| 出力名 | 説明 | データ型 |
+| --- | --- | --- |
+| `model` | LazyCache 機能が追加されたモデル。 | MODEL |
+
+> このドキュメントは AI によって生成されました。エラーを見つけた場合や改善のご提案がある場合は、ぜひ貢献してください！ [GitHub で編集](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/LazyCache/ja.md)
+
+---
+**Source fingerprint (SHA-256):** `78f9c13473567e068fc2be35b2f8f5aa459d43d3f13300a6ea858af98d3e2a44`

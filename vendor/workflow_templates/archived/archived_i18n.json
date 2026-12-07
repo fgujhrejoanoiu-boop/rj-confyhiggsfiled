@@ -1,0 +1,2486 @@
+{
+  "templates": {
+    "gligen_textbox_example": {
+      "title": {
+        "en": "Gligen Textbox",
+        "fr": "Boîte de Texte Gligen",
+        "zh": "Gligen文本框",
+        "zh-TW": "Gligen 文字框",
+        "ja": "Gligenテキストボックス",
+        "ko": "Gligen 텍스트 상자",
+        "es": "Cuadro de texto Gligen",
+        "ru": "Gligen текстовое поле",
+        "tr": "Gligen Metin Kutusu",
+        "ar": "Gligen صندوق النص"
+      },
+      "description": {
+        "en": "Generate images with precise object placement using text boxes.",
+        "zh": "使用文本框精确放置对象来生成图像。",
+        "zh-TW": "使用文字框精確放置物件來生成影像。",
+        "ja": "テキストボックスを使用して正確なオブジェクト配置で画像を生成します。",
+        "ko": "텍스트 상자를 사용하여 정밀한 객체 배치로 이미지를 생성합니다.",
+        "es": "Generar imágenes con colocación precisa de objetos usando cuadros de texto.",
+        "fr": "Générer des images avec un placement précis d'objets en utilisant des boîtes de texte.",
+        "ru": "Создание изображений с точным размещением объектов с помощью текстовых полей.",
+        "tr": "Metin kutuları kullanarak hassas nesne yerleşimi ile görüntüler oluşturun.",
+        "ar": "توليد صور مع تحديد دقيق لمكان الكائنات باستخدام صناديق النص."
+      }
+    },
+    "area_composition_square_area_for_subject": {
+      "title": {
+        "en": "Area Composition Square Area for Subject",
+        "fr": "Composition Zone Carrée pour Sujet",
+        "zh": "区域构图主体方形区域",
+        "zh-TW": "區域構圖主體方形區域",
+        "ja": "エリア構成主題用正方形エリア",
+        "ko": "영역 구성 주제용 정사각형 영역",
+        "es": "Composición de área área cuadrada para sujeto",
+        "ru": "Композиция области квадратная область для субъекта",
+        "tr": "Konu için Kare Alan Kompozisyonu",
+        "ar": "تكوين المنطقة مربع للعنصر"
+      },
+      "description": {
+        "en": "Generate images with consistent subject placement using area composition.",
+        "zh": "使用区域构图生成具有一致主体放置的图像。",
+        "zh-TW": "使用區域構圖生成具有一致主體放置的影像。",
+        "ja": "エリア構成を使用して、一貫した主題配置で画像を生成します。",
+        "ko": "영역 구성으로 일관된 주제 배치로 이미지를 생성합니다.",
+        "es": "Generar imágenes con colocación consistente de sujeto usando composición de área.",
+        "fr": "Générer des images avec un placement cohérent du sujet en utilisant la composition de zone.",
+        "ru": "Генерация изображений с согласованным размещением субъекта с использованием композиции области.",
+        "tr": "Alan kompozisyonu kullanarak tutarlı konu yerleşimi ile görüntüler oluşturun.",
+        "ar": "توليد صور مع تموضع عنصر ثابت باستخدام تكوين المنطقة."
+      }
+    },
+    "latent_upscale_different_prompt_model": {
+      "title": {
+        "en": "Latent Upscale Different Prompt Model",
+        "fr": "Modèle Upscale Latent avec Prompt Différent",
+        "zh": "潜在超分辨率不同提示模型",
+        "zh-TW": "潛在超解析度不同提示模型",
+        "ja": "潜在アップスケール異なるプロンプトモデル",
+        "ko": "잠재 업스케일 다른 프롬프트 모델",
+        "es": "Mejora latente con modelo de indicación diferente",
+        "ru": "Увеличение масштаба латентного пространства с другой моделью запросов",
+        "tr": "Farklı İstem Modeliyle Gizli Büyütme",
+        "ar": "رفع الدقة الكامنة مع نموذج ومطالبة مختلفة"
+      },
+      "description": {
+        "en": "Upscale images while changing prompts across generation passes.",
+        "zh": "在生成过程中更改提示来进行图像超分辨率。",
+        "zh-TW": "在生成過程中變更提示來進行影像超解析度。",
+        "ja": "生成パス全体でプロンプトを変更しながら画像をアップスケールします。",
+        "ko": "생성 패스 전체에서 프롬프트를 변경하면서 이미지를 업스케일합니다.",
+        "es": "Mejorar imágenes mientras se cambian las indicaciones a través de pasos de generación.",
+        "fr": "Agrandir les images tout en changeant les prompts à travers les passes de génération.",
+        "ru": "Увеличение масштаба изображений при изменении запросов на разных этапах генерации.",
+        "tr": "Oluşturma geçişlerinde istemleri değiştirirken görüntüleri büyütün.",
+        "ar": "رفع دقة الصور مع تغيير المطالبات والنماذج بين مراحل التوليد."
+      }
+    },
+    "embedding_example": {
+      "title": {
+        "en": "Embedding",
+        "fr": "Intégration",
+        "ru": "Встраивание",
+        "ar": "التضمين",
+        "zh": "嵌入",
+        "zh-TW": "嵌入",
+        "ja": "エンベッディング",
+        "ko": "임베딩",
+        "es": "Incrustación",
+        "tr": "Gömme"
+      },
+      "description": {
+        "en": "Generate images using textual inversion for consistent styles.",
+        "zh": "使用文本反演生成具有一致风格的图像。",
+        "zh-TW": "使用文字反轉生成一致風格的影像。",
+        "ja": "一貫したスタイルのためにテキスト変換を使用して画像を生成します。",
+        "ko": "일관된 스타일을 위해 텍스트 반전을 사용하여 이미지를 생성합니다.",
+        "es": "Generar imágenes usando inversión textual para estilos consistentes.",
+        "fr": "Générer des images en utilisant l'inversion textuelle pour des styles cohérents.",
+        "ru": "Генерация изображений с использованием текстовой инверсии для согласованных стилей.",
+        "tr": "Tutarlı stiller için metinsel tersine çevirme kullanarak görüntüler oluşturun.",
+        "ar": "توليد صور باستخدام الانعكاس النصي لتحقيق أنماط متناسقة."
+      }
+    },
+    "area_composition": {
+      "description": {
+        "en": "Generate images by controlling composition with defined areas.",
+        "zh": "通过控制定义区域的构图来生成图像。",
+        "zh-TW": "透過控制定義區域的構圖來生成影像。",
+        "ja": "定義されたエリアで構成を制御して画像を生成します。",
+        "ko": "정의된 영역으로 구성 조절하여 이미지를 생성합니다.",
+        "es": "Generar imágenes controlando la composición con áreas definidas.",
+        "fr": "Générer des images en contrôlant la composition avec des zones définies.",
+        "ru": "Генерация изображений путем управления композицией с определенными областями.",
+        "tr": "Tanımlanmış alanlarla kompozisyonu kontrol ederek görüntüler oluşturun.",
+        "ar": "توليد صور مع تحكم في التركيب باستخدام مناطق محددة."
+      },
+      "title": {
+        "en": "Area Composition",
+        "zh": "区域构图",
+        "zh-TW": "區域構圖",
+        "ja": "エリア構成",
+        "ko": "영역 구성",
+        "es": "Composición de área",
+        "fr": "Composition de Zone",
+        "ru": "Композиция области",
+        "tr": "Alan Kompozisyonu",
+        "ar": "تكوين المنطقة"
+      }
+    },
+    "hiresfix_latent_workflow": {
+      "description": {
+        "en": "Upscale images by enhancing quality in latent space.",
+        "zh": "通过在潜在空间中增强质量来进行图像超分辨率。",
+        "zh-TW": "透過在潛在空間中增強品質來進行影像超解析度。",
+        "ja": "潜在空間で品質を向上させて画像をアップスケールします。",
+        "ko": "잠재 공간에서 품질을 향상시켜 이미지를 업스케일합니다.",
+        "es": "Mejorar imágenes aumentando la calidad en el espacio latente.",
+        "fr": "Agrandir les images en améliorant la qualité dans l'espace latent.",
+        "ru": "Увеличение масштаба изображений за счет повышения качества в латентном пространстве.",
+        "tr": "Gizli alanda kaliteyi artırarak görüntüleri büyütün.",
+        "ar": "رفع دقة الصور من خلال تحسين الجودة في الفضاء الكامن."
+      },
+      "title": {
+        "en": "Upscale",
+        "zh": "超分辨率",
+        "zh-TW": "超解析度",
+        "ja": "アップスケール",
+        "ko": "업스케일",
+        "es": "Mejorar",
+        "fr": "Agrandissement",
+        "ru": "Увеличение масштаба",
+        "tr": "Büyütme",
+        "ar": "رفع الدقة"
+      }
+    },
+    "esrgan_example": {
+      "title": {
+        "en": "ESRGAN",
+        "zh": "ESRGAN",
+        "zh-TW": "ESRGAN",
+        "ja": "ESRGAN",
+        "ko": "ESRGAN",
+        "es": "ESRGAN",
+        "fr": "ESRGAN",
+        "ru": "ESRGAN",
+        "tr": "ESRGAN",
+        "ar": "ESRGAN"
+      },
+      "description": {
+        "en": "Upscale images using ESRGAN models to enhance quality.",
+        "zh": "使用ESRGAN模型进行图像超分辨率以提高质量。",
+        "zh-TW": "使用 ESRGAN 模型進行影像超解析度以提升品質。",
+        "ja": "ESRGANモデルを使用して品質を向上させて画像をアップスケールします。",
+        "ko": "ESRGAN 모델을 사용하여 품질을 향상시켜 이미지를 업스케일합니다.",
+        "es": "Mejorar imágenes usando modelos ESRGAN para aumentar la calidad.",
+        "fr": "Agrandir les images en utilisant les modèles ESRGAN pour améliorer la qualité.",
+        "ru": "Увеличение масштаба изображений с использованием моделей ESRGAN для повышения качества.",
+        "tr": "Kaliteyi artırmak için ESRGAN modelleri kullanarak görüntüleri büyütün.",
+        "ar": "رفع دقة الصور باستخدام نماذج ESRGAN لتحسين الجودة."
+      }
+    },
+    "hiresfix_esrgan_workflow": {
+      "title": {
+        "en": "HiresFix ESRGAN Workflow",
+        "fr": "Workflow HiresFix ESRGAN",
+        "zh": "HiresFix ESRGAN工作流",
+        "zh-TW": "HiresFix ESRGAN 工作流程",
+        "ja": "HiresFix ESRGANワークフロー",
+        "ko": "HiresFix ESRGAN 워크플로우",
+        "es": "Flujo de trabajo ESRGAN HiresFix",
+        "ru": "Рабочий процесс HiresFix ESRGAN",
+        "tr": "HiresFix ESRGAN İş Akışı",
+        "ar": "سير عمل HiresFix ESRGAN"
+      },
+      "description": {
+        "en": "Upscale images using ESRGAN models during intermediate generation steps.",
+        "zh": "在中间生成步骤中使用ESRGAN模型进行图像超分辨率。",
+        "zh-TW": "在中間生成步驟中使用 ESRGAN 模型進行影像超解析度。",
+        "ja": "中間生成ステップでESRGANモデルを使用して画像をアップスケールします。",
+        "ko": "중간 생성 단계에서 ESRGAN 모델을 사용하여 이미지를 업스케일합니다.",
+        "es": "Mejorar imágenes usando modelos ESRGAN durante pasos intermedios de generación.",
+        "fr": "Agrandir les images en utilisant les modèles ESRGAN pendant les étapes de génération intermédiaires.",
+        "ru": "Увеличение масштаба изображений с использованием моделей ESRGAN во время промежуточных шагов генерации.",
+        "tr": "Ara oluşturma adımları sırasında ESRGAN modelleri kullanarak görüntüleri büyütün.",
+        "ar": "رفع دقة الصور باستخدام نماذج ESRGAN خلال خطوات التوليد الوسيطة."
+      }
+    },
+    "2_pass_pose_worship": {
+      "title": {
+        "en": "Pose ControlNet 2 Pass",
+        "fr": "Pose ControlNet 2 Passes",
+        "zh": "姿态ControlNet两遍",
+        "zh-TW": "姿勢 ControlNet 兩階段",
+        "ja": "ポーズControlNet 2パス",
+        "ko": "포즈 ControlNet 2 패스",
+        "es": "ControlNet pose 2 pasos",
+        "ru": "ControlNet поза 2 прохода",
+        "tr": "Poz ControlNet 2 Geçiş",
+        "ar": "ControlNet وضعيتين متتاليتين"
+      },
+      "description": {
+        "en": "Generate images guided by pose references using ControlNet.",
+        "zh": "使用ControlNet通过姿态参考引导生成图像。",
+        "zh-TW": "使用 ControlNet 透過姿勢參考引導生成影像。",
+        "ja": "ControlNetを使用して、ポーズ参照でガイドされた画像を生成します。",
+        "ko": "ControlNet을 사용하여 포즈 참조로 안내된 이미지를 생성합니다.",
+        "es": "Generar imágenes guiadas por referencias de pose usando ControlNet.",
+        "fr": "Générer des images guidées par des références de pose en utilisant ControlNet.",
+        "ru": "Генерация изображений с ориентированием на опоры по позам с использованием ControlNet.",
+        "tr": "ControlNet kullanarak poz referanslarıyla yönlendirilen görüntüler oluşturun.",
+        "ar": "توليد صور موجهة بإشارات وضعية باستخدام ControlNet."
+      }
+    },
+    "depth_t2i_adapter": {
+      "title": {
+        "en": "Depth T2I Adapter",
+        "fr": "Adaptateur T2I Profondeur",
+        "zh": "深度T2I适配器",
+        "zh-TW": "深度 T2I 配接器",
+        "ja": "深度T2Iアダプター",
+        "ko": "깊이 T2I 어댑터",
+        "es": "Adaptador T2I profundidad",
+        "ru": "Адаптер T2I глубина",
+        "tr": "Derinlik T2I Adaptörü",
+        "ar": "مهايئ T2I العمق"
+      },
+      "description": {
+        "en": "Generate images guided by depth information using T2I adapter.",
+        "zh": "使用T2I适配器通过深度信息引导生成图像。",
+        "zh-TW": "使用 T2I 配接器透過深度資訊引導生成影像。",
+        "ja": "T2Iアダプターを使用して、深度情報でガイドされた画像を生成します。",
+        "ko": "T2I 어댑터를 사용하여 깊이 정보로 안내된 이미지를 생성합니다.",
+        "es": "Generar imágenes guiadas por información de profundidad usando adaptador T2I.",
+        "fr": "Générer des images guidées par les informations de profondeur en utilisant l'adaptateur T2I.",
+        "ru": "Генерация изображений с ориентированием на информацию о глубине с использованием адаптера T2I.",
+        "tr": "T2I adaptörü kullanarak derinlik bilgisiyle yönlendirilen görüntüler oluşturun.",
+        "ar": "توليد صور موجهة بمعلومات العمق باستخدام مهايئ T2I."
+      }
+    },
+    "api_pika_i2v": {
+      "description": {
+        "en": "Generate smooth animated videos from single static images using Pika AI.",
+        "fr": "Generate smooth animated videos from single static images using Pika AI.",
+        "zh": "使用Pika AI从单个静态图像生成流畅的动画视频。",
+        "zh-TW": "使用 Pika AI 從單一靜態影像生成流暢的動畫影片。",
+        "ja": "Pika AIを使用して、単一の静止画像から滑らかなアニメーションビデオを生成します。",
+        "ko": "Pika AI를 사용하여 단일 정적 이미지에서 매끄러운 애니메이션 비디오를 생성합니다.",
+        "es": "Generar videos animados suaves a partir de imágenes estáticas individuales usando Pika AI.",
+        "ru": "Генерация плавных анимационных видео из одиночных статических изображений с использованием Pika AI.",
+        "tr": "Pika AI kullanarak tek statik görüntülerden pürüzsüz animasyonlu videolar oluşturun.",
+        "ar": "توليد فيديوهات متحركة سلسة من صور ثابتة فردية باستخدام Pika AI."
+      },
+      "title": {
+        "en": "Pika: Image to Video",
+        "fr": "Pika: Image vers Vidéo",
+        "zh": "Pika：图生视频",
+        "zh-TW": "Pika：影像到影片",
+        "ja": "Pika: 画像からビデオ",
+        "ko": "Pika: 이미지에서 비디오",
+        "es": "Pika: Imagen a video",
+        "ru": "Pika: изображение в видео",
+        "tr": "Pika: Görüntüden Video'ya",
+        "ar": "Pika: من صورة إلى فيديو"
+      }
+    },
+    "api_pika_scene": {
+      "description": {
+        "en": "Generate videos that incorporate multiple input images using Pika Scenes.",
+        "fr": "Generate videos that incorporate multiple input images using Pika Scenes.",
+        "zh": "使用Pika场景生成包含多个输入图像的视频。",
+        "zh-TW": "使用 Pika 場景生成包含多個輸入影像的影片。",
+        "ja": "Pika Scenesを使用して、複数の入力画像を組み込むビデオを生成します。",
+        "ko": "Pika Scenes를 사용하여 여러 입력 이미지를 통합하는 비디오를 생성합니다.",
+        "es": "Generar videos que incorporen múltiples imágenes de entrada usando Pika Scenes.",
+        "ru": "Генерация видео, которые включают несколько входных изображений с использованием Pika Scenes.",
+        "tr": "Pika Sahneleri kullanarak birden fazla girdi görüntüsü içeren videolar oluşturun.",
+        "ar": "توليد فيديوهات تدمج صور إدخال متعددة باستخدام Pika Scenes."
+      },
+      "title": {
+        "en": "Pika Scenes: Images to Video",
+        "fr": "Pika Scenes: Images vers Vidéo",
+        "zh": "Pika场景：图生视频",
+        "zh-TW": "Pika 場景：影像到影片",
+        "ja": "Pika Scenes: 画像からビデオ",
+        "ko": "Pika Scenes: 이미지에서 비디오",
+        "es": "Pika Scenes: Imágenes a video",
+        "ru": "Pika сцены: изображения в видео",
+        "tr": "Pika Sahneleri: Görüntülerden Video'ya",
+        "ar": "Pika مشاهد: من صور إلى فيديو"
+      }
+    },
+    "mochi_text_to_video_example": {
+      "title": {
+        "en": "Mochi Text to Video",
+        "fr": "Mochi Texte vers Vidéo",
+        "zh": "Mochi文生视频",
+        "zh-TW": "Mochi 文字到影片",
+        "ja": "Mochiテキストからビデオ",
+        "ko": "Mochi 텍스트에서 비디오",
+        "es": "Texto a video Mochi",
+        "ru": "Mochi текст в видео",
+        "tr": "Mochi Metinden Video'ya",
+        "ar": "Mochi من نص إلى فيديو"
+      },
+      "description": {
+        "en": "Generate videos from text prompts using Mochi model.",
+        "zh": "使用Mochi模型从文本提示生成视频。",
+        "zh-TW": "使用 Mochi 模型從文字提示生成影片。",
+        "ja": "Mochiモデルを使用して、テキストプロンプトからビデオを生成します。",
+        "ko": "Mochi 모델을 사용하여 텍스트 프롬프트에서 비디오를 생성합니다.",
+        "es": "Generar videos a partir de indicaciones de texto usando el modelo Mochi.",
+        "fr": "Générer des vidéos à partir de prompts textuels en utilisant le modèle Mochi.",
+        "ru": "Генерация видео по текстовым запросам с использованием модели Mochi.",
+        "tr": "Mochi modelini kullanarak metin istemlerinden videolar oluşturun.",
+        "ar": "توليد فيديو من الأوامر النصية باستخدام موديل Mochi."
+      }
+    },
+    "image_to_video": {
+      "title": {
+        "en": "SVD Image to Video",
+        "fr": "SVD Image vers Vidéo",
+        "zh": "SVD图生视频",
+        "zh-TW": "SVD 影像到影片",
+        "ja": "SVD画像からビデオ",
+        "ko": "SVD 이미지에서 비디오",
+        "es": "Imagen a video SVD",
+        "ru": "SVD изображение в видео",
+        "tr": "SVD Görüntüden Video'ya",
+        "ar": "SVD من صورة إلى فيديو"
+      },
+      "description": {
+        "en": "Generate videos from still images.",
+        "zh": "从静态图像生成视频。",
+        "zh-TW": "從靜態影像生成影片。",
+        "ja": "静止画像からビデオを生成します。",
+        "ko": "정지 이미지에서 비디오를 생성합니다.",
+        "es": "Generar videos a partir de imágenes fijas.",
+        "fr": "Générer des vidéos à partir d'images fixes.",
+        "ru": "Генерация видео из неподвижных изображений.",
+        "tr": "Statik görüntülerden videolar oluşturun.",
+        "ar": "توليد فيديو من الصور الثابتة."
+      }
+    },
+    "mixing_controlnets": {
+      "title": {
+        "en": "Mixing ControlNets",
+        "fr": "Mélange ControlNets",
+        "zh": "混合ControlNets",
+        "zh-TW": "混合 ControlNets",
+        "ja": "ControlNet混合",
+        "ko": "ControlNet 혼합",
+        "es": "Mezcla de ControlNets",
+        "ru": "Смешивание ControlNet",
+        "tr": "ControlNet'leri Karıştırma",
+        "ar": "مزج ControlNets"
+      },
+      "description": {
+        "en": "Generate images by combining multiple ControlNet models.",
+        "zh": "通过组合多个ControlNet模型生成图像。",
+        "zh-TW": "透過結合多個 ControlNet 模型生成影像。",
+        "ja": "複数のControlNetモデルを組み合わせて画像を生成します。",
+        "ko": "여러 ControlNet 모델을 결합하여 이미지를 생성합니다.",
+        "es": "Generar imágenes combinando múltiples modelos ControlNet.",
+        "fr": "Générer des images en combinant plusieurs modèles ControlNet.",
+        "ru": "Генерация изображений путем сочетания нескольких моделей ControlNet.",
+        "tr": "Birden fazla ControlNet modelini birleştirerek görüntüler oluşturun.",
+        "ar": "توليد صور من خلال مزج نماذج متعددة من ControlNet."
+      }
+    },
+    "image2image": {
+      "description": {
+        "en": "Transform existing images using text prompts.",
+        "zh": "使用文本提示转换现有图像。",
+        "zh-TW": "使用文字提示轉換現有影像。",
+        "ja": "テキストプロンプトを使用して既存の画像を変換します。",
+        "ko": "텍스트 프롬프트를 사용하여 기존 이미지를 변환합니다.",
+        "es": "Transformar imágenes existentes usando indicaciones de texto.",
+        "fr": "Transformer des images existantes en utilisant des prompts textuels.",
+        "ru": "Преобразование существующих изображений с помощью текстовых запросов.",
+        "tr": "Metin istemleri kullanarak mevcut görüntüleri dönüştürün.",
+        "ar": "تحويل الصور الموجودة باستخدام مطالبات نصية."
+      },
+      "title": {
+        "en": "Image to Image",
+        "zh": "图生图",
+        "zh-TW": "影像到影像",
+        "ja": "画像から画像",
+        "ko": "이미지에서 이미지",
+        "es": "Imagen a imagen",
+        "fr": "Image vers Image",
+        "ru": "Изображение в изображение",
+        "tr": "Görüntüden Görüntüye",
+        "ar": "من صورة إلى صورة"
+      }
+    },
+    "lora": {
+      "title": {
+        "en": "LoRA",
+        "zh": "LoRA",
+        "zh-TW": "LoRA",
+        "ja": "LoRA",
+        "ko": "LoRA",
+        "es": "LoRA",
+        "fr": "LoRA",
+        "ru": "LoRA",
+        "tr": "LoRA",
+        "ar": "LoRA"
+      },
+      "description": {
+        "en": "Generate images with LoRA models for specialized styles or subjects.",
+        "zh": "使用LoRA模型为专业风格或主题生成图像。",
+        "zh-TW": "使用 LoRA 模型為特定風格或主題生成影像。",
+        "ja": "LoRAモデルを使用して、特殊なスタイルやテーマの画像を生成します。",
+        "ko": "LoRA 모델을 사용하여 특수한 스타일이나 주제의 이미지를 생성합니다.",
+        "es": "Generar imágenes con modelos LoRA para estilos o temas especializados.",
+        "fr": "Générer des images avec des modèles LoRA pour des styles ou sujets spécialisés.",
+        "ru": "Генерация изображений с моделями LoRA для специализированных стилей или тем.",
+        "tr": "Özel stiller veya konular için LoRA modelleri ile görüntüler oluşturun.",
+        "ar": "توليد صور باستخدام نماذج LoRA لأنماط أو مواضيع متخصصة."
+      }
+    },
+    "lora_multiple": {
+      "title": {
+        "en": "LoRA Multiple",
+        "fr": "LoRA Multiple",
+        "zh": "多个LoRA",
+        "zh-TW": "多重 LoRA",
+        "ja": "複数LoRA",
+        "ko": "다중 LoRA",
+        "es": "LoRA múltiple",
+        "ru": "Несколько LoRA",
+        "tr": "Çoklu LoRA",
+        "ar": "LoRA متعدد"
+      },
+      "description": {
+        "en": "Generate images by combining multiple LoRA models.",
+        "zh": "通过组合多个LoRA模型生成图像。",
+        "zh-TW": "結合多個 LoRA 模型生成影像。",
+        "ja": "複数のLoRAモデルを組み合わせて画像を生成します。",
+        "ko": "여러 LoRA 모델을 결합하여 이미지를 생성합니다.",
+        "es": "Generar imágenes combinando múltiples modelos LoRA.",
+        "fr": "Générer des images en combinant plusieurs modèles LoRA.",
+        "ru": "Генерация изображений путем сочетания нескольких моделей LoRA.",
+        "tr": "Birden fazla LoRA modelini birleştirerek görüntüler oluşturun.",
+        "ar": "توليد صور عبر دمج عدة نماذج LoRA."
+      }
+    },
+    "inpaint_model_outpainting": {
+      "title": {
+        "en": "Outpaint",
+        "es": "Outpainting",
+        "ru": "Аутпейнтинг",
+        "zh": "外绘",
+        "zh-TW": "外延",
+        "ja": "アウトペイント",
+        "ko": "아웃페인트",
+        "fr": "Outpainting",
+        "tr": "Dışa Boyama",
+        "ar": "رسم خارجي"
+      },
+      "description": {
+        "en": "Extend images beyond their original boundaries.",
+        "zh": "将图像扩展到其原始边界之外。",
+        "zh-TW": "將影像擴展至原始邊界之外。",
+        "ja": "画像を元の境界線を超えて拡張します。",
+        "ko": "이미지를 원래 경계 너머로 확장합니다.",
+        "es": "Extender imágenes más allá de sus límites originales.",
+        "fr": "Étendre les images au-delà de leurs limites d'origine.",
+        "ru": "Расширение изображений за пределы их оригинальных границ.",
+        "tr": "Görüntüleri orijinal sınırlarının ötesine genişletin.",
+        "ar": "توسيع الصور خارج حدودها الأصلية."
+      }
+    },
+    "controlnet_example": {
+      "title": {
+        "en": "Scribble ControlNet",
+        "fr": "Scribble ControlNet",
+        "zh": "涂鸦ControlNet",
+        "zh-TW": "塗鴉 ControlNet",
+        "ja": "スクリブルControlNet",
+        "ko": "스크립블 ControlNet",
+        "es": "ControlNet garabato",
+        "ru": "ControlNet с рисованием",
+        "tr": "Karalama ControlNet",
+        "ar": "ControlNet خط خربشة"
+      },
+      "description": {
+        "en": "Generate images guided by scribble reference images using ControlNet.",
+        "zh": "使用ControlNet通过涂鸦参考图像引导生成图像。",
+        "zh-TW": "使用 ControlNet 透過塗鴉參考影像引導生成影像。",
+        "ja": "ControlNetを使用して、スクリブル参照画像でガイドされた画像を生成します。",
+        "ko": "ControlNet을 사용하여 스크립블 참조 이미지로 안내된 이미지를 생성합니다.",
+        "es": "Generar imágenes guiadas por imágenes de referencia de garabatos usando ControlNet.",
+        "fr": "Générer des images guidées par des images de référence griffonnées en utilisant ControlNet.",
+        "ru": "Генерация изображений с ориентированием на опорные изображения-каракули с использованием ControlNet.",
+        "tr": "ControlNet kullanarak karalama referans görüntüleriyle yönlendirilen görüntüler oluşturun.",
+        "ar": "توليد صور موجهة بخطوط خربشة مرجعية باستخدام ControlNet."
+      }
+    },
+    "depth_controlnet": {
+      "title": {
+        "en": "Depth ControlNet",
+        "fr": "Profondeur ControlNet",
+        "zh": "深度ControlNet",
+        "zh-TW": "深度 ControlNet",
+        "ja": "深度ControlNet",
+        "ko": "깊이 ControlNet",
+        "es": "ControlNet profundidad",
+        "ru": "ControlNet глубина",
+        "tr": "Derinlik ControlNet",
+        "ar": "ControlNet العمق"
+      },
+      "description": {
+        "en": "Generate images guided by depth information using ControlNet.",
+        "zh": "使用ControlNet通过深度信息引导生成图像。",
+        "zh-TW": "使用 ControlNet 透過深度資訊引導生成影像。",
+        "ja": "ControlNetを使用して、深度情報でガイドされた画像を生成します。",
+        "ko": "ControlNet을 사용하여 깊이 정보로 안내된 이미지를 생성합니다.",
+        "es": "Generar imágenes guiadas por información de profundidad usando ControlNet.",
+        "fr": "Générer des images guidées par les informations de profondeur en utilisant ControlNet.",
+        "ru": "Генерация изображений с ориентированием на информацию о глубине с использованием ControlNet.",
+        "tr": "ControlNet kullanarak derinlik bilgisiyle yönlendirilen görüntüler oluşturun.",
+        "ar": "توليد صور موجهة بمعلومات العمق باستخدام ControlNet."
+      }
+    },
+    "inpaint_example": {
+      "title": {
+        "en": "Inpaint",
+        "es": "Rellenar",
+        "ru": "Восстановить",
+        "zh": "局部重绘",
+        "zh-TW": "局部修復",
+        "ja": "インペイント",
+        "ko": "복원",
+        "fr": "Réparer",
+        "tr": "Boya Düzeltme",
+        "ar": "إعادة طلاء",
+        "pt-BR": "Inpaint"
+      },
+      "description": {
+        "en": "Edit specific parts of images seamlessly.",
+        "zh": "无缝编辑图像的特定部分。",
+        "zh-TW": "無縫編輯影像的特定區域。",
+        "ja": "画像の特定の部分をシームレスに編集します。",
+        "ko": "이미지의 특정 부분을 매끄럽게 편집합니다.",
+        "es": "Editar partes específicas de imágenes sin problemas.",
+        "fr": "Éditer des parties spécifiques d'images de manière transparente.",
+        "ru": "Редактирование определенных частей изображений без видимых следов.",
+        "tr": "Görüntülerin belirli bölümlerini sorunsuz bir şekilde düzenleyin.",
+        "ar": "تحرير أجزاء محددة من الصور بسلاسة.",
+        "pt-BR": "Edite partes específicas de imagens de forma contínua."
+      }
+    },
+    "api_hunyuan3d_texture_edit": {
+      "title": {
+        "en": "Hunyuan3D: 3D Texture Edit",
+        "zh": "Hunyuan3D: 3D Texture Edit",
+        "zh-TW": "Hunyuan3D: 3D Texture Edit",
+        "ja": "Hunyuan3D: 3D Texture Edit",
+        "ko": "Hunyuan3D: 3D Texture Edit",
+        "es": "Hunyuan3D: 3D Texture Edit",
+        "fr": "Hunyuan3D: 3D Texture Edit",
+        "ru": "Hunyuan3D: 3D Texture Edit",
+        "tr": "Hunyuan3D: 3D Texture Edit",
+        "ar": "Hunyuan3D: 3D Texture Edit",
+        "pt-BR": "Hunyuan3D: 3D Texture Edit"
+      },
+      "description": {
+        "en": "Upload a 3D model and input a text prompt to edit its material texture. Generate an updated 3D model with the modified texture applied.",
+        "zh": "Upload a 3D model and input a text prompt to edit its material texture. Generate an updated 3D model with the modified texture applied.",
+        "zh-TW": "Upload a 3D model and input a text prompt to edit its material texture. Generate an updated 3D model with the modified texture applied.",
+        "ja": "Upload a 3D model and input a text prompt to edit its material texture. Generate an updated 3D model with the modified texture applied.",
+        "ko": "Upload a 3D model and input a text prompt to edit its material texture. Generate an updated 3D model with the modified texture applied.",
+        "es": "Upload a 3D model and input a text prompt to edit its material texture. Generate an updated 3D model with the modified texture applied.",
+        "fr": "Upload a 3D model and input a text prompt to edit its material texture. Generate an updated 3D model with the modified texture applied.",
+        "ru": "Upload a 3D model and input a text prompt to edit its material texture. Generate an updated 3D model with the modified texture applied.",
+        "tr": "Upload a 3D model and input a text prompt to edit its material texture. Generate an updated 3D model with the modified texture applied.",
+        "ar": "Upload a 3D model and input a text prompt to edit its material texture. Generate an updated 3D model with the modified texture applied.",
+        "pt-BR": "Upload a 3D model and input a text prompt to edit its material texture. Generate an updated 3D model with the modified texture applied."
+      }
+    },
+    "image_flux2_klein_9b_kv_image_edit": {
+      "title": {
+        "en": "FLUX.2 Klein KV: Image Edit",
+        "zh": "FLUX.2 Klein KV：图像编辑",
+        "zh-TW": "FLUX.2 Klein KV：影像編輯",
+        "ja": "FLUX.2 Klein KV：画像編集",
+        "ko": "FLUX.2 Klein KV: 이미지 편집",
+        "es": "FLUX.2 Klein KV: Edición de imagen",
+        "fr": "FLUX.2 Klein KV : Édition d'image",
+        "ru": "FLUX.2 Klein KV: Редактирование изображения",
+        "tr": "FLUX.2 Klein KV: Görsel Düzenleme",
+        "ar": "FLUX.2 Klein KV: تحرير الصورة",
+        "pt-BR": "FLUX.2 Klein KV: Edição de Imagem"
+      },
+      "description": {
+        "en": "Upload reference images and a text prompt. Generate multiple edited images using cached image data for faster processing.",
+        "zh": "上传参考图像和文本提示。使用缓存的图像数据生成多个编辑后的图像，以实现更快的处理。",
+        "zh-TW": "上傳參考圖像和文字提示。使用快取的圖像資料生成多個編輯後的圖像，以實現更快的處理。",
+        "ja": "参照画像とテキストプロンプトをアップロードします。キャッシュされた画像データを使用して複数の編集済み画像を生成し、処理を高速化します。",
+        "ko": "참조 이미지와 텍스트 프롬프트를 업로드하세요. 캐시된 이미지 데이터를 사용하여 여러 편집된 이미지를 생성하여 처리 속도를 높입니다.",
+        "es": "Sube imágenes de referencia y un texto de indicación. Genera múltiples imágenes editadas utilizando datos de imágenes en caché para un procesamiento más rápido.",
+        "fr": "Téléchargez des images de référence et une invite textuelle. Générez plusieurs images modifiées en utilisant des données d'images mises en cache pour un traitement plus rapide.",
+        "ru": "Загрузите эталонные изображения и текстовый запрос. Сгенерируйте несколько отредактированных изображений с использованием кэшированных данных изображений для более быстрой обработки.",
+        "tr": "Referans görselleri ve bir metin istemi yükleyin. Daha hızlı işlem için önbelleğe alınmış görsel verilerini kullanarak birden fazla düzenlenmiş görsel oluşturun.",
+        "ar": "قم بتحميل صور مرجعية وموجه نصي. قم بإنشاء صور معدلة متعددة باستخدام بيانات الصور المخزنة مؤقتًا لمعالجة أسرع.",
+        "pt-BR": "Faça upload de imagens de referência e um prompt de texto. Gere várias imagens editadas usando dados de imagem em cache para processamento mais rápido."
+      }
+    },
+    "api_moonvalley_image_to_video": {
+      "description": {
+        "en": "Generate cinematic, 1080p videos with an image through a model trained exclusively on licensed data.",
+        "zh": "通过专为授权数据训练的模型，使用图像生成电影级1080p视频。",
+        "zh-TW": "透過專為授權資料訓練的模型，使用影像生成電影級 1080p 影片。",
+        "ja": "ライセンスされたデータのみで学習されたモデルを通じて、画像で映画的な1080pビデオを生成します。",
+        "ko": "라이선스가 있는 데이터만으로 훈련된 모델을 통해 이미지로 영화적 1080p 비디오를 생성합니다.",
+        "es": "Generar videos cinematográficos 1080p con una imagen mediante un modelo entrenado exclusivamente en datos con licencia.",
+        "ru": "Генерация кинематографических видео 1080p с изображением через модель, обученную исключительно на лицензированных данных.",
+        "tr": "Yalnızca lisanslı verilerle eğitilen bir model aracılığıyla bir görüntüden sinematik, 1080p videolar oluşturun.",
+        "ar": "توليد فيديوهات سينمائية بدقة 1080p باستخدام صورة من خلال نموذج مدرب حصرياً على بيانات مرخصة.",
+        "pt-BR": "Gere vídeos cinematográficos 1080p com uma imagem através de um modelo treinado exclusivamente em dados licenciados.",
+        "fr": "Generate cinematic, 1080p videos with an image through a model trained exclusively on licensed data."
+      },
+      "title": {
+        "en": "Moonvalley: Image to Video",
+        "zh": "Moonvalley：图生视频",
+        "zh-TW": "Moonvalley：影像到影片",
+        "ja": "Moonvalley: 画像からビデオ",
+        "ko": "Moonvalley: 이미지에서 비디오",
+        "es": "Moonvalley: Imagen a video",
+        "fr": "Moonvalley: Image vers Vidéo",
+        "ru": "Moonvalley: изображение в видео",
+        "tr": "Moonvalley: Görüntüden Video'ya",
+        "ar": "Moonvalley: من صورة إلى فيديو",
+        "pt-BR": "Moonvalley: Imagem para Vídeo"
+      }
+    },
+    "api_moonvalley_video_to_video_motion_transfer": {
+      "description": {
+        "en": "Apply motion from one video to another.",
+        "zh": "将一个视频的运动应用到另一个视频。",
+        "zh-TW": "將一個影片的運動套用到另一個影片。",
+        "ja": "あるビデオから別のビデオにモーションを適用します。",
+        "ko": "한 비디오에서 다른 비디오로 모션을 적용합니다.",
+        "es": "Aplicar movimiento de un video a otro.",
+        "ru": "Применение движения из одного видео к другому.",
+        "tr": "Hareketi bir videodan diğerine uygulayın.",
+        "ar": "تطبيق الحركة من فيديو إلى آخر.",
+        "pt-BR": "Aplique movimento de um vídeo para outro.",
+        "fr": "Apply motion from one video to another."
+      },
+      "title": {
+        "en": "Moonvalley: Motion Transfer",
+        "zh": "Moonvalley：运动迁移",
+        "zh-TW": "Moonvalley：運動轉移",
+        "ja": "Moonvalley: モーション転送",
+        "ko": "Moonvalley: 모션 전이",
+        "es": "Moonvalley: Transferencia de movimiento",
+        "fr": "Moonvalley: Transfert de Mouvement",
+        "ru": "Moonvalley: передача движения",
+        "tr": "Moonvalley: Hareket Aktarımı",
+        "ar": "Moonvalley: نقل الحركة",
+        "pt-BR": "Moonvalley: Transferência de Movimento"
+      }
+    },
+    "api_moonvalley_video_to_video_pose_control": {
+      "description": {
+        "en": "Apply human pose and movement from one video to another.",
+        "zh": "将一个视频的人体姿态和运动应用到另一个视频。",
+        "zh-TW": "將一個影片的人體姿勢與運動套用到另一個影片。",
+        "ja": "あるビデオから別のビデオに人間のポーズと動きを適用します。",
+        "ko": "한 비디오에서 다른 비디오로 인간의 포즈와 움직임을 적용합니다.",
+        "es": "Aplicar pose y movimiento humano de un video a otro.",
+        "ru": "Применение позы человека и движения из одного видео к другому.",
+        "tr": "İnsan poz ve hareketlerini bir videodan diğerine uygulayın.",
+        "ar": "تطبيق وضعية وحركة البشر من فيديو إلى آخر.",
+        "pt-BR": "Aplique pose e movimento humano de um vídeo para outro.",
+        "fr": "Apply human pose and movement from one video to another."
+      },
+      "title": {
+        "en": "Moonvalley: Pose Control",
+        "zh": "Moonvalley：姿态控制",
+        "zh-TW": "Moonvalley：姿勢控制",
+        "ja": "Moonvalley: ポーズ制御",
+        "ko": "Moonvalley: 포즈 제어",
+        "es": "Moonvalley: Control de pose",
+        "fr": "Moonvalley: Contrôle de Pose",
+        "ru": "Moonvalley: управление позой",
+        "tr": "Moonvalley: Poz Kontrolü",
+        "ar": "Moonvalley: التحكم بالوضعية",
+        "pt-BR": "Moonvalley: Controle de Pose"
+      }
+    },
+    "api_moonvalley_text_to_video": {
+      "description": {
+        "en": "Generate cinematic, 1080p videos from text prompts through a model trained exclusively on licensed data.",
+        "zh": "通过专为授权数据训练的模型，从文本提示生成电影级1080p视频。",
+        "zh-TW": "透過專為授權資料訓練的模型，從文字提示生成電影級 1080p 影片。",
+        "ja": "ライセンスされたデータのみで学習されたモデルを通じて、テキストプロンプトから映画的な1080pビデオを生成します。",
+        "ko": "라이선스가 있는 데이터만으로 훈련된 모델을 통해 텍스트 프롬프트에서 영화적 1080p 비디오를 생성합니다.",
+        "es": "Generar videos cinematográficos 1080p a partir de indicaciones de texto mediante un modelo entrenado exclusivamente en datos con licencia.",
+        "ru": "Генерация кинематографических видео 1080p из текстовых запросов через модель, обученную исключительно на лицензированных данных.",
+        "tr": "Yalnızca lisanslı verilerle eğitilen bir model aracılığıyla metin istemlerinden sinematik, 1080p videolar oluşturun.",
+        "ar": "توليد فيديوهات سينمائية بدقة 1080p من مطالبات نصية من خلال نموذج مدرب حصرياً على بيانات مرخصة.",
+        "pt-BR": "Gere vídeos cinematográficos 1080p a partir de prompts de texto através de um modelo treinado exclusivamente em dados licenciados.",
+        "fr": "Generate cinematic, 1080p videos from text prompts through a model trained exclusively on licensed data."
+      },
+      "title": {
+        "en": "Moonvalley: Text to Video",
+        "zh": "Moonvalley：文生视频",
+        "zh-TW": "Moonvalley：文字到影片",
+        "ja": "Moonvalley: テキストからビデオ",
+        "ko": "Moonvalley: 텍스트에서 비디오",
+        "es": "Moonvalley: Texto a video",
+        "fr": "Moonvalley: Texte vers Vidéo",
+        "ru": "Moonvalley: текст в видео",
+        "tr": "Moonvalley: Metinden Video'ya",
+        "ar": "Moonvalley: من نص إلى فيديو",
+        "pt-BR": "Moonvalley: Texto para Vídeo"
+      }
+    },
+    "api_openai_sora_video": {
+      "description": {
+        "en": "OpenAI's Sora-2 and Sora-2 Pro video generation with synchronized audio.",
+        "zh": "OpenAI 的 Sora-2 和 Sora-2 Pro 视频生成，具有同步音频。",
+        "zh-TW": "OpenAI 的 Sora-2 和 Sora-2 Pro 視頻生成，帶同步音頻。",
+        "ja": "OpenAIのSora-2およびSora-2 Proによる同期音声付きビデオ生成。",
+        "ko": "동기화된 오디오가 포함된 OpenAI의 Sora-2 및 Sora-2 Pro 비디오 생성.",
+        "es": "Generación de video Sora-2 y Sora-2 Pro de OpenAI con audio sincronizado.",
+        "fr": "Génération vidéo Sora-2 et Sora-2 Pro d'OpenAI avec audio synchronisé.",
+        "ru": "Генерация видео OpenAI Sora-2 и Sora-2 Pro с синхронизированным аудио.",
+        "tr": "Senkronize sesli OpenAI'nin Sora-2 ve Sora-2 Pro video üretimi.",
+        "ar": "توليد فيديو من OpenAI Sora-2 و Sora-2 Pro مع صوت متزامن.",
+        "pt-BR": "Geração de vídeo Sora-2 e Sora-2 Pro da OpenAI com áudio sincronizado.",
+        "fa": "تولید ویدیو با Sora-2 و Sora-2 Pro از OpenAI همراه با صدای هماهنگ."
+      },
+      "title": {
+        "en": "Sora 2: Text & Image to Video",
+        "zh": "Sora 2: 视频生成",
+        "zh-TW": "Sora 2: 文本和圖像生成視頻",
+        "ja": "Sora 2: テキストと画像から動画",
+        "ko": "Sora 2: 텍스트 및 이미지에서 비디오",
+        "es": "Sora 2: Texto e Imagen a Video",
+        "fr": "Sora 2: Texte et Image vers Vidéo",
+        "ru": "Sora 2: Текст и Изображение в Видео",
+        "tr": "Sora 2: Metin & Görüntüden Video'ya",
+        "ar": "Sora 2: من نص وصورة إلى فيديو",
+        "pt-BR": "Sora 2: Texto & Imagem para Vídeo",
+        "fa": "Sora 2: متن و تصویر به ویدیو"
+      }
+    },
+    "api_stability_ai_i2i": {
+      "description": {
+        "en": "Transform images with high-quality generation using Stability AI, perfect for professional editing and style transfer.",
+        "zh": "使用Stability AI进行高质量生成转换图像，非常适合专业编辑和风格迁移。",
+        "zh-TW": "使用 Stability AI 進行高品質生成轉換影像，非常適合專業編輯與風格轉移。",
+        "ja": "Stability AIを使用して高品質な生成で画像を変換し、プロフェッショナルな編集とスタイル転送に最適です。",
+        "ko": "Stability AI를 사용하여 고품질 생성으로 이미지를 변환하며, 전문 편집과 스타일 전이에 완벽합니다.",
+        "es": "Transformar imágenes con generación de alta calidad usando Stability AI, perfecto para edición profesional y transferencia de estilo.",
+        "fr": "Transformer des images avec une génération de haute qualité en utilisant Stability AI, parfait pour l'édition professionnelle et le transfert de style.",
+        "ru": "Преобразование изображений с генерацией высокого качества с использованием Stability AI, идеально подходит для профессионального редактирования и переноса стиля.",
+        "tr": "Stability AI kullanarak yüksek kaliteli üretimle görüntüleri dönüştürün, profesyonel düzenleme ve stil aktarma için idealdir.",
+        "ar": "تحويل الصور بتوليد عالي الجودة باستخدام Stability AI، مثالي للتحرير الاحترافي ونقل الأساليب.",
+        "pt-BR": "Transforme imagens com geração de alta qualidade usando Stability AI, perfeito para edição profissional e transferência de estilo.",
+        "fa": "تصاویر را با تولید با کیفیت بالا با استفاده از Stability AI تغییر دهید، ایده‌آل برای ویرایش حرفه‌ای و انتقال سبک."
+      },
+      "title": {
+        "en": "Stability AI: Image to Image",
+        "zh": "Stability AI：图像到图像",
+        "zh-TW": "Stability AI：影像到影像",
+        "ja": "Stability AI: 画像から画像",
+        "ko": "Stability AI: 이미지에서 이미지",
+        "es": "Stability AI: Imagen a imagen",
+        "fr": "Stability AI: Image vers Image",
+        "ru": "Stability AI: изображение в изображение",
+        "tr": "Stability AI: Görüntüden Görüntüye",
+        "ar": "Stability AI: من صورة إلى صورة",
+        "pt-BR": "Stability AI: Imagem para Imagem",
+        "fa": "Stability AI: تبدیل تصویر به تصویر"
+      }
+    },
+    "api_stability_ai_sd3.5_i2i": {
+      "description": {
+        "en": "Generate high quality images with excellent prompt adherence. Perfect for professional image-to-image generation at 1 megapixel resolution.",
+        "zh": "生成具有出色提示遵循性的高质量图像。适用于1百万像素分辨率的专业用例。",
+        "zh-TW": "生成具有優秀提示遵循性的高品質影像。適用於 100 萬畫素解析度的專業用途。",
+        "ja": "優れたプロンプト準拠度で高品質な画像を生成します。1メガピクセル解像度でのプロフェッショナルな使用例に最適です。",
+        "ko": "우수한 프롬프트 준수도로 고품질 이미지를 생성합니다. 1메가픽셀 해상도에서 전문적인 사용 사례에 완벽합니다.",
+        "es": "Generar imágenes de alta calidad con excelente adherencia a las indicaciones. Perfecto para casos de uso profesionales en resolución de 1 megapíxel.",
+        "fr": "Générer des images de haute qualité avec un excellent respect des prompts. Parfait pour des cas d'utilisation professionnels à une résolution de 1 mégapixel.",
+        "ru": "Генерация изображений высокого качества с отличным соблюдением запросов. Идеально подходит для профессиональных случаев использования при разрешении 1 мегапиксель.",
+        "tr": "Mükemmel istem uyumuyla yüksek kaliteli görüntüler oluşturun. 1 megapiksel çözünürlükte profesyonel üretim için idealdir.",
+        "ar": "توليد صور عالية الجودة مع التزام ممتاز بالأوامر النصية. مثالي للتوليد الاحترافي بدقة 1 ميجابكسل.",
+        "pt-BR": "Gere imagens de alta qualidade com excelente aderência ao prompt. Perfeito para geração profissional de imagem para imagem na resolução de 1 megapixel.",
+        "fa": "تصاویر باکیفیت با پیروی عالی از دستورات تولید کنید. ایده‌آل برای نوع تولید حرفه‌ای با رزولوشن 1 مگاپیکسل."
+      },
+      "title": {
+        "en": "Stability AI: SD3.5 Image to Image",
+        "zh": "Stability AI：SD3.5图像到图像",
+        "zh-TW": "Stability AI：SD3.5 影像到影像",
+        "ja": "Stability AI: SD3.5画像から画像",
+        "ko": "Stability AI: SD3.5 이미지에서 이미지",
+        "es": "Stability AI: Imagen a imagen SD3.5",
+        "fr": "Stability AI: SD3.5 Image vers Image",
+        "ru": "Stability AI: SD3.5 изображение в изображение",
+        "tr": "Stability AI: SD3.5 Görüntüden Görüntüye",
+        "ar": "Stability AI: SD3.5 من صورة إلى صورة",
+        "pt-BR": "Stability AI: SD3.5 Imagem para Imagem",
+        "fa": "Stability AI: SD3.5 تصویر به تصویر"
+      }
+    },
+    "api_stability_ai_stable_image_ultra_t2i": {
+      "description": {
+        "en": "Generate high quality images with excellent prompt adherence. Perfect for professional text-to-image generation at 1 megapixel resolution.",
+        "zh": "生成具有出色提示遵循性的高质量图像。适用于1百万像素分辨率的专业用例。",
+        "zh-TW": "生成具有優秀提示遵循性的高品質影像。適用於 100 萬畫素解析度的專業用途。",
+        "ja": "優れたプロンプト準拠度で高品質な画像を生成します。1メガピクセル解像度でのプロフェッショナルな使用例に最適です。",
+        "ko": "우수한 프롬프트 준수도로 고품질 이미지를 생성합니다. 1메가픽셀 해상도에서 전문적인 사용 사례에 완벽합니다.",
+        "es": "Generar imágenes de alta calidad con excelente adherencia a las indicaciones. Perfecto para casos de uso profesionales en resolución de 1 megapíxel.",
+        "fr": "Générer des images de haute qualité avec un excellent respect des prompts. Parfait pour des cas d'utilisation professionnels à une résolution de 1 mégapixel.",
+        "ru": "Генерация изображений высокого качества с отличным соблюдением запросов. Идеально подходит для профессиональных случаев использования при разрешении 1 мегапиксель.",
+        "tr": "Mükemmel istem uyumuyla yüksek kaliteli görüntüler oluşturun. 1 megapiksel çözünürlükte profesyonel üretim için idealdir.",
+        "ar": "توليد صور عالية الجودة مع التزام ممتاز بالأوامر النصية. مثالي للتوليد الاحترافي بدقة 1 ميجابكسل.",
+        "pt-BR": "Gere imagens de alta qualidade com excelente aderência ao prompt. Perfeito para geração profissional de texto para imagem na resolução de 1 megapixel.",
+        "fa": "تصاویری با کیفیت بالا و پایبندی عالی به پرامپت تولید کنید. ایده‌آل برای نوع تولید حرفه‌ای با وضوح ۱ مگاپیکسل."
+      },
+      "title": {
+        "en": "Stability AI: Stable Image Ultra Text to Image",
+        "zh": "Stability AI：Stable Image Ultra文生图",
+        "zh-TW": "Stability AI：Stable Image Ultra 文字到影像",
+        "ja": "Stability AI: Stable Image Ultraテキストから画像",
+        "ko": "Stability AI: Stable Image Ultra 텍스트에서 이미지",
+        "es": "Stability AI: Texto a imagen Stable Image Ultra",
+        "fr": "Stability AI: Stable Image Ultra Texte vers Image",
+        "ru": "Stability AI: Stable Image Ultra текст в изображение",
+        "tr": "Stability AI: Stable Image Ultra Metinden Görüntüye",
+        "ar": "Stability AI: Stable Image Ultra من نص إلى صورة",
+        "pt-BR": "Stability AI: Stable Image Ultra Texto para Imagem",
+        "fa": "Stability AI: تبدیل متن به تصویر فوق‌العاده پایدار"
+      }
+    },
+    "api_stability_ai_sd3.5_t2i": {
+      "description": {
+        "en": "Generate high quality images with excellent prompt adherence. Perfect for professional text-to-image generation at 1 megapixel resolution.",
+        "zh": "生成具有出色提示遵循性的高质量图像。适用于1百万像素分辨率的专业用例。",
+        "zh-TW": "生成具有優秀提示遵循性的高品質影像。適用於 100 萬畫素解析度的專業用途。",
+        "ja": "優れたプロンプト準拠度で高品質な画像を生成します。1メガピクセル解像度でのプロフェッショナルな使用例に最適です。",
+        "ko": "우수한 프롬프트 준수도로 고품질 이미지를 생성합니다. 1메가픽셀 해상도에서 전문적인 사용 사례에 완벽합니다.",
+        "es": "Generar imágenes de alta calidad con excelente adherencia a las indicaciones. Perfecto para casos de uso profesionales en resolución de 1 megapíxel.",
+        "fr": "Générer des images de haute qualité avec un excellent respect des prompts. Parfait pour des cas d'utilisation professionnels à une résolution de 1 mégapixel.",
+        "ru": "Генерация изображений высокого качества с отличным соблюдением запросов. Идеально подходит для профессиональных случаев использования при разрешении 1 мегапиксель.",
+        "tr": "Mükemmel istem uyumuyla yüksek kaliteli görüntüler oluşturun. 1 megapiksel çözünürlükte profesyonel üretim için idealdir.",
+        "ar": "توليد صور عالية الجودة مع التزام ممتاز بالأوامر النصية. مثالي للتوليد الاحترافي بدقة 1 ميجابكسل.",
+        "pt-BR": "Gere imagens de alta qualidade com excelente aderência ao prompt. Perfeito para geração profissional de texto para imagem na resolução de 1 megapixel.",
+        "fa": "تصاویر با کیفیت بالا با پایبندی عالی به درخواست تولید کنید. ایده‌آل برای نوع تولید حرفه‌ای با وضوح ۱ مگاپیکسل."
+      },
+      "title": {
+        "en": "Stability AI: SD3.5 Text to Image",
+        "zh": "Stability AI：SD3.5文生图",
+        "zh-TW": "Stability AI：SD3.5 文字到影像",
+        "ja": "Stability AI: SD3.5テキストから画像",
+        "ko": "Stability AI: SD3.5 텍스트에서 이미지",
+        "es": "Stability AI: Texto a imagen SD3.5",
+        "fr": "Stability AI: SD3.5 Texte vers Image",
+        "ru": "Stability AI: SD3.5 текст в изображение",
+        "tr": "Stability AI: SD3.5 Metinden Görüntüye",
+        "ar": "Stability AI: SD3.5 من نص إلى صورة",
+        "pt-BR": "Stability AI: SD3.5 Texto para Imagem",
+        "fa": "Stability AI: SD3.5 متن به تصویر"
+      }
+    },
+    "api_ideogram_v3_t2i": {
+      "description": {
+        "en": "Generate professional-quality images with excellent prompt alignment, photorealism, and text rendering using Ideogram V3.",
+        "zh": "使用Ideogram V3生成具有出色提示对齐、照片级真实感和文本渲染的专业品质图像。",
+        "zh-TW": "使用 Ideogram V3 生成具有優秀提示對齊、寫實與文字渲染的專業品質影像。",
+        "ja": "Ideogram V3を使用して、優れたプロンプト整列、写実主義、テキストレンダリングでプロフェッショナル品質の画像を生成します。",
+        "ko": "Ideogram V3를 사용하여 우수한 프롬프트 정렬, 포토리얼리즘 및 텍스트 렌더링으로 전문 품질의 이미지를 생성합니다.",
+        "es": "Generar imágenes de calidad profesional con excelente alineación de indicaciones, fotorrealismo y renderizado de texto usando Ideogram V3.",
+        "fr": "Générer des images de qualité professionnelle avec un excellent alignement des prompts, du photoréalisme et un rendu de texte en utilisant Ideogram V3.",
+        "ru": "Генерация изображений профессионального качества с отличным соответствием запросам, фотореализмом и визуализацией текста с использованием Ideogram V3.",
+        "tr": "Ideogram V3 kullanarak mükemmel istem hizalaması, fotogerçekçilik ve metin oluşturma ile profesyonel kaliteli görüntüler oluşturun.",
+        "ar": "توليد صور بجودة احترافية مع محاذاة ممتازة للأوامر، وواقعية فوتوغرافية، وعرض نصوص باستخدام Ideogram V3.",
+        "pt-BR": "Gere imagens de qualidade profissional com excelente alinhamento de prompt, fotorrealismo e renderização de texto usando Ideogram V3.",
+        "fa": "تولید تصاویر حرفه‌ای با هم‌راستایی عالی پرامپت، فوتورئالیسم و رندر متن با استفاده از Ideogram V3."
+      },
+      "title": {
+        "en": "Ideogram V3: Text to Image",
+        "zh": "Ideogram V3：文生图",
+        "zh-TW": "Ideogram V3：文字到影像",
+        "ja": "Ideogram V3: テキストから画像",
+        "ko": "Ideogram V3: 텍스트에서 이미지",
+        "es": "Ideogram V3: Texto a imagen",
+        "fr": "Ideogram V3: Texte vers Image",
+        "ru": "Ideogram V3: текст в изображение",
+        "tr": "Ideogram V3: Metinden Görüntüye",
+        "ar": "Ideogram V3: من نص إلى صورة",
+        "pt-BR": "Ideogram V3: Texto para Imagem",
+        "fa": "Ideogram V3: متن به تصویر"
+      }
+    },
+    "api_stability_ai_audio_to_audio": {
+      "description": {
+        "en": "Transform audio into new compositions using Stable Audio 2.5. Upload audio and AI creates complete tracks.",
+        "zh": "使用 Stable Audio 2.5 将现有音频转化为全新作品，上传音频，AI 自动生成完整音轨。",
+        "zh-TW": "使用 Stable Audio 2.5 將現有音訊轉化為全新作品，上傳音訊，AI 自動生成完整音軌。",
+        "ja": "Stable Audio 2.5を使ってオーディオを新しい楽曲に変換します。オーディオをアップロードするとAIが完全なトラックを作成します。",
+        "ko": "Stable Audio 2.5를 사용하여 오디오를 새로운 곡으로 변환합니다. 오디오를 업로드하면 AI가 완성된 트랙을 생성합니다.",
+        "es": "Transforma audio en nuevas composiciones usando Stable Audio 2.5. Sube audio y la IA crea pistas completas.",
+        "fr": "Transformez de l'audio en de nouvelles compositions avec Stable Audio 2.5. Téléversez un audio et l'IA crée des pistes complètes.",
+        "ru": "Преобразуйте аудио в новые композиции с помощью Stable Audio 2.5. Загрузите аудио, и ИИ создаст полноценные треки.",
+        "tr": "Stable Audio 2.5 kullanarak sesi yeni kompozisyonlara dönüştürün. Ses yükleyin ve yapay zeka tam parçalar oluşturur.",
+        "ar": "تحويل الصوت إلى تراكيب جديدة باستخدام Stable Audio 2.5. تحميل الصوت والذكاء الاصطناعي ينشئ مقاطع كاملة.",
+        "pt-BR": "Transforme áudio em novas composições usando Stable Audio 2.5. Carregue áudio e a IA cria faixas completas.",
+        "fa": "با استفاده از Stable Audio 2.5 صدا را به آهنگ‌های جدید تبدیل کنید. صدا را آپلود کنید و هوش مصنوعی آهنگ‌های کامل می‌سازد."
+      },
+      "title": {
+        "en": "Stable Audio 2.5: Audio to Audio",
+        "zh": "Stable Audio 2.5：音频转音频",
+        "zh-TW": "Stable Audio 2.5：音訊轉音訊",
+        "ja": "Stable Audio 2.5：オーディオからオーディオへ",
+        "ko": "Stable Audio 2.5: 오디오에서 오디오로",
+        "es": "Stable Audio 2.5: Audio a Audio",
+        "fr": "Stable Audio 2.5 : Audio vers Audio",
+        "ru": "Stable Audio 2.5: Аудио в аудио",
+        "tr": "Stable Audio 2.5: Sesten Sese",
+        "ar": "Stable Audio 2.5: الصوت إلى الصوت",
+        "pt-BR": "Stable Audio 2.5: Áudio para Áudio",
+        "fa": "Stable Audio 2.5: صدا به صدا"
+      }
+    },
+    "api_stability_ai_text_to_audio": {
+      "description": {
+        "en": "Generate music from text using Stable Audio 2.5. Create minutes-long tracks in seconds.",
+        "zh": "使用 Stable Audio 2.5 从文本描述生成音乐，几秒钟内创作数分钟的音轨。",
+        "zh-TW": "使用 Stable Audio 2.5 從文字描述生成音樂，幾秒鐘內創作數分鐘的音軌。",
+        "ja": "Stable Audio 2.5を使ってテキストから音楽を生成します。数分間のトラックを数秒で作成できます。",
+        "ko": "Stable Audio 2.5를 사용하여 텍스트로부터 음악을 생성합니다. 몇 분 길이의 트랙을 몇 초 만에 만드세요.",
+        "es": "Genera música a partir de texto usando Stable Audio 2.5. Crea pistas de varios minutos en segundos.",
+        "fr": "Générez de la musique à partir de texte avec Stable Audio 2.5. Créez des pistes de plusieurs minutes en quelques secondes.",
+        "ru": "Генерируйте музыку из текста с помощью Stable Audio 2.5. Создавайте минутные треки за считанные секунды.",
+        "tr": "Stable Audio 2.5 kullanarak metinden müzik oluşturun. Dakikalar süren parçaları saniyeler içinde oluşturun.",
+        "ar": "توليد موسيقى من النص باستخدام Stable Audio 2.5. إنشاء مقاطع بطول دقائق في ثوانٍ.",
+        "pt-BR": "Gere música a partir de texto usando Stable Audio 2.5. Crie faixas de minutos em segundos.",
+        "fa": "با استفاده از Stable Audio 2.5 از متن موسیقی تولید کنید. آهنگ‌های چنددقیقه‌ای را در چند ثانیه بسازید."
+      },
+      "title": {
+        "en": "Stable Audio 2.5: Text to Audio",
+        "zh": "Stable Audio 2.5：文生音频",
+        "zh-TW": "Stable Audio 2.5：文字轉音訊",
+        "ja": "Stable Audio 2.5：テキストからオーディオへ",
+        "ko": "Stable Audio 2.5: 텍스트를 오디오로",
+        "es": "Stable Audio 2.5: Texto a audio",
+        "fr": "Stable Audio 2.5 : Texte vers audio",
+        "ru": "Stable Audio 2.5: Текст в аудио",
+        "tr": "Stable Audio 2.5: Metinden Sese",
+        "ar": "Stable Audio 2.5: النص إلى الصوت",
+        "pt-BR": "Stable Audio 2.5: Texto para Áudio",
+        "fa": "Stable Audio 2.5: متن به صدا"
+      }
+    },
+    "api_stability_ai_audio_inpaint": {
+      "description": {
+        "en": "Complete or extend audio tracks using Stable Audio 2.5. Upload audio and AI generates the rest.",
+        "zh": "使用 Stable Audio 2.5 扩展音频，上传音频，AI 自动补充扩展剩余部分。",
+        "zh-TW": "使用 Stable Audio 2.5 擴展音訊，上傳音訊，AI 自動補充擴展剩餘部分。",
+        "ja": "Stable Audio 2.5を使ってオーディオトラックを補完または拡張します。オーディオをアップロードするとAIが残りを生成します。",
+        "ko": "Stable Audio 2.5를 사용하여 오디오 트랙을 완성하거나 확장합니다. 오디오를 업로드하면 AI가 나머지를 생성합니다.",
+        "es": "Completa o extiende pistas de audio usando Stable Audio 2.5. Sube audio y la IA genera el resto.",
+        "fr": "Complétez ou prolongez des pistes audio avec Stable Audio 2.5. Téléversez un audio et l'IA génère le reste.",
+        "ru": "Завершайте или расширяйте аудиотреки с помощью Stable Audio 2.5. Загрузите аудио, и ИИ сгенерирует остальное.",
+        "tr": "Stable Audio 2.5 kullanarak ses parçalarını tamamlayın veya uzatın. Ses yükleyin ve yapay zeka gerisini üretir.",
+        "ar": "إكمال أو تمديد المقاطع الصوتية باستخدام Stable Audio 2.5. تحميل الصوت والذكاء الاصطناعي يولد الباقي.",
+        "pt-BR": "Complete ou estenda faixas de áudio usando Stable Audio 2.5. Carregue áudio e a IA gera o resto.",
+        "fa": "با استفاده از Stable Audio 2.5 آهنگ‌های صوتی را کامل یا گسترش دهید. صدا را آپلود کنید و هوش مصنوعی بقیه را تولید می‌کند."
+      },
+      "title": {
+        "en": "Stability Audio 2.5: Audio Inpainting",
+        "zh": "Stability Audio 2.5：音频修复",
+        "zh-TW": "Stability Audio 2.5：音訊修復",
+        "ja": "Stability Audio 2.5：オーディオインペインティング",
+        "ko": "Stability Audio 2.5: 오디오 인페인팅",
+        "es": "Stability Audio 2.5: Restauración de Audio",
+        "fr": "Stability Audio 2.5 : Restauration Audio",
+        "ru": "Stability Audio 2.5: Восстановление аудио",
+        "tr": "Stability Audio 2.5: Ses Restorasyonu",
+        "ar": "Stability Audio 2.5: ترميم الصوت",
+        "pt-BR": "Stability Audio 2.5: Restauração de Áudio",
+        "fa": "Stability Audio 2.5: ترمیم صدا"
+      }
+    },
+    "api_stability_upscale_fast": {
+      "title": {
+        "en": "Stability AI: Image Upscale fast",
+        "zh": "Stability AI：快速图像放大",
+        "zh-TW": "Stability AI：快速圖像放大",
+        "ja": "Stability AI：高速画像アップスケール",
+        "ko": "Stability AI: 빠른 이미지 업스케일",
+        "es": "Stability AI: Escalado rápido de imágenes",
+        "fr": "Stability AI : Agrandissement rapide d'images",
+        "ru": "Stability AI: Быстрое увеличение изображений",
+        "tr": "Stability AI: Hızlı Görüntü Büyütme",
+        "ar": "Stability AI: تكبير الصور بسرعة",
+        "pt-BR": "Stability AI: Aumento rápido de imagem",
+        "fa": "Stability AI: افزایش سریع وضوح تصویر"
+      },
+      "description": {
+        "en": "Upload an image to quickly upscale it 4x via the Stability AI API, ideal for enhancing low-quality or compressed images.",
+        "zh": "上传图片，通过Stability AI API快速将其放大4倍，非常适合提升低质量或压缩图片的画质。",
+        "zh-TW": "上傳圖片，透過Stability AI API快速將其放大4倍，非常適合提升低品質或壓縮圖片的畫質。",
+        "ja": "画像をアップロードして、Stability AI APIで4倍に高速アップスケール。低品質や圧縮された画像の画質向上に最適です。",
+        "ko": "이미지를 업로드하여 Stability AI API로 4배 빠르게 업스케일하세요. 저화질 또는 압축된 이미지 품질 향상에 이상적입니다.",
+        "es": "Sube una imagen para escalarla rápidamente 4x mediante la API de Stability AI, ideal para mejorar imágenes de baja calidad o comprimidas.",
+        "fr": "Téléchargez une image pour la suréchantillonner rapidement 4x via l'API Stability AI, idéal pour améliorer les images de faible qualité ou compressées.",
+        "ru": "Загрузите изображение, чтобы быстро увеличить его в 4 раза через API Stability AI, идеально подходит для улучшения качества сжатых или низкокачественных изображений.",
+        "tr": "Düşük kaliteli veya sıkıştırılmış görselleri iyileştirmek için ideal olan Stability AI API ile bir görsel yükleyip hızlıca 4 kat büyütün.",
+        "ar": "قم بتحميل صورة لتحسين دقتها بسرعة 4 مرات عبر واجهة برمجة تطبيقات Stability AI، مثالي لتحسين جودة الصور المنخفضة أو المضغوطة.",
+        "pt-BR": "Faça upload de uma imagem para ampliá-la rapidamente em 4x via API da Stability AI, ideal para melhorar imagens de baixa qualidade ou compactadas.",
+        "fa": "یک تصویر را برای افزایش سریع وضوح آن به اندازه ۴ برابر از طریق API Stability AI آپلود کنید، ایده‌آل برای بهبود تصاویر کم‌کیفیت یا فشرده‌شده."
+      }
+    },
+    "api_runway_first_last_frame": {
+      "description": {
+        "en": "Generate smooth video transitions between two keyframes with Runway's precision.",
+        "zh": "使用Runway的精确度在两个关键帧之间生成流畅的视频过渡。",
+        "zh-TW": "使用 Runway 的精確度在兩個關鍵幀之間生成流暢的影片過渡。",
+        "ja": "Runwayの精度で、2つのキーフレーム間で滑らかなビデオ遷移を生成します。",
+        "ko": "Runway의 정밀도로 두 키프레임 사이에 매끄러운 비디오 전환을 생성합니다.",
+        "es": "Generar transiciones de video suaves entre dos fotogramas clave con precisión de Runway.",
+        "ru": "Генерация плавных видеопереходов между двумя ключевыми кадрами с точностью Runway.",
+        "tr": "Runway'nin hassasiyetiyle iki anahtar kare arasında pürüzsüz video geçişleri oluşturun.",
+        "ar": "توليد انتقالات فيديو سلسة بين إطارين رئيسيين بدقة Runway.",
+        "pt-BR": "Gere transições de vídeo suaves entre dois quadros-chave com a precisão da Runway.",
+        "fr": "Generate smooth video transitions between two keyframes with Runway's precision.",
+        "fa": "تولید انتقال‌های ویدیویی روان بین دو فریم کلیدی با دقت Runway."
+      },
+      "title": {
+        "en": "Runway: First Last Frame to Video",
+        "zh": "Runway：首尾帧转视频",
+        "zh-TW": "跑道：首尾幀轉影片",
+        "ja": "Runway: 最初と終了フレームからビデオへ",
+        "ko": "Runway: 첫 번째 및 마지막 프레임을 비디오로",
+        "es": "Runway: Primer y último fotograma a VÍDEO",
+        "fr": "Runway: Première et dernière frame en Vidéo",
+        "ru": "Runway: Первый и последний кадр в Видео",
+        "tr": "Runway: İlk ve Son Kareyi VİDEO'ya Dönüştür",
+        "ar": "رن واي: الإطار الأول والأخير إلى فيديو",
+        "pt-BR": "Runway: Primeiro e Último Quadro para Vídeo",
+        "fa": "Runway: فریم اول و آخر به ویدیو"
+      }
+    },
+    "api_runway_gen3a_turbo_image_to_video": {
+      "description": {
+        "en": "Generate cinematic videos from static images using Runway Gen3a Turbo.",
+        "zh": "使用Runway Gen3a Turbo从静态图像生成电影级视频。",
+        "zh-TW": "使用 Runway Gen3a Turbo 從靜態影像生成電影級影片。",
+        "ja": "Runway Gen3a Turboを使用して、静止画像から映画的なビデオを生成します。",
+        "ko": "Runway Gen3a Turbo를 사용하여 정적 이미지에서 영화적 비디오를 생성합니다.",
+        "es": "Generar videos cinematográficos a partir de imágenes estáticas usando Runway Gen3a Turbo.",
+        "ru": "Генерация кинематографических видео из статических изображений с использованием Runway Gen3a Turbo.",
+        "tr": "Runway Gen3a Turbo kullanarak statik görüntülerden sinematik videolar oluşturun.",
+        "ar": "توليد فيديوهات سينمائية من صور ثابتة باستخدام Runway Gen3a Turbo.",
+        "pt-BR": "Gere vídeos cinematográficos a partir de imagens estáticas usando Runway Gen3a Turbo.",
+        "fr": "Generate cinematic videos from static images using Runway Gen3a Turbo.",
+        "fa": "با استفاده از Runway Gen3a Turbo، ویدیوهای سینمایی از تصاویر ثابت تولید کنید."
+      },
+      "title": {
+        "en": "Runway: Gen3a Turbo Image to Video",
+        "zh": "Runway: Gen3a Turbo 图生视频",
+        "zh-TW": "跑道：Gen3a Turbo 圖生影片",
+        "ja": "Runway: Gen3a Turbo 画像から動画へ",
+        "ko": "Runway: Gen3a Turbo 이미지 기반 비디오 생성",
+        "es": "Runway: Gen3a Turbo imagen a vídeo",
+        "fr": "Runway: Gen3a Turbo image vers vidéo",
+        "ru": "Runway: Gen3a Turbo изображение в видео",
+        "tr": "Runway: Gen3a Turbo görüntüden video",
+        "ar": "رن واي: Gen3a Turbo صورة إلى فيديو",
+        "pt-BR": "Runway: Gen3a Turbo imagem para vídeo",
+        "fa": "Runway: Gen3a Turbo تصویر به ویدئو"
+      }
+    },
+    "api_kling_flf": {
+      "description": {
+        "en": "Generate videos through controlling the first and last frames.",
+        "zh": "通过控制首尾帧生成视频。",
+        "zh-TW": "透過控制首尾幀生成影片。",
+        "ja": "最初と最後のフレームを制御してビデオを生成します。",
+        "ko": "첫 프레임과 마지막 프레임을 제어하여 비디오를 생성합니다.",
+        "es": "Generar videos controlando el primer y último fotograma.",
+        "fr": "Générer des vidéos en contrôlant les première et dernière images.",
+        "ru": "Генерация видео путем управления первыми и последними кадрами.",
+        "tr": "İlk ve son kareleri kontrol ederek videolar oluşturun.",
+        "ar": "توليد فيديوهات من خلال التحكم بالإطار الأول والأخير.",
+        "pt-BR": "Gere vídeos controlando o primeiro e o último quadros.",
+        "fa": "با کنترل فریم اول و آخر ویدیو تولید کنید."
+      },
+      "title": {
+        "en": "Kling1.6: FLF2V",
+        "zh": "Kling: 首尾帧",
+        "zh-TW": "Kling：FLF2V",
+        "ja": "Kling: FLF2V",
+        "ko": "Kling: FLF2V",
+        "es": "Kling: FLF2V",
+        "fr": "Kling: FLF2V",
+        "ru": "Kling: FLF2V",
+        "tr": "Kling: FLF2V",
+        "ar": "Kling: FLF2V",
+        "pt-BR": "Kling: FLF2V",
+        "fa": "Kling1.6: FLF2V"
+      }
+    },
+    "api_kling_i2v": {
+      "description": {
+        "en": "Generate videos with excellent prompt adherence for actions, expressions, and camera movements using Kling.",
+        "zh": "使用Kling生成视频，对动作、表情和相机运动具有出色的提示词遵循能力。",
+        "zh-TW": "使用Kling產生影片，對動作、表情和相機運動具有出色的提示詞遵循能力。",
+        "ja": "Klingを使用して、アクション、表情、カメラの動きに対して優れたプロンプト追従性を持つ動画を生成します。",
+        "ko": "Kling을 사용하여 동작, 표정 및 카메라 움직임에 대한 프롬프트 준수도가 뛰어난 비디오를 생성합니다.",
+        "es": "Genera videos con excelente adherencia al prompt para acciones, expresiones y movimientos de cámara usando Kling.",
+        "fr": "Générez des vidéos avec une excellente adhérence au prompt pour les actions, les expressions et les mouvements de caméra en utilisant Kling.",
+        "ru": "Генерируйте видео с отличным следованием промпту для действий, выражений и движений камеры с помощью Kling.",
+        "tr": "Kling kullanarak eylemler, ifadeler ve kamera hareketleri için mükemmel istem uyumuyla videolar oluşturun.",
+        "ar": "توليد مقاطع فيديو مع التزام ممتاز بالموجه للإجراءات والتعبيرات وحركات الكاميرا باستخدام Kling.",
+        "pt-BR": "Gere vídeos com excelente aderência ao prompt para ações, expressões e movimentos de câmera usando o Kling.",
+        "fa": "با استفاده از Kling ویدیوهایی با پیروی عالی از پرامپت برای حرکات، حالات چهره و حرکات دوربین تولید کنید."
+      },
+      "title": {
+        "en": "Kling2.0: Image to Video",
+        "zh": "Kling2.0: 图生视频",
+        "zh-TW": "Kling2.0: 圖生影片",
+        "ja": "Kling2.0: 画像から動画へ",
+        "ko": "Kling2.0: 이미지 기반 비디오 생성",
+        "es": "Kling2.0: imagen a vídeo",
+        "fr": "Kling2.0: image vers vidéo",
+        "ru": "Kling2.0: изображение в видео",
+        "tr": "Kling2.0: görüntüden video",
+        "ar": "Kling2.0: صورة إلى فيديو",
+        "pt-BR": "Kling2.0: imagem para vídeo",
+        "fa": "Kling2.0: تصویر به ویدئو"
+      }
+    },
+    "api_kling_dual_characters_effects": {
+      "title": {
+        "en": "Kling: Dual Character Effect",
+        "zh": "Kling：双重角色效果",
+        "zh-TW": "Kling：雙重角色效果",
+        "ja": "Kling：デュアルキャラクター効果",
+        "ko": "Kling: 듀얼 캐릭터 효과",
+        "es": "Kling: Efecto de Personaje Dual",
+        "fr": "Kling : Effet de Personnage Double",
+        "ru": "Kling: Эффект двойного персонажа",
+        "tr": "Kling: Çift Karakter Etkisi",
+        "ar": "Kling: تأثير الشخصية المزدوجة",
+        "pt-BR": "Kling: Efeito de Personagem Duplo",
+        "fa": "Kling: افکت دو شخصیت"
+      },
+      "description": {
+        "en": "Upload two character images side - by - side. Generate a video in which the characters hug, kiss, or form a heart gesture together.",
+        "zh": "并排上传两张角色图像。生成角色拥抱、亲吻或一起比心手势的视频。",
+        "zh-TW": "並排上傳兩張角色圖像。生成角色擁抱、親吻或一起比心手勢的影片。",
+        "ja": "2枚のキャラクター画像を並べてアップロードしてください。キャラクターが抱擁、キス、または一緒にハートのジェスチャーをする動画を生成します。",
+        "ko": "두 개의 캐릭터 이미지를 나란히 업로드하세요. 캐릭터가 포옹, 키스 또는 함께 하트 제스처를 하는 동영상을 생성합니다.",
+        "es": "Sube dos imágenes de personajes una al lado de la otra. Genera un video en el que los personajes se abracen, besen o formen un gesto de corazón juntos.",
+        "fr": "Téléchargez deux images de personnages côte à côte. Générez une vidéo dans laquelle les personnages s'embrassent, s'étreignent ou forment ensemble un geste en forme de cœur.",
+        "ru": "Загрузите два изображения персонажей рядом. Создайте видео, в котором персонажи обнимаются, целуются или вместе образуют жест в виде сердца.",
+        "tr": "Yan yana iki karakter görseli yükleyin. Karakterlerin sarıldığı, öpüştüğü veya birlikte kalp işareti yaptığı bir video oluşturun.",
+        "ar": "قم بتحميل صورتين للشخصيات جنبًا إلى جنب. أنشئ مقطع فيديو تعانق فيه الشخصيات أو تقبل بعضها أو تشكل معًا إيماءة قلب.",
+        "pt-BR": "Faça upload de duas imagens de personagens lado a lado. Gere um vídeo em que os personagens se abraçam, se beijam ou formam um gesto de coração juntos.",
+        "fa": "دو تصویر از شخصیت‌ها را کنار هم آپلود کنید. یک ویدیو تولید کنید که در آن شخصیت‌ها یکدیگر را در آغوش می‌گیرند، می‌بوسند یا با هم یک حرکت قلبی شکل می‌دهند."
+      }
+    },
+    "api_kling_effects": {
+      "description": {
+        "en": "Generate dynamic videos by applying visual effects to images using Kling.",
+        "zh": "使用Kling通过对图像应用视觉效果生成动态视频。",
+        "zh-TW": "使用 Kling 透過對影像套用視覺特效生成動態影片。",
+        "ja": "Klingを使用して、画像に視覚効果を適用してダイナミックなビデオを生成します。",
+        "ko": "Kling을 사용하여 이미지에 시각적 효과를 적용하여 동적 비디오를 생성합니다.",
+        "es": "Generar videos dinámicos aplicando efectos visuales a imágenes usando Kling.",
+        "fr": "Générer des vidéos dynamiques en appliquant des effets visuels aux images en utilisant Kling.",
+        "ru": "Генерация динамических видео путем применения визуальных эффектов к изображениям с использованием Kling.",
+        "tr": "Kling kullanarak görsel efektleri görüntülere uygulayarak dinamik videolar oluşturun.",
+        "ar": "توليد فيديوهات ديناميكية من خلال تطبيق تأثيرات بصرية على الصور باستخدام Kling.",
+        "pt-BR": "Gere vídeos dinâmicos aplicando efeitos visuais a imagens usando Kling.",
+        "fa": "تولید ویدیوهای پویا با اعمال افکت‌های بصری بر روی تصاویر با استفاده از Kling."
+      },
+      "title": {
+        "en": "Kling 1.6: Video Effects",
+        "zh": "Kling：视频效果",
+        "zh-TW": "Kling：影片特效",
+        "ja": "Kling: ビデオ効果",
+        "ko": "Kling: 비디오 효과",
+        "es": "Kling: Efectos de video",
+        "fr": "Kling: Effets Vidéo",
+        "ru": "Kling: видеоэффекты",
+        "tr": "Kling: Video Efektleri",
+        "ar": "Kling: تأثيرات الفيديو",
+        "pt-BR": "Kling: Efeitos de Vídeo",
+        "fa": "Kling 1.6: افکت‌های ویدیویی"
+      }
+    },
+    "api_recraft_v4_1_image_to_vector": {
+      "title": {
+        "en": "Recraft 4.1: Image to Vector",
+        "zh": "Recraft 4.1：图像转矢量",
+        "zh-TW": "Recraft 4.1：圖片轉向量",
+        "ja": "Recraft 4.1：画像からベクターへ",
+        "ko": "Recraft 4.1: 이미지를 벡터로",
+        "es": "Recraft 4.1: Imagen a Vector",
+        "fr": "Recraft 4.1 : Contrôle d'image en vecteur",
+        "ru": "Recraft 4.1: Изображение в вектор",
+        "tr": "Recraft 4.1: Görselden Vektöre",
+        "ar": "Recraft 4.1: صورة إلى متجه",
+        "pt-BR": "Recraft 4.1: Imagem para Vetor",
+        "fa": "Recraft 4.1: تصویر به بردار"
+      },
+      "description": {
+        "en": "Convert a standard image into a bold, expressive vector using Recraft 4.1's illustration engine, taking 1 image input and producing 1 clean vector output. Ideal for logo redesign, flat character illustration, and creating consistent character reference sheets for animation or branding.",
+        "zh": "使用Recraft 4.1的插图引擎，将标准图像转换为大胆、富有表现力的矢量图，接受1个图像输入并生成1个干净的矢量输出。适用于标志重新设计、扁平角色插图以及为动画或品牌创建一致的角色参考表。",
+        "zh-TW": "使用Recraft 4.1的插圖引擎，將標準版圖片轉換為大膽、富有表現力的向量圖，接受1個圖片輸入並產生1個乾淨的向量輸出。適用於標誌重新設計、扁平角色插圖以及為動畫或品牌建立一致的角色參考表。",
+        "ja": "Recraft 4.1のイラストレーションエンジンを使用して、スタンダード画像を大胆で表現力豊かなベクターに変換します。1つの画像入力を受け取り、1つのクリーンなベクター出力を生成します。ロゴの再デザイン、フラットキャラクターイラスト、アニメーションやブランディング用の一貫したキャラクターリファレンスシートの作成に最適です。",
+        "ko": "Recraft 4.1의 일러스트레이션 엔진을 사용하여 표준 이미지를 대담하고 표현력이 풍부한 벡터로 변환하며, 1개의 이미지 입력을 받아 1개의 깔끔한 벡터 출력을 생성합니다. 로고 재디자인, 플랫 캐릭터 일러스트레이션, 애니메이션 또는 브랜딩을 위한 일관된 캐릭터 참조 시트 제작에 이상적입니다.",
+        "es": "Convierta una imagen estándar en un vector audaz y expresivo utilizando el motor de ilustración de Recraft 4.1, tomando 1 entrada de imagen y produciendo 1 salida de vector limpia. Ideal para rediseño de logotipos, ilustración de personajes planos y creación de hojas de referencia de personajes consistentes para animación o marca.",
+        "fr": "Convertissez une image standard en un vecteur audacieux et expressif à l'aide du moteur d'illustration de Recraft 4.1, en prenant 1 entrée d'image et en produisant 1 sortie vectorielle propre. Idéal pour la refonte de logo, l'illustration de personnages plats et la création de fiches de référence de personnages cohérentes pour l'animation ou l'image de marque.",
+        "ru": "Преобразуйте стандартное изображение в смелый, выразительный вектор с помощью иллюстрационного движка Recraft 4.1, принимая 1 входное изображение и выдавая 1 чистый векторный выход. Идеально подходит для редизайна логотипов, плоской иллюстрации персонажей и создания согласованных листов референсов персонажей для анимации или брендинга.",
+        "tr": "Recraft 4.1'in illüstrasyon motorunu kullanarak standart bir görseli cesur, ifade dolu bir vektöre dönüştürün; 1 görsel girdisi alır ve 1 temiz vektör çıktısı üretir. Logo yeniden tasarımı, düz karakter illüstrasyonu ve animasyon veya markalaşma için tutarlı karakter referans sayfaları oluşturmak için idealdir.",
+        "ar": "قم بتحويل صورة قياسية إلى متجه جريء ومعبر باستخدام محرك الرسم التوضيحي لـ Recraft 4.1، مع أخذ إدخال صورة واحدة وإنتاج إخراج متجه نظيف واحد. مثالي لإعادة تصميم الشعار، ورسم الشخصيات المسطحة، وإنشاء أوراق مرجعية متسقة للشخصيات للرسوم المتحركة أو العلامات التجارية.",
+        "pt-BR": "Converta uma imagem padrão em um vetor ousado e expressivo usando o mecanismo de ilustração do Recraft 4.1, recebendo 1 entrada de imagem e produzindo 1 saída de vetor limpa. Ideal para redesenho de logotipo, ilustração de personagens planos e criação de folhas de referência de personagens consistentes para animação ou branding.",
+        "fa": "با استفاده از موتور تصویرسازی Recraft 4.1، یک تصویر استاندارد را به یک وکتور جسورانه و گویا تبدیل کنید، که 1 ورودی تصویر را دریافت کرده و 1 خروجی وکتور تمیز تولید می‌کند. ایده‌آل برای بازطراحی لوگو، تصویرسازی شخصیت تخت، و ایجاد برگه‌های مرجع شخصیت یکپارچه برای انیمیشن یا برندسازی."
+      }
+    },
+    "api_hailuo_minimax_i2v": {
+      "description": {
+        "en": "Generate refined videos from images and text with CGI integration using MiniMax.",
+        "zh": "使用MiniMax通过CGI集成从图像和文本生成精美的视频。",
+        "zh-TW": "使用MiniMax透過CGI整合從圖像和文字產生精美的影片。",
+        "ja": "MiniMaxを使用して、CGI統合で画像とテキストから洗練されたビデオを生成します。",
+        "ko": "MiniMax를 사용하여 이미지와 텍스트에서 CGI 통합으로 정제된 비디오를 생성합니다.",
+        "es": "Generar videos refinados a partir de imágenes y texto con integración CGI usando MiniMax.",
+        "ru": "Генерация уточненных видео из изображений и текста с интеграцией CGI с использованием MiniMax.",
+        "tr": "MiniMax kullanarak CGI entegrasyonuyla statik görüntülerden ayrılmaz videolar oluşturun.",
+        "ar": "توليد فيديوهات محسّنة من الصور والنصوص مع تكامل CGI باستخدام MiniMax.",
+        "pt-BR": "Gere vídeos refinados a partir de imagens e texto com integração CGI usando MiniMax.",
+        "fr": "Generate refined videos from images and text with CGI integration using MiniMax.",
+        "fa": "ویدیوهای تصفیه‌شده را از تصاویر و متن با ادغام CGI با استفاده از MiniMax تولید کنید."
+      },
+      "title": {
+        "en": "MiniMax: Image to Video",
+        "zh": "MiniMax: 图生视频",
+        "zh-TW": "MiniMax: 圖生影片",
+        "ja": "MiniMax: 画像から動画へ",
+        "ko": "MiniMax: 이미지 기반 비디오 생성",
+        "es": "MiniMax: imagen a vídeo",
+        "fr": "MiniMax: image vers vidéo",
+        "ru": "MiniMax: изображение в видео",
+        "tr": "MiniMax: görüntüden video",
+        "ar": "MiniMax: صورة إلى فيديو",
+        "pt-BR": "MiniMax: imagem para vídeo",
+        "fa": "MiniMax: تصویر به ویدئو"
+      }
+    },
+    "api_hailuo_minimax_t2v": {
+      "description": {
+        "en": "Generate high-quality videos directly from text prompts. Explore MiniMax's advanced AI capabilities to create diverse visual narratives with professional CGI effects and stylistic elements to bring your descriptions to life.",
+        "zh": "直接从文本提示生成高质量视频。探索MiniMax的高级AI功能，利用专业CGI效果和风格元素创建多样化的视觉叙事，让您的描述生动起来。",
+        "zh-TW": "直接從文字提示產生高品質影片。探索MiniMax的高階AI功能，利用專業CGI效果和風格元素建立多樣化的視覺敘事，讓您的描述生動起來。",
+        "ja": "テキストプロンプトから直接高品質なビデオを生成します。MiniMaxの高度なAI機能を探索して、プロフェッショナルなCGI効果とスタイル要素で多様な視覚的ナラティブを作成し、説明を生き生きとさせます。",
+        "ko": "직접 텍스트 프롬프트에서 고품질 비디오를 생성합니다. MiniMax의 고급 AI 기능을 탐색하여 전문 CGI 효과와 스타일 요소로 다양한 시각적 내러티브를 생성하여 설명을 생생하게 만듭니다.",
+        "es": "Generar videos de alta calidad directamente a partir de indicaciones de texto. Explorar las capacidades avanzadas de IA de MiniMax para crear narrativas visuales diversas con efectos CGI profesionales y elementos estilísticos que den vida a sus descripciones.",
+        "ru": "Генерация видео высокого качества непосредственно из текстовых запросов. Изучите расширенные возможности ИИ MiniMax для создания разнообразных визуальных нарративов с профессиональными эффектами CGI и стилистическими элементами, чтобы оживить ваши описания.",
+        "tr": "Doğrudan metin istemlerinden yüksek kaliteli videolar oluşturun. Açıklamalarınızı hayata geçirmek için MiniMax'ın gelişmiş AI yeteneklerini keşfedin.",
+        "ar": "توليد فيديوهات عالية الجودة مباشرة من مطالبات نصية. اكتشف قدرات الذكاء الاصطناعي المتقدمة من MiniMax لإنشاء سرديات بصرية متنوعة مع تأثيرات CGI احترافية وعناصر أسلوبية لإحياء أوصافك.",
+        "pt-BR": "Gere vídeos de alta qualidade diretamente a partir de prompts de texto. Explore as capacidades avançadas de IA da MiniMax para criar narrativas visuais diversas com efeitos CGI profissionais e elementos estilísticos para dar vida às suas descrições.",
+        "fr": "Generate high-quality videos directly from text prompts. Explore MiniMax's advanced AI capabilities to create diverse visual narratives with professional CGI effects and stylistic elements to bring your descriptions to life.",
+        "fa": "ویدیوهای باکیفیت را مستقیماً از راهنمای متنی تولید کنید. قابلیت‌های پیشرفته هوش مصنوعی MiniMax را برای ایجاد روایت‌های بصری متنوع با جلوه‌های CGI حرفه‌ای و عناصر سبکی برای زنده کردن توصیفات خود کاوش کنید."
+      },
+      "title": {
+        "en": "MiniMax: Text to Video",
+        "zh": "MiniMax: 文生视频",
+        "zh-TW": "MiniMax: 文生影片",
+        "ja": "MiniMax: テキストから動画へ",
+        "ko": "MiniMax: 텍스트 기반 비디오 생성",
+        "es": "MiniMax: texto a vídeo",
+        "fr": "MiniMax: texte vers vidéo",
+        "ru": "MiniMax: текст в видео",
+        "tr": "MiniMax: metinden video",
+        "ar": "MiniMax: نص إلى فيديو",
+        "pt-BR": "MiniMax: texto para vídeo",
+        "fa": "MiniMax: متن به ویدئو"
+      }
+    },
+    "api_hailuo_minimax_video": {
+      "description": {
+        "en": "Generate high-quality videos from text prompts with optional first-frame control using MiniMax Hailuo-02 model. Supports multiple resolutions (768P/1080P) and durations (6/10s) with intelligent prompt optimization.",
+        "zh": "使用 MiniMax Hailuo-02 根据文本提示生成高质量视频，支持可选起始帧控制，提供 768P/1080P 分辨率与 6/10 秒时长，并支持智能提示词优化。",
+        "zh-TW": "使用 MiniMax Hailuo-02 根據文字提示產生高品質影片，支援可選起始幀控制，提供 768P/1080P 解析度與 6/10 秒時長，並支援智慧提示詞最佳化。",
+        "ja": "MiniMax Hailuo-02モデルを使用して、テキストプロンプトから高品質な動画を生成します。オプションの最初のフレーム制御に対応。複数の解像度（768P/1080P）と長さ（6/10秒）をサポートし、インテリジェントなプロンプト最適化機能を備えています。",
+        "ko": "MiniMax Hailuo-02 모델을 사용하여 텍스트 프롬프트에서 고품질 비디오를 생성하며, 선택적 첫 프레임 제어를 지원합니다. 여러 해상도(768P/1080P)와 길이(6/10초)를 지원하며 지능형 프롬프트 최적화 기능을 갖추고 있습니다.",
+        "es": "Genere videos de alta calidad a partir de prompts de texto con control opcional del primer fotograma utilizando el modelo MiniMax Hailuo-02. Admite múltiples resoluciones (768P/1080P) y duraciones (6/10s) con optimización inteligente de prompts.",
+        "fr": "Générez des vidéos de haute qualité à partir de prompts textuels avec un contrôle optionnel de la première image à l'aide du modèle MiniMax Hailuo-02. Prend en charge plusieurs résolutions (768P/1080P) et durées (6/10s) avec une optimisation intelligente des prompts.",
+        "ru": "Генерируйте высококачественные видео из текстовых промптов с возможностью управления первым кадром с помощью модели MiniMax Hailuo-02. Поддерживает несколько разрешений (768P/1080P) и длительностей (6/10 с) с интеллектуальной оптимизацией промптов.",
+        "tr": "MiniMax Hailuo-02 modelini kullanarak metin istemlerinden isteğe bağlı ilk kare kontrolü ile yüksek kaliteli videolar oluşturun. Akıllı istem optimizasyonu ile birden çok çözünürlüğü (768P/1080P) ve süreyi (6/10s) destekler.",
+        "ar": "توليد فيديوهات عالية الجودة من موجهات النص مع تحكم اختياري في الإطار الأول باستخدام نموذج MiniMax Hailuo-02. يدعم دقة متعددة (768P/1080P) ومدة (6/10 ثوانٍ) مع تحسين ذكي للموجهات.",
+        "pt-BR": "Gere vídeos de alta qualidade a partir de prompts de texto com controle opcional do primeiro quadro usando o modelo MiniMax Hailuo-02. Suporta múltiplas resoluções (768P/1080P) e durações (6/10s) com otimização inteligente de prompts.",
+        "fa": "با استفاده از مدل MiniMax Hailuo-02، ویدیوهای با کیفیت بالا از پرامپت‌های متنی با کنترل اختیاری فریم اول تولید کنید. از چندین رزولوشن (768P/1080P) و مدت زمان (6/10 ثانیه) با بهینه‌سازی هوشمند پرامپت پشتیبانی می‌کند."
+      },
+      "title": {
+        "en": "MiniMax: Video",
+        "zh": "MiniMax：视频",
+        "zh-TW": "MiniMax：影片",
+        "ja": "MiniMax: ビデオ",
+        "ko": "MiniMax: 비디오",
+        "fr": "MiniMax: Vidéo",
+        "ru": "MiniMax: видео",
+        "ar": "MiniMax: فيديو",
+        "pt-BR": "MiniMax: Vídeo",
+        "es": "MiniMax: Video",
+        "tr": "MiniMax: Video",
+        "fa": "MiniMax: ویدیو"
+      }
+    },
+    "api_reve_image_create": {
+      "title": {
+        "en": "Reve: Text to Image",
+        "zh": "Reve: 文生图",
+        "zh-TW": "Reve: 文生圖",
+        "ja": "Reve: テキストから画像へ",
+        "ko": "Reve: 텍스트 기반 이미지 생성",
+        "es": "Reve: texto a imagen",
+        "fr": "Reve: texte vers image",
+        "ru": "Reve: текст в изображение",
+        "tr": "Reve: metinden görüntü",
+        "ar": "Reve: نص إلى صورة",
+        "pt-BR": "Reve: texto para imagem",
+        "fa": "Reve: متن به تصویر"
+      },
+      "description": {
+        "en": "Input text prompts to generate high-quality images with detailed aesthetics and accurate text rendering.",
+        "zh": "输入文本提示以生成精细美学和准确文本渲染的高质量图像。",
+        "zh-TW": "輸入文字提示以產生精細美學和準確文字渲染的高品質圖像。",
+        "ja": "詳細な美学と正確なテキストレンダリングを備えた高品質な画像を生成するためのテキストプロンプトを入力します。",
+        "ko": "세부적인 미학과 정확한 텍스트 렌더링을 갖춘 고품질 이미지를 생성하기 위한 텍스트 프롬프트를 입력하세요.",
+        "es": "Introduce indicaciones de texto para generar imágenes de alta calidad con estética detallada y representación precisa del texto.",
+        "fr": "Saisissez des invites textuelles pour générer des images de haute qualité avec une esthétique détaillée et un rendu de texte précis.",
+        "ru": "Введите текстовые подсказки для создания высококачественных изображений с детальной эстетикой и точной отрисовкой текста.",
+        "tr": "Detaylı estetik ve doğru metin işleme ile yüksek kaliteli görüntüler oluşturmak için metin istemleri girin.",
+        "ar": "أدخل نصوصًا توجيهية لتوليد صور عالية الجودة بجماليات مفصلة وعرض نص دقيق.",
+        "pt-BR": "Insira prompts de texto para gerar imagens de alta qualidade com estética detalhada e renderização precisa de texto.",
+        "fa": "پرامپت‌های متنی وارد کنید تا تصاویری با کیفیت بالا، زیبایی‌شناسی دقیق و رندر متنی صحیح تولید کنید."
+      }
+    },
+    "api_reve_image_edit": {
+      "title": {
+        "en": "Reve: Image Edit",
+        "zh": "Reve：图像编辑",
+        "zh-TW": "Reve：圖像編輯",
+        "ja": "Reve：画像編集",
+        "ko": "Reve：이미지 편집",
+        "es": "Reve: Edición de imágenes",
+        "fr": "Reve : Édition d'images",
+        "ru": "Reve: Редактирование изображений",
+        "tr": "Reve: Görsel Düzenleme",
+        "ar": "Reve: تحرير الصور",
+        "pt-BR": "Reve: Edição de Imagens",
+        "fa": "Reve: ویرایش تصویر"
+      },
+      "description": {
+        "en": "Upload an image and provide text instructions to edit it. Generate a modified output image using Reve's advanced editing model for tasks like object removal, restoration, or recomposition.",
+        "zh": "上传图片并提供文本指令来编辑它。使用Reve的高级编辑模型生成修改后的输出图像，适用于对象移除、修复或重组等使用例。",
+        "zh-TW": "上傳圖片並提供文字指令來編輯它。使用Reve的高階編輯模型產生修改後的輸出圖像，適用於物件移除、修復或重組等使用例。",
+        "ja": "画像をアップロードし、テキスト指示を提供して編集します。Reveの高度な編集モデルを使用して、オブジェクトの削除、復元、再構成などのタスクに対応した出力画像を生成します。",
+        "ko": "이미지 업로드 및 텍스트 지침을 제공하여 편집합니다. Reve의 고급 편집 모델을 사용하여 객체 제거, 복원 또는 재구성과 같은 작업을 위한 출력 이미지를 생성합니다.",
+        "es": "Subir una imagen y proporcionar instrucciones de texto para editarla. Generar una imagen de salida modificada utilizando el modelo de edición avanzada de Reve para tareas como eliminación de objetos, restauración o recomposición.",
+        "fr": "Télécharger une image et fournir des instructions textuelles pour la modifier. Générer une image de sortie modifiée à l'aide du modèle d'édition avancée de Reve pour des tâches telles que la suppression d'objets, la restauration ou la recomposition.",
+        "ru": "Загрузить изображение и предоставить текстовые инструкции для его редактирования. Генерировать измененное выходное изображение с помощью расширенной модели редактирования Reve для таких задач, как удаление объектов, восстановление или рекомпозиция.",
+        "tr": "Bir görsel yükleyin ve düzenlemek için metin talimatları sağlayın. Nesne kaldırma, restorasyon veya yeniden kompozisyon gibi görevler için Reve'in gelişmiş düzenleme modelini kullanarak değiştirilmiş bir çıkış görüntüsü oluşturun.",
+        "ar": "رفع صورة وتقديم تعليمات نصية لتحريرها. توليد صورة إخراج معدلة باستخدام نموذج التحرير المتقدم من Reve للمهام مثل إزالة الكائنات أو الاستعادة أو إعادة التركيب.",
+        "pt-BR": "Enviar uma imagem e fornecer instruções de texto para editá-la. Gerar uma imagem de saída modificada usando o modelo de edição avançada da Reve para tarefas como remoção de objetos, restauração ou recomposição.",
+        "fa": "بارگذاری تصویر و ارائه دستورالعمل‌های متنی برای ویرایش آن. تولید تصویر خروجی اصلاح‌شده با استفاده از مدل ویرایش پیشرفته Reve برای وظایفی مانند حذف اشیاء، بازسازی یا ترکیب‌بندی مجدد."
+      }
+    },
+    "api_reve_image_remix": {
+      "title": {
+        "en": "Reve: Image Remix And Edit",
+        "zh": "Reve：图像混音与编辑",
+        "zh-TW": "Reve：圖像混音與編輯",
+        "ja": "Reve：画像リミックスと編集",
+        "ko": "Reve: 이미지 리믹스 및 편집",
+        "es": "Reve: Remezcla y edición de imágenes",
+        "fr": "Reve : Remix et édition d'images",
+        "ru": "Reve: Ремикс и редактирование изображений",
+        "tr": "Reve: Görsel Remiks ve Düzenleme",
+        "ar": "Reve: إعادة مزج وتحرير الصور",
+        "pt-BR": "Reve: Remixagem e Edição de Imagens",
+        "fa": "Reve: ریمیکس و ویرایش تصویر"
+      },
+      "description": {
+        "en": "Remix and edit images using Reve's advanced model. Combine multiple reference images into a single output",
+        "zh": "使用Reve的高级模型重新混合和编辑图像。将多个参考图像合并为单一输出",
+        "zh-TW": "使用Reve的高階模型重新混合和編輯圖像。將多個參考圖像合併為單一輸出",
+        "ja": "Reveの高度なモデルを使用して画像をリミックスおよび編集します。複数の参照画像を単一の出力に結合",
+        "ko": "Reve의 고급 모델을 사용하여 이미지를 리믹스하고 편집하세요. 여러 참조 이미지를 단일 출력으로 결합",
+        "es": "Remezcla y edita imágenes usando el modelo avanzado de Reve. Combina múltiples imágenes de referencia en una sola salida",
+        "fr": "Remixez et éditez des images en utilisant le modèle avancé de Reve. Combinez plusieurs images de référence en une seule sortie",
+        "ru": "Ремикшируйте и редактируйте изображения с помощью продвинутой модели Reve. Объедините несколько референсных изображений в один результат",
+        "tr": "Reve'nin gelişmiş modelini kullanarak görüntüleri remiksleyin ve düzenleyin. Birden fazla referans görüntüsünü tek bir çıktıda birleştirin",
+        "ar": "أعد مزج الصور وقم بتحريرها باستخدام نموذج Reve المتقدم. اجمع عدة صور مرجعية في مخرج واحد",
+        "pt-BR": "Remixe e edite imagens usando o modelo avançado da Reve. Combine várias imagens de referência em uma única saída",
+        "fa": "با استفاده از مدل پیشرفته Reve تصاویر را ریمیکس و ویرایش کنید. چندین تصویر مرجع را در یک خروجی واحد ترکیب کنید."
+      }
+    },
+    "gsl_starter_1_1": {
+      "description": {
+        "en": "Learn the basics of image generation in ComfyUI — load a model, write prompts, and generate your first image.",
+        "zh": "学习ComfyUI中图像生成的基础知识 — 加载模型、编写提示词并生成您的第一张图像。",
+        "zh-TW": "學習ComfyUI中圖像產生的基礎知識 — 載入模型、編寫提示詞並產生您的第一張圖像。",
+        "ja": "ComfyUIでの画像生成の基本を学びましょう — モデルを読み込み、プロンプトを書き、最初の画像を生成します。",
+        "ko": "ComfyUI에서 이미지 생성의 기본을 배우세요 — 모델을 로드하고, 프롬프트를 작성하고, 첫 번째 이미지를 생성합니다.",
+        "es": "Aprenda los conceptos básicos de la generación de imágenes en ComfyUI: cargue un modelo, escriba indicaciones y genere su primera imagen.",
+        "fr": "Apprenez les bases de la génération d'images dans ComfyUI — chargez un modèle, rédigez des invites et générez votre première image.",
+        "ru": "Изучите основы генерации изображений в ComfyUI — загрузите модель, напишите подсказки и создайте свое первое изображение.",
+        "tr": "ComfyUI'da görüntü oluşturmanın temellerini öğrenin — bir model yükleyin, istemler yazın ve ilk görüntünüzü oluşturun.",
+        "ar": "تعلم أساسيات إنشاء الصور في ComfyUI — قم بتحميل نموذج، وكتابة المطالبات، وإنشاء صورتك الأولى.",
+        "pt-BR": "Aprenda os fundamentos da geração de imagens no ComfyUI — carregue um modelo, escreva prompts e gere sua primeira imagem.",
+        "fa": "اصول اولیه تولید تصویر در ComfyUI را بیاموزید — یک مدل بارگذاری کنید، پرامپت‌ها را بنویسید و اولین تصویر خود را تولید کنید."
+      },
+      "title": {
+        "en": "1.1 Starter – Text to Image",
+        "zh": "1.1 入门 – 文生图",
+        "zh-TW": "1.1 入門 – 文生圖",
+        "ja": "1.1 スターター – テキストから画像へ",
+        "ko": "1.1 스타터 – 텍스트 기반 이미지 생성",
+        "es": "1.1 Iniciador – Texto a imagen",
+        "fr": "1.1 Débutant – Texte vers image",
+        "ru": "1.1 Стартер – Текст в изображение",
+        "tr": "1.1 Başlangıç – Metinden görüntü",
+        "ar": "1.1 مبتدئ – نص إلى صورة",
+        "pt-BR": "1.1 Iniciante – Texto para imagem",
+        "fa": "1.1 مبتدی – متن به تصویر"
+      }
+    },
+    "gsc_starter_1": {
+      "description": {
+        "en": "Learn how to generate an image, connect nodes, run a workflow and download an image using Z-Image Turbo.",
+        "zh": "了解如何使用 Z-Image Turbo 生成图像、连接节点、运行工作流并下载图像。",
+        "zh-TW": "瞭解如何使用 Z-Image Turbo 產生圖像、連線節點、執行工作流程並下載圖像。",
+        "ja": "Z-Image Turbo を使用して、画像を生成し、ノードを接続し、ワークフローを実行し、画像をダウンロードする方法を学びます。",
+        "ko": "Z-Image Turbo를 사용하여 이미지를 생성하고, 노드를 연결하고, 워크플로를 실행하고, 이미지를 다운로드하는 방법을 알아보세요.",
+        "es": "Aprenda a generar una imagen, conectar nodos, ejecutar un flujo de trabajo y descargar una imagen usando Z-Image Turbo.",
+        "fr": "Apprenez à générer une image, connecter des nœuds, exécuter un flux de travail et télécharger une image à l'aide de Z-Image Turbo.",
+        "ru": "Узнайте, как генерировать изображение, подключать узлы, запускать рабочий процесс и скачивать изображение с помощью Z-Image Turbo.",
+        "tr": "Z-Image Turbo kullanarak bir görsel oluşturmayı, düğümleri bağlamayı, bir iş akışı çalıştırmayı ve bir görsel indirmeyi öğrenin.",
+        "ar": "تعلم كيفية توليد صورة، وتوصيل العقد، وتشغيل سير العمل، وتنزيل صورة باستخدام Z-Image Turbo.",
+        "pt-BR": "Aprenda a gerar uma imagem, conectar nós, executar um fluxo de trabalho e baixar uma imagem usando o Z-Image Turbo.",
+        "fa": "نحوه تولید تصویر، اتصال گره‌ها، اجرای گردش‌کار و دانلود تصویر با استفاده از Z-Image Turbo را بیاموزید."
+      },
+      "title": {
+        "en": "1.1 Starter - Text to Image",
+        "zh": "1.1 入门 - 文生图",
+        "zh-TW": "1.1 入門 - 文生圖",
+        "ja": "1.1 スターター - テキストから画像へ",
+        "ko": "1.1 스타터 - 텍스트 기반 이미지 생성",
+        "es": "1.1 Inicio - Texto a imagen",
+        "fr": "1.1 Débutant - Texte vers image",
+        "ru": "1.1 Начальный - Текст в изображение",
+        "tr": "1.1 Başlangıç - Metinden görüntü",
+        "ar": "1.1 مبتدئ - نص إلى صورة",
+        "pt-BR": "1.1 Iniciante - Texto para imagem",
+        "fa": "1.1 مبتدی - متن به تصویر"
+      }
+    },
+    "gsl_starter_1_2": {
+      "title": {
+        "en": "1.2 Starter – Image to Video",
+        "zh": "1.2 入门 – 图生视频",
+        "zh-TW": "1.2 入門 – 圖生影片",
+        "ja": "1.2 スターター – 画像から動画へ",
+        "ko": "1.2 스타터 – 이미지 기반 비디오 생성",
+        "es": "1.2 Starter – Imagen a vídeo",
+        "fr": "1.2 Starter – Image vers vidéo",
+        "ru": "1.2 Стартер – Изображение в видео",
+        "tr": "1.2 Başlangıç – Görüntüden video",
+        "ar": "1.2 مبتدئ – صورة إلى فيديو",
+        "pt-BR": "1.2 Iniciante – Imagem para vídeo",
+        "fa": "1.2 شروع‌کننده – تصویر به ویدئو"
+      },
+      "description": {
+        "en": "Learn how to load images,  generate a video and how to find a node using Wan 2.2",
+        "zh": "了解如何使用 Wan 2.2 加载图像、生成视频以及查找节点",
+        "zh-TW": "瞭解如何使用 Wan 2.2 載入圖像、產生影片以及查詢節點",
+        "ja": "Wan 2.2 を使用して画像を読み込み、動画を生成し、ノードを見つける方法を学ぶ",
+        "ko": "Wan 2.2를 사용하여 이미지를 로드하고, 비디오를 생성하며, 노드를 찾는 방법을 알아보세요",
+        "es": "Aprende a cargar imágenes, generar un video y cómo encontrar un nodo usando Wan 2.2",
+        "fr": "Apprenez à charger des images, générer une vidéo et comment trouver un nœud avec Wan 2.2",
+        "ru": "Узнайте, как загружать изображения, создавать видео и находить узел с помощью Wan 2.2",
+        "tr": "Wan 2.2 kullanarak görüntüleri nasıl yükleyeceğinizi, bir video oluşturacağınızı ve bir düğümü nasıl bulacağınızı öğrenin",
+        "ar": "تعلم كيفية تحميل الصور، وإنشاء مقطع فيديو وكيفية العثور على عقدة باستخدام Wan 2.2",
+        "pt-BR": "Aprenda a carregar imagens, gerar um vídeo e como encontrar um nó usando o Wan 2.2",
+        "fa": "یاد بگیرید چگونه تصاویر را بارگذاری کنید، یک ویدئو تولید کنید و چگونه یک گره را با استفاده از Wan 2.2 پیدا کنید."
+      }
+    },
+    "gsc_starter_2": {
+      "description": {
+        "en": "Learn how to load images,  generate a video and how to find a node using Wan 2.2.",
+        "zh": "了解如何使用 Wan 万相 2.2 加载图像、生成视频以及查找节点。",
+        "zh-TW": "瞭解如何使用 Wan 萬相 2.2 載入圖像、產生影片以及查詢節點。",
+        "ja": "Wan 2.2 を使用して画像を読み込み、ビデオを生成し、ノードを見つける方法を学びます。",
+        "ko": "Wan 2.2를 사용하여 이미지를 로드하고, 비디오를 생성하고, 노드를 찾는 방법을 알아보세요.",
+        "es": "Aprenda a cargar imágenes, generar un VÍDEO y cómo encontrar un nodo usando Wan 2.2.",
+        "fr": "Apprenez à charger des images, à Générer une Vidéo et à trouver un nœud en utilisant Wan 2.2.",
+        "ru": "Узнайте, как загружать Изображения, Генерировать Видео и как найти узел с помощью Wan 2.2.",
+        "tr": "Wan 2.2 kullanarak Görseller yüklemeyi, VİDEO Oluşturmayı ve bir düğüm bulmayı öğrenin.",
+        "ar": "تعلم كيفية تحميل الصور، توليد فيديو وكيفية العثور على عقدة باستخدام وان 2.2.",
+        "pt-BR": "Aprenda a carregar Imagens, Gerar um Vídeo e como encontrar um nó usando Wan 2.2.",
+        "fa": "نحوه بارگذاری تصویر، تولید ویدیو و یافتن یک گره با استفاده از Wan 2.2 را بیاموزید."
+      },
+      "title": {
+        "en": "1.2 Starter - Image to Video",
+        "zh": "1.2 入门 - 图生视频",
+        "zh-TW": "1.2 入門 - 圖生影片",
+        "ja": "1.2 スターター - 画像から動画へ",
+        "ko": "1.2 스타터 - 이미지 기반 비디오 생성",
+        "es": "1.2 Iniciador - Imagen a vídeo",
+        "fr": "1.2 Débutant - Image vers vidéo",
+        "ru": "1.2 Стартер - Изображение в видео",
+        "tr": "1.2 Başlangıç - Görüntüden video",
+        "ar": "1.2 مبتدئ - صورة إلى فيديو",
+        "pt-BR": "1.2 Iniciante - Imagem para vídeo",
+        "fa": "1.2 شروع‌کننده - تصویر به ویدئو"
+      }
+    },
+    "gsl_starter_1_3": {
+      "title": {
+        "en": "1.3 Starter – Product Photography",
+        "zh": "1.3 入门 – 产品摄影",
+        "zh-TW": "1.3 入門 – 產品攝影",
+        "ja": "1.3 スターター – 製品写真",
+        "ko": "1.3 스타터 – 제품 사진",
+        "es": "1.3 Inicial – Fotografía de producto",
+        "fr": "1.3 Débutant – Photographie de produit",
+        "ru": "1.3 Стартовый – Предметная фотосъёмка",
+        "tr": "1.3 Başlangıç – Ürün Fotoğrafçılığı",
+        "ar": "1.3 مبتدئ – تصوير المنتجات",
+        "pt-BR": "1.3 Inicial – Fotografia de Produto",
+        "fa": "۱.۳ مبتدی – عکاسی محصول"
+      },
+      "description": {
+        "en": "Learn how to relight a product, enter a subgraph, unbypass a node using Qwen Image Edit.",
+        "zh": "了解如何使用Qwen图像编辑重新点亮产品、进入子图、取消绕过节点。",
+        "zh-TW": "瞭解如何使用Qwen圖像編輯重新點亮產品、進入子圖、取消繞過節點。",
+        "ja": "Qwen画像編集を使用して、製品の再点灯、サブグラフへの入力、ノードのバイパス解除方法を学びます。",
+        "ko": "Qwen 이미지 편집을 사용하여 제품을 다시 켜고, 서브그래프를 입력하고, 노드 우회를 해제하는 방법을 알아보세요.",
+        "es": "Aprenda cómo volver a encender un producto, entrar en un subgrafo y desanular un nodo usando Qwen Image Edit.",
+        "fr": "Apprenez à rallumer un produit, entrer dans un sous-graphe, débypasser un nœud à l'aide de Qwen Image Edit.",
+        "ru": "Узнайте, как повторно зажечь продукт, ввести подграф, отменить обход узла с помощью Qwen Image Edit.",
+        "tr": "Qwen Görsel Düzenleme'yi kullanarak bir ürünü yeniden yakmayı, alt grafiğe giriş yapmayı ve bir düğümün bypass'ını kaldırmayı öğrenin.",
+        "ar": "تعلم كيفية إعادة إضاءة منتج، وإدخال رسم فرعي، وإلغاء تجاوز عقدة باستخدام تشي وين تحرير الصورة.",
+        "pt-BR": "Aprenda como reacender um produto, entrar em um subgrafo, desviar de um nó usando o Qwen Image Edit.",
+        "fa": "یاد بگیرید چگونه یک محصول را دوباره روشن کنید، یک زیرگراف وارد کنید، و یک گره را با استفاده از تصویر qwen ویرایش کنید."
+      }
+    },
+    "gsc_starter_3": {
+      "description": {
+        "en": "Learn how to create a product photography with image inputs, enter a subgraph, unbypass a node and get to know partner nodes using Nano Banana Pro.",
+        "zh": "了解如何使用图像输入创建产品摄影，进入子图，取消绕过节点，并使用Nano Banana Pro了解合作节点。",
+        "zh-TW": "瞭解如何使用圖像輸入建立產品攝影，進入子圖，取消繞過節點，並使用Nano Banana Pro瞭解合作節點。",
+        "ja": "画像入力を使用してプロダクトフォトグラフィを作成し、サブグラフに入力し、ノードのバイパスを解除し、Nano Banana Proを使用してパートナーノードについて知る方法を学びます。",
+        "ko": "이미지 입력을 사용하여 제품 사진을 생성하고, 서브그래프에 입력하고, 노드 우회를 해제하고, Nano Banana Pro를 사용하여 파트너 노드를 알아보는 방법을 알아보세요.",
+        "es": "Aprenda a crear una fotografía de producto con entradas de imagen, entrar en un subgrafo, desanular un nodo y conocer los nodos asociados usando Nano Banana Pro.",
+        "fr": "Apprenez à créer une photographie de produit avec des entrées d'image, à entrer dans un sous-graphe, à débypasser un nœud et à découvrir les nœuds partenaires à l'aide de Nano Banana Pro.",
+        "ru": "Узнайте, как создать фотографию продукта с помощью входов изображений, ввести подграф, отменить обход узла и познакомиться с партнёрскими узлами с помощью Nano Banana Pro.",
+        "tr": "Görsel girdileriyle ürün fotoğrafçılığı oluşturmayı, bir alt grafiğe giriş yapmayı, bir düğümün baypasını kaldırmayı ve Nano Banana Pro kullanarak ortak düğümleri tanımayı öğrenin.",
+        "ar": "تعلم كيفية إنشاء تصوير منتج باستخدام مدخلات الصورة، وإدخال رسم فرعي، وإلغاء تجاوز عقدة، والتعرف على العقد الشريكة باستخدام Nano Banana Pro.",
+        "pt-BR": "Aprenda a criar uma fotografia de produto com entradas de imagem, entrar em um subgrafo, desfazer o bypass de um nó e conhecer os nós parceiros usando o Nano Banana Pro.",
+        "fa": "یاد بگیرید چگونه با ورودی‌های تصویر، عکاسی محصول ایجاد کنید، وارد یک زیرگراف شوید، دور زدن یک گره را لغو کنید و با استفاده از Nano Banana Pro با گره‌های شریک آشنا شوید."
+      },
+      "title": {
+        "en": "1.3 Starter - Product Photography",
+        "zh": "1.3 入门：产品摄影",
+        "zh-TW": "1.3 入門：產品攝影",
+        "ja": "1.3 スターター：商品写真",
+        "ko": "1.3 스타터: 제품 사진",
+        "es": "1.3 Inicio: Fotografía de producto",
+        "fr": "1.3 Débutant : Photo produit",
+        "ru": "1.3 Старта: Фотосъемка продукта",
+        "tr": "1.3 Başlangıç: Ürün fotoğrafçılığı",
+        "ar": "1.3 المبتدئ: تصوير المنتج",
+        "pt-BR": "1.3 Iniciante: Fotografia de produto",
+        "fa": "1.3 Starter - عکاسی محصول"
+      }
+    },
+    "gsc_creator_2_1": {
+      "description": {
+        "en": "Learn the diffusion basics using Z-Image-Turbo.",
+        "zh": "使用 Z-Image-Turbo 学习扩散基础知识。",
+        "zh-TW": "使用 Z-Image-Turbo 學習擴散基礎知識。",
+        "ja": "Z-Image-Turbo を使用して拡散の基礎を学ぶ。",
+        "ko": "Z-Image-Turbo를 사용하여 확산 기초를 배우세요.",
+        "es": "Aprende los fundamentos de la difusión con Z-Image-Turbo.",
+        "fr": "Apprenez les bases de la diffusion avec Z-Image-Turbo.",
+        "ru": "Изучите основы диффузии с помощью Z-Image-Turbo.",
+        "tr": "Z-Image-Turbo kullanarak difüzyon temellerini öğrenin.",
+        "ar": "تعلم أساسيات الانتشار باستخدام Z-Image-Turbo.",
+        "pt-BR": "Aprenda os fundamentos da difusão usando o Z-Image-Turbo.",
+        "fa": "مبانی انتشار را با استفاده از Z-Image-Turbo یاد بگیرید."
+      },
+      "title": {
+        "en": "2.1 Creator - Diffusion Basics",
+        "zh": "2.1 创作者 - 扩散基础",
+        "zh-TW": "2.1 創作者 - 擴散基礎",
+        "ja": "2.1 クリエイター - 拡散の基礎",
+        "ko": "2.1 크리에이터 - 확산 기초",
+        "es": "2.1 Creador - Fundamentos de Difusión",
+        "fr": "2.1 Créateur - Bases de la Diffusion",
+        "ru": "2.1 Создатель - Основы Диффузии",
+        "tr": "2.1 İçerik Üreticisi - Yayılım Temelleri",
+        "ar": "2.1 المنشئ - أساسيات الانتشار",
+        "pt-BR": "2.1 Criador - Fundamentos da Difusão",
+        "fa": "۲.۱ سازنده - مبانی انتشار"
+      }
+    },
+    "gsl_creator_2": {
+      "title": {
+        "en": "2.2 Creator - Image Editing",
+        "zh": "2.2 Creator - Image Editing",
+        "zh-TW": "2.2 Creator - Image Editing",
+        "ja": "2.2 Creator - Image Editing",
+        "ko": "2.2 Creator - Image Editing",
+        "es": "2.2 Creator - Image Editing",
+        "fr": "2.2 Creator - Image Editing",
+        "ru": "2.2 Creator - Image Editing",
+        "tr": "2.2 Creator - Image Editing",
+        "ar": "2.2 Creator - Image Editing",
+        "pt-BR": "2.2 Creator - Image Editing",
+        "fa": "2.2 Creator - ویرایش تصویر"
+      },
+      "description": {
+        "en": "Load an image, draw a mask over the area to edit, and input a prompt. Generate a new image where only the masked region is redrawn according to your prompt.",
+        "zh": "加载一张图像，在要编辑的区域上绘制遮罩，并输入提示词。生成一张新图像，其中只有遮罩区域会根据您的提示词重新绘制。",
+        "zh-TW": "載入一張圖像，在要編輯的區域上繪製遮罩，並輸入提示詞。產生一張新圖像，其中只有遮罩區域會根據您的提示詞重新繪製。",
+        "ja": "画像を読み込み、編集する領域にマスクを描画し、プロンプトを入力します。マスクされた領域のみがプロンプトに従って再描画された新しい画像を生成します。",
+        "ko": "이미지를 로드하고, 편집할 영역에 마스크를 그린 후 프롬프트를 입력하세요. 마스크된 영역만 프롬프트에 따라 다시 그려진 새 이미지를 생성합니다.",
+        "es": "Cargue una imagen, dibuje una máscara sobre el área a editar e ingrese un prompt. Genere una nueva imagen donde solo la región enmascarada se redibuje según su prompt.",
+        "fr": "Chargez une image, dessinez un masque sur la zone à modifier et saisissez un prompt. Générez une nouvelle image où seule la région masquée est redessinée selon votre prompt.",
+        "ru": "Загрузите изображение, нарисуйте маску на области для редактирования и введите промпт. Сгенерируйте новое изображение, в котором только замаскированная область будет перерисована в соответствии с вашим промптом.",
+        "tr": "Bir görsel yükleyin, düzenlenecek alanın üzerine bir maske çizin ve bir istem girin. Yalnızca maskelenmiş bölgenin isteminize göre yeniden çizildiği yeni bir görsel oluşturun.",
+        "ar": "قم بتحميل صورة، وارسم قناعًا فوق المنطقة المراد تحريرها، وأدخل موجهًا. قم بتوليد صورة جديدة حيث يتم إعادة رسم المنطقة المقنعة فقط وفقًا لموجهك.",
+        "pt-BR": "Carregue uma imagem, desenhe uma máscara sobre a área a ser editada e insira um prompt. Gere uma nova imagem onde apenas a região mascarada é redesenhada de acordo com seu prompt.",
+        "fa": "یک تصویر بارگذاری کنید، روی ناحیه مورد نظر برای ویرایش یک ماسک بکشید، و یک پرامپت وارد کنید. یک تصویر جدید تولید کنید که در آن فقط ناحیه ماسک‌شده مطابق با پرامپت شما دوباره ترسیم شود."
+      }
+    },
+    "gsc_creator_2_2": {
+      "title": {
+        "en": "2.2 Creator - Diffusion Guidance",
+        "zh": "2.2 创作者 - 扩散引导",
+        "zh-TW": "2.2 創作者 - 擴散引導",
+        "ja": "2.2 クリエイター - 拡散ガイダンス",
+        "ko": "2.2 크리에이터 - 확산 안내",
+        "es": "2.2 Creador - Guía de Difusión",
+        "fr": "2.2 Créateur - Guide de Diffusion",
+        "ru": "2.2 Создатель - Руководство по диффузии",
+        "tr": "2.2 İçerik Üreticisi - Yayılım Rehberi",
+        "ar": "2.2 المنشئ - إرشاد الانتشار",
+        "pt-BR": "2.2 Criador - Orientação de Difusão",
+        "fa": "۲.۲ سازنده - هدایت انتشار"
+      },
+      "description": {
+        "en": "Learn how to guide diffusion for precise image editing with inpainting and controlnet using Z Image Turbo.",
+        "zh": "了解如何使用 Z Image Turbo 通过 ControlNet 和局部重绘引导扩散，实现精确的图像编辑。",
+        "zh-TW": "瞭解如何使用 Z Image Turbo 透過 ControlNet 和區域性重繪引導擴散，實現精確的圖像編輯。",
+        "ja": "Z Image Turbo を使用して、ControlNet とインペイントによる拡散をガイドし、正確な画像編集を行う方法を学びます。",
+        "ko": "Z Image Turbo를 사용하여 ControlNet 및 인페인팅으로 확산을 안내하고 정밀한 이미지 편집을 수행하는 방법을 알아보세요.",
+        "es": "Aprenda a guiar la difusión para una edición precisa de imágenes con inpainting y ControlNet usando Z Image Turbo.",
+        "fr": "Apprenez à guider la diffusion pour une édition d'image précise avec inpainting et ControlNet à l'aide de Z Image Turbo.",
+        "ru": "Узнайте, как направлять диффузию для точного редактирования изображений с помощью инпейнтинга и ControlNet, используя Z Image Turbo.",
+        "tr": "Z Image Turbo kullanarak inpainting ve ControlNet ile hassas görsel düzenleme için difüzyonu nasıl yönlendireceğinizi öğrenin.",
+        "ar": "تعلم كيفية توجيه الانتشار لتحرير دقيق للصورة باستخدام إعادة الرسم الجزئي و ControlNet عبر Z Image Turbo.",
+        "pt-BR": "Aprenda a guiar a difusão para edição precisa de imagens com inpainting e ControlNet usando o Z Image Turbo.",
+        "fa": "نحوه هدایت انتشار برای ویرایش دقیق تصویر با ترمیم تصویر و ControlNet با استفاده از Z Image Turbo را بیاموزید."
+      }
+    },
+    "gsc_creator_2_3": {
+      "title": {
+        "en": "2.3 Creator: Image Upscale & Analysis",
+        "zh": "2.3 创作者：图像放大与分析",
+        "zh-TW": "2.3 創作者：圖像放大與分析",
+        "ja": "2.3 クリエイター：画像アップスケールと分析",
+        "ko": "2.3 크리에이터: 이미지 업스케일 및 분석",
+        "es": "2.3 Creador: Ampliación y análisis de imagen",
+        "fr": "2.3 Créateur : Agrandissement et analyse d'image",
+        "ru": "2.3 Создатель: Апскейл и анализ изображения",
+        "tr": "2.3 Yaratıcı: Görsel Büyütme ve Analiz",
+        "ar": "2.3 المُبدع: تكبير الصورة وتحليلها",
+        "pt-BR": "2.3 Criador: Ampliação e análise de imagem",
+        "fa": "2.3 خالق: بزرگ‌نمایی و تحلیل تصویر"
+      },
+      "description": {
+        "en": "Learn how to upscale an image and auto-generate a prompt using Z Image Turbo.",
+        "zh": "了解如何使用 Z Image Turbo 放大图像并自动生成提示词。",
+        "zh-TW": "瞭解如何使用 Z Image Turbo 放大圖像並自動產生提示詞。",
+        "ja": "Z Image Turbo を使用して画像をアップスケールし、プロンプトを自動生成する方法を学びます。",
+        "ko": "Z Image Turbo를 사용하여 이미지를 업스케일하고 프롬프트를 자동 생성하는 방법을 알아보세요.",
+        "es": "Aprenda cómo ampliar una imagen y generar un prompt automáticamente usando Z Image Turbo.",
+        "fr": "Apprenez à agrandir une image et à générer automatiquement un prompt à l'aide de Z Image Turbo.",
+        "ru": "Узнайте, как выполнить апскейл изображения и автоматически генерировать промпт с помощью Z Image Turbo.",
+        "tr": "Z Image Turbo kullanarak bir görseli büyütmeyi ve otomatik olarak istem oluşturmayı öğrenin.",
+        "ar": "تعلم كيفية تكبير صورة وتوليد موجه تلقائيًا باستخدام Z Image Turbo.",
+        "pt-BR": "Aprenda como ampliar uma imagem e gerar um prompt automaticamente usando o Z Image Turbo.",
+        "fa": "با استفاده از Z Image Turbo نحوه بزرگ‌نمایی یک تصویر و تولید خودکار پرامپت را بیاموزید."
+      }
+    },
+    "gsc_advanced_3_1": {
+      "title": {
+        "en": "3.1 Advanced:  Multi-Shot Video",
+        "zh": "3.1 高级：多镜头视频",
+        "zh-TW": "3.1 高階：多鏡頭影片",
+        "ja": "3.1 上級：マルチショット動画",
+        "ko": "3.1 고급: 멀티샷 비디오",
+        "es": "3.1 Avanzado: Video Multitoma",
+        "fr": "3.1 Avancé : Vidéo Multi-prise",
+        "ru": "3.1 Продвинутый: Мультикадровое видео",
+        "tr": "3.1 Gelişmiş: Çoklu Çekim Videosu",
+        "ar": "3.1 متقدم: فيديو متعدد اللقطات",
+        "pt-BR": "3.1 Avançado: Vídeo Multitomada",
+        "fa": "3.1 پیشرفته: ویدیوی چند نما"
+      },
+      "description": {
+        "en": "Learn how to create a UGC video with your character and product in app mode.",
+        "zh": "了解如何在应用模式下使用您的角色和产品创建UGC视频。",
+        "zh-TW": "瞭解如何在應用模式下使用您的角色和產品建立UGC影片。",
+        "ja": "アプリモードでキャラクターと製品を使用してUGC動画を作成する方法を学びましょう。",
+        "ko": "앱 모드에서 캐릭터와 제품으로 UGC 동영상을 만드는 방법을 알아보세요.",
+        "es": "Aprende a crear un video UGC con tu personaje y producto en modo aplicación.",
+        "fr": "Apprenez à créer une vidéo UGC avec votre personnage et produit en mode application.",
+        "ru": "Узнайте, как создать UGC-видео с вашим персонажем и продуктом в режиме приложения.",
+        "tr": "Uygulama modunda karakteriniz ve ürününüzle bir UGC videosu oluşturmayı öğrenin.",
+        "ar": "تعلم كيفية إنشاء فيديو UGC باستخدام شخصيتك ومنتجك في وضع التطبيق.",
+        "pt-BR": "Aprenda a criar um vídeo UGC com seu personagem e produto no modo aplicativo.",
+        "fa": "یاد بگیرید چگونه یک ویدیوی UGC با شخصیت و محصول خود در حالت برنامه ایجاد کنید."
+      }
+    },
+    "gsc_advanced_3_2": {
+      "title": {
+        "en": "3.2 Advanced: Control Video Generation",
+        "zh": "3.2 高级：控制视频生成",
+        "zh-TW": "3.2 高階：控制影片產生",
+        "ja": "3.2 上級：ビデオ生成の制御",
+        "ko": "3.2 고급: 비디오 생성 제어",
+        "es": "3.2 Avanzado: Control de la generación de video",
+        "fr": "3.2 Avancé : Contrôle de la génération vidéo",
+        "ru": "3.2 Продвинутый уровень: Управление созданием видео",
+        "tr": "3.2 Gelişmiş: Video Oluşturma Kontrolü",
+        "ar": "3.2 متقدم: التحكم في إنشاء الفيديو",
+        "pt-BR": "3.2 Avançado: Controle da Geração de Vídeo",
+        "fa": "3.2 پیشرفته: کنترل تولید ویدیو"
+      },
+      "description": {
+        "en": "Learn how to control a video with Pose Estimation and Wan Animate.",
+        "zh": "了解如何使用姿态估计和Wan万相动画控制视频。",
+        "zh-TW": "瞭解如何使用姿態估計和Wan萬相動畫控制影片。",
+        "ja": "ポーズ推定とWan Animateを使用してビデオを制御する方法を学びます。",
+        "ko": "포즈 추정과 Wan 애니메이션를 사용하여 비디오를 제어하는 방법을 알아보세요.",
+        "es": "Aprenda a controlar un VÍDEO con Pose Estimation y Wan Animate.",
+        "fr": "Apprenez à contrôler une Vidéo avec Pose Estimation et Wan Animate.",
+        "ru": "Узнайте, как управлять Видео с помощью Pose Estimation и Wan Animate.",
+        "tr": "Poz Tahmini ve Wan Canlandır ile bir VİDEO'yu nasıl kontrol edeceğinizi öğrenin.",
+        "ar": "تعلم كيفية التحكم في فيديو باستخدام تقدير الوضعية ووان أنيميت.",
+        "pt-BR": "Aprenda a controlar um Vídeo com Pose Estimation e Wan Animate.",
+        "fa": "یاد بگیرید چگونه یک ویدیو را با تخمین حالت و وان انیمیت کنترل کنید."
+      }
+    },
+    "01_get_started_text_to_image": {
+      "description": {
+        "en": "Generate images from text prompts using the Z-Image-Turbo model.",
+        "zh": "使用 z-image-turbo 模型根据文本提示生成图像",
+        "zh-TW": "使用 z-image-turbo 模型根據文字提示產生圖像",
+        "ja": "z-image-turboモデルを使ってテキストプロンプトから画像を生成します",
+        "ko": "z-image-turbo 모델로 텍스트 프롬프트에서 이미지를 생성합니다",
+        "es": "Genera imágenes a partir de indicaciones de texto usando el modelo z-image-turbo",
+        "fr": "Générez des images à partir d'invites textuelles avec le modèle z-image-turbo",
+        "ru": "Создавайте изображения по текстовым подсказкам с помощью модели z-image-turbo",
+        "tr": "z-image-turbo modeliyle metin istemlerinden görseller oluşturun",
+        "ar": "أنشئ صورًا من التعليمات النصية باستخدام نموذج z-image-turbo",
+        "pt-BR": "Gere imagens a partir de prompts de texto usando o modelo Z-Image-Turbo.",
+        "fa": "تولید تصاویر از پرامپت‌های متنی با استفاده از مدل Z-Image-Turbo."
+      },
+      "title": {
+        "en": "Text to Image",
+        "zh": "文生图",
+        "zh-TW": "文生圖",
+        "ja": "テキストから画像へ",
+        "ko": "텍스트 기반 이미지 생성",
+        "es": "texto a imagen",
+        "fr": "texte vers image",
+        "ru": "текст в изображение",
+        "tr": "metinden görüntü",
+        "ar": "نص إلى صورة",
+        "pt-BR": "texto para imagem",
+        "fa": "متن به تصویر"
+      }
+    },
+    "02_qwen_Image_edit_subgraphed": {
+      "description": {
+        "en": "Edit your images with Qwen-Image-Edit, the latest OSS model",
+        "zh": "使用 Qwen-Image-Edit 编辑你的图片",
+        "zh-TW": "使用 Qwen-Image-Edit 編輯你的圖片",
+        "ja": "Qwen-Image-Edit で画像を編集しましょう",
+        "ko": "Qwen-Image-Edit로 이미지를 편집하세요",
+        "es": "Edita tus imágenes con Qwen-Image-Edit",
+        "fr": "Éditez vos images avec Qwen-Image-Edit",
+        "ru": "Редактируйте свои изображения с помощью Qwen-Image-Edit",
+        "tr": "Qwen-Image-Edit ile görsellerinizi düzenleyin",
+        "ar": "حرر صورك باستخدام Qwen-Image-Edit",
+        "pt-BR": "Edite suas imagens com Qwen-Image-Edit, o modelo OSS mais recente",
+        "fa": "تصاویر خود را با Qwen-Image-Edit، جدیدترین مدل OSS ویرایش کنید"
+      },
+      "title": {
+        "en": "Image Editing",
+        "zh": "图像编辑",
+        "zh-TW": "圖像編輯",
+        "ja": "画像編集",
+        "ko": "이미지 편집",
+        "es": "Edición de imágenes",
+        "fr": "Édition d'image",
+        "ru": "Редактирование изображений",
+        "tr": "Görüntü Düzenleme",
+        "ar": "تحرير الصور",
+        "pt-BR": "Edição de Imagem",
+        "fa": "ویرایش تصویر"
+      }
+    },
+    "03_video_wan2_2_14B_i2v_subgraphed": {
+      "description": {
+        "en": "Generate videos from an input image using Wan2.2 14B",
+        "zh": "使用Wan2.2 14B从输入图像生成视频",
+        "zh-TW": "使用Wan2.2 14B從輸入圖像產生影片",
+        "ja": "Wan2.2 14Bを使用して入力画像から動画を生成",
+        "ko": "Wan2.2 14B를 사용하여 입력 이미지에서 비디오 생성",
+        "es": "Generar videos a partir de una imagen de entrada usando Wan2.2 14B",
+        "fr": "Générer des vidéos à partir d'une image d'entrée en utilisant Wan2.2 14B",
+        "ru": "Генерировать видео из входного изображения с помощью Wan2.2 14B",
+        "tr": "Wan2.2 14B kullanarak bir giriş görüntüsünden videolar oluşturun",
+        "ar": "توليد فيديوهات من صورة الإدخال باستخدام Wan2.2 14B",
+        "pt-BR": "Gerar vídeos a partir de uma imagem de entrada usando Wan2.2 14B",
+        "fa": "تولید ویدیو از یک تصویر ورودی با استفاده از Wan2.2 14B"
+      },
+      "title": {
+        "en": "Image to Video",
+        "zh": "图生视频",
+        "zh-TW": "圖生影片",
+        "ja": "画像から動画へ",
+        "ko": "이미지 기반 비디오 생성",
+        "es": "imagen a vídeo",
+        "fr": "image vers vidéo",
+        "ru": "изображение в видео",
+        "tr": "görüntüden video",
+        "ar": "صورة إلى فيديو",
+        "pt-BR": "imagem para vídeo",
+        "fa": "تصویر به ویدئو"
+      }
+    },
+    "04_hunyuan_3d_2.1_subgraphed": {
+      "description": {
+        "en": "Generate 3D models from single images using Hunyuan3D 2.1.",
+        "zh": "使用 Hunyuan3D 2.1 从单张图片生成 3D 模型。",
+        "zh-TW": "使用 Hunyuan3D 2.1 從單張圖片產生 3D 模型。",
+        "ja": "Hunyuan3D 2.0を使って1枚の画像から3Dモデルを生成します。",
+        "ko": "Hunyuan3D 2.0을 사용하여 단일 이미지에서 3D 모델을 생성합니다.",
+        "es": "Genera modelos 3D a partir de imágenes únicas usando Hunyuan3D 2.0.",
+        "fr": "Générez des modèles 3D à partir d'une seule image avec Hunyuan3D 2.0.",
+        "ru": "Создание 3D-моделей из одиночных изображений с помощью Hunyuan3D 2.0.",
+        "tr": "Tekil görsellerden Hunyuan3D 2.1 ile 3D modeller oluşturun.",
+        "ar": "أنشئ نماذج ثلاثية الأبعاد من صورة واحدة باستخدام Hunyuan3D 2.1.",
+        "pt-BR": "Gere modelos 3D a partir de imagens únicas usando Hunyuan3D 2.1.",
+        "fa": "مدل‌های سه‌بعدی را از تصاویر تکی با استفاده از Hunyuan3D 2.1 تولید کنید."
+      },
+      "title": {
+        "en": "Image to 3D",
+        "zh": "图生3D",
+        "zh-TW": "圖生3D",
+        "ja": "画像から3D",
+        "ko": "이미지 기반 3D 생성",
+        "es": "imagen a 3D",
+        "fr": "image vers 3D",
+        "ru": "изображение в 3D",
+        "tr": "görüntüden 3D",
+        "ar": "صورة إلى ثلاثي الأبعاد",
+        "pt-BR": "imagem para 3D",
+        "fa": "تصویر به سه‌بعدی"
+      }
+    },
+    "05_audio_ace_step_1_t2a_song_subgraphed": {
+      "description": {
+        "en": "Generate songs from text prompts using ACE-Step v1",
+        "zh": "使用ACE-Step v1根据文本提示生成音频",
+        "zh-TW": "使用ACE-Step v1根據文字提示產生音訊",
+        "ja": "ACE-Step v1 を使ってテキストプロンプトからオーディオを生成する",
+        "ko": "ACE-Step v1로 텍스트 프롬프트에서 오디오 생성",
+        "es": "Genera audio a partir de indicaciones de texto usando ACE-Step v1",
+        "fr": "Générez de l'audio à partir d'invites textuelles avec ACE-Step v1",
+        "ru": "Генерируйте аудио по текстовым подсказкам с помощью ACE-Step v1",
+        "tr": "Yazılı isteklere göre ACE-Step v1 kullanarak ses oluşturun",
+        "ar": "إنشاء ملفات صوتية من مطالبات نصية باستخدام ACE-Step v1",
+        "pt-BR": "Gere canções a partir de prompts de texto usando ACE-Step v1",
+        "fa": "آهنگ‌ها را از راهنمای متنی با استفاده از ACE-Step v1 تولید کنید"
+      },
+      "title": {
+        "en": "Text to Song",
+        "zh": "文生音频",
+        "zh-TW": "文生音訊",
+        "ja": "テキストからオーディオへ",
+        "ko": "텍스트→오디오",
+        "es": "Texto a audio",
+        "fr": "Texte en audio",
+        "ru": "Текст в аудио",
+        "tr": "Metinden Sese",
+        "ar": "تحويل نص إلى صوت",
+        "pt-BR": "Texto para Canção",
+        "fa": "متن به آهنگ"
+      }
+    },
+    "default": {
+      "description": {
+        "en": "Generate images from text prompts.",
+        "zh": "通过文本提示生成图像。",
+        "zh-TW": "透過文字提示產生圖像。",
+        "ja": "テキストプロンプトから画像を生成します。",
+        "ko": "텍스트 프롬프트에서 이미지를 생성합니다.",
+        "es": "Generar imágenes a partir de indicaciones de texto.",
+        "fr": "Générer des images à partir de prompts textuels.",
+        "ru": "Генерация изображений по текстовым запросам.",
+        "tr": "Metin istemlerinden görüntüler oluşturun.",
+        "ar": "إنشاء صور من مطالبات نصية.",
+        "pt-BR": "Gere imagens a partir de prompts de texto.",
+        "fa": "تولید تصاویر از توضیحات متنی."
+      },
+      "title": {
+        "en": "Image Generation",
+        "zh": "图像生成",
+        "zh-TW": "圖像產生",
+        "ja": "画像生成",
+        "ko": "이미지 생성",
+        "es": "Generación de imágenes",
+        "fr": "Génération d'images",
+        "ru": "Генерация изображений",
+        "tr": "Görüntü Oluşturma",
+        "ar": "توليد الصور",
+        "pt-BR": "Geração de Imagem",
+        "fa": "تولید تصویر"
+      }
+    },
+    "api_ltxv_image_to_video": {
+      "description": {
+        "en": "Transform static images into dynamic videos with LTX-2 Pro. Generate cinematic video sequences with natural motion, synchronized audio, and support for up to 4K resolution at 50fps.",
+        "zh": "使用 LTX-2 Pro 将静态图像转为动态视频，可生成运动自然、带同步音频的电影级视频，最高支持 4K@50fps。",
+        "zh-TW": "使用 LTX-2 Pro 將靜態圖像轉為動態影片，可產生運動自然、帶同步音訊的電影級影片，最高支援 4K@50fps。",
+        "ja": "LTX-2 Pro を使って静止画像をダイナミックな動画に変換します。自然な動きと同期オーディオ、最大4K解像度50fps対応のシネマティック動画を生成できます。",
+        "ko": "LTX-2 Pro로 정적인 이미지를 생동감 있는 영상으로 변환하세요. 자연스러운 모션과 동기화된 오디오, 최대 4K 50fps를 지원하는 시네마틱 비디오 시퀀스를 생성할 수 있습니다.",
+        "es": "Transforma imágenes estáticas en videos dinámicos con LTX-2 Pro. Genera secuencias cinematográficas con movimiento natural, audio sincronizado y soporte de hasta 4K y 50fps.",
+        "fr": "Transformez des images statiques en vidéos dynamiques avec LTX-2 Pro. Générez des séquences cinématographiques avec mouvement naturel, audio synchronisé et prise en charge jusqu'à 4K à 50 ips.",
+        "ru": "Преобразуйте статичные изображения в динамичные видео с помощью LTX-2 Pro. Создавайте кинематографические видеоролики с естественным движением, синхронизированным звуком и поддержкой до 4K при 50 к/с.",
+        "tr": "LTX-2 Pro ile durağan görselleri dinamik videolara dönüştürün. Doğal hareket, senkronize ses ve 4K 50fps'ye kadar destekle sinematik video dizileri oluşturun.",
+        "ar": "حوّل الصور الثابتة إلى مقاطع فيديو ديناميكية باستخدام LTX-2 Pro. أنشئ تسلسلات فيديو سينمائية بحركة طبيعية وصوت متزامن ودعم حتى دقة 4K بمعدل 50 إطارًا في الثانية.",
+        "pt-BR": "Transforme imagens estáticas em vídeos dinâmicos com LTX-2 Pro. Gere sequências de vídeo cinematográficas com movimento natural, áudio sincronizado e suporte para até resolução 4K a 50fps.",
+        "fa": "تصاویر ثابت را با LTX-2 Pro به ویدیوهای پویا تبدیل کنید. دنباله‌های ویدیویی سینمایی با حرکت طبیعی، صدای هماهنگ و پشتیبانی از رزولوشن تا 4K با 50 فریم در ثانیه تولید کنید."
+      },
+      "title": {
+        "en": "LTX-2: Image to Video",
+        "zh": "LTX-2：图生视频",
+        "zh-TW": "LTX-2：圖生影片",
+        "ja": "LTX-2: 画像から動画へ",
+        "ko": "LTX-2: 이미지 기반 비디오 생성",
+        "es": "LTX-2: imagen a vídeo",
+        "fr": "LTX-2: image vers vidéo",
+        "ru": "LTX-2: изображение в видео",
+        "tr": "LTX-2: görüntüden video",
+        "ar": "LTX-2: صورة إلى فيديو",
+        "pt-BR": "LTX-2: imagem para vídeo",
+        "fa": "LTX-2: تصویر به ویدئو"
+      }
+    },
+    "api_ltxv_text_to_video": {
+      "description": {
+        "en": "Generate high-quality videos from text prompts using Lightricks LTX-2 with synchronized audio. Supports up to 4K resolution at 50fps with Fast, Pro, and Ultra modes for various production needs.",
+        "zh": "使用 Lightricks LTX-2 根据文本提示生成带同步音频的高质量视频，最高支持 4K、50fps，提供快速、专业、超清等多种模式。",
+        "zh-TW": "使用 Lightricks LTX-2 根據文字提示產生帶同步音訊的高品質影片，最高支援 4K、50fps，提供快速、專業、超清等多種模式。",
+        "ja": "Lightricks LTX-2と同期オーディオを使い、テキストプロンプトから高品質な動画を生成します。最大4K解像度・50fps対応で、ファスト・プロ・ウルトラ各モードにより様々な制作ニーズに応えます。",
+        "ko": "Lightricks LTX-2와 동기화된 오디오를 사용하여 텍스트 프롬프트로 고품질 영상을 생성합니다. Fast, Pro, Ultra 모드로 다양한 제작 요구에 맞춰 최대 4K 해상도, 50fps를 지원합니다.",
+        "es": "Genera vídeos de alta calidad a partir de indicaciones de texto usando Lightricks LTX-2 con audio sincronizado. Soporta hasta 4K de resolución a 50fps con modos Rápido, Pro y Ultra para diversas necesidades de producción.",
+        "fr": "Générez des vidéos de haute qualité à partir de suggestions textuelles avec Lightricks LTX-2 et audio synchronisé. Prise en charge jusqu'à 4K à 50fps avec les modes Rapide, Pro et Ultra pour divers besoins de production.",
+        "ru": "Создавайте высококачественные видео по текстовым подсказкам с использованием Lightricks LTX-2 и синхронизированного аудио. Поддерживается до 4K при 50 кадрах/с с режимами Fast, Pro и Ultra для различных производственных задач.",
+        "tr": "Lightricks LTX-2 ve senkronize ses kullanarak metin girdilerinden yüksek kaliteli videolar oluşturun. Farklı prodüksiyon ihtiyaçlarına yönelik Hızlı, Pro ve Ultra modlarıyla 4K çözünürlükte ve 50fps'ye kadar destekler.",
+        "ar": "أنشئ مقاطع فيديو عالية الجودة من مطالبات نصية باستخدام Lightricks LTX-2 مع صوت متزامن. يدعم دقة تصل إلى 4K بمعدل 50 إطارًا في الثانية مع أوضاع سريع، احترافي وفائق لتلبية مختلف احتياجات الإنتاج.",
+        "pt-BR": "Gere vídeos de alta qualidade a partir de prompts de texto usando Lightricks LTX-2 com áudio sincronizado. Suporta até resolução 4K a 50fps com modos Fast, Pro e Ultra para várias necessidades de produção.",
+        "fa": "با استفاده از Lightricks LTX-2 و صدای هماهنگ، ویدیوهای باکیفیت از متن تولید کنید. پشتیبانی از وضوح تا 4K با 50 فریم در ثانیه در حالت‌های Fast، Pro و Ultra برای نیازهای مختلف تولید."
+      },
+      "title": {
+        "en": "LTX-2: Text to Video",
+        "zh": "LTX-2: 文生视频",
+        "zh-TW": "LTX-2: 文生影片",
+        "ja": "LTX-2: テキストから動画へ",
+        "ko": "LTX-2: 텍스트 기반 비디오 생성",
+        "es": "LTX-2: Texto a vídeo",
+        "fr": "LTX-2: Texte vers vidéo",
+        "ru": "LTX-2: Текст в видео",
+        "tr": "LTX-2: Metinden video",
+        "ar": "LTX-2: نص إلى فيديو",
+        "pt-BR": "LTX-2: Texto para vídeo",
+        "fa": "LTX-2: متن به ویدئو"
+      }
+    },
+    "api_kling_avatar2": {
+      "title": {
+        "en": "Kling: Avatar 2.0",
+        "zh": "Kling：Avatar 2.0",
+        "zh-TW": "Kling：Avatar 2.0",
+        "ja": "Kling：Avatar 2.0",
+        "ko": "Kling：Avatar 2.0",
+        "es": "Kling: Avatar 2.0",
+        "fr": "Kling : Avatar 2.0",
+        "ru": "Kling: Avatar 2.0",
+        "tr": "Kling: Avatar 2.0",
+        "ar": "Kling: Avatar 2.0",
+        "pt-BR": "Kling: Avatar 2.0",
+        "fa": "Kling: آواتار 2.0"
+      },
+      "description": {
+        "en": "Upload a portrait and an audio file to generate a talking avatar video with synchronized lip movements and natural facial expressions.",
+        "zh": "上传一张肖像和一个音频文件，生成同步唇形和自然面部表情的说话头像视频。",
+        "zh-TW": "上傳一張肖像和一個音訊檔案，產生同步唇形和自然面部表情的說話頭像影片。",
+        "ja": "肖像と音声ファイルをアップロードして、同期した口の動きと自然な表情を持つ話すアバター動画を生成します。",
+        "ko": "초상화와 오디오 파일을 업로드하여 동기화된 입술 움직임과 자연스러운 표정을 가진 말하는 아바타 영상을 생성하세요.",
+        "es": "Sube un retrato y un archivo de audio para generar un video de avatar parlante con movimientos de labios sincronizados y expresiones faciales naturales.",
+        "fr": "Téléchargez un portrait et un fichier audio pour générer une vidéo d'avatar parlant avec des mouvements de lèvres synchronisés et des expressions faciales naturelles.",
+        "ru": "Загрузите портрет и аудиофайл, чтобы создать видео с говорящим аватаром с синхронизированными движениями губ и естественной мимикой.",
+        "tr": "Senkronize dudak hareketleri ve doğal yüz ifadeleriyle konuşan bir avatar videosu oluşturmak için bir portre ve bir ses dosyası yükleyin.",
+        "ar": "قم بتحميل صورة شخصية وملف صوتي لإنشاء فيديو لأفاتار يتحدث بحركات شفاه متزامنة وتعبيرات وجه طبيعية.",
+        "pt-BR": "Faça upload de um retrato e um arquivo de áudio para gerar um vídeo de avatar falante com movimentos labiais sincronizados e expressões faciais naturais.",
+        "fa": "یک پرتره و یک فایل صوتی آپلود کنید تا یک ویدیوی آواتار سخنگو با حرکات لب هماهنگ و حالات چهره طبیعی تولید شود."
+      }
+    },
+    "api_veo2_i2v": {
+      "description": {
+        "en": "Generate videos from images using Google Veo2 API.",
+        "zh": "使用Google Veo2 API从图像生成视频。",
+        "zh-TW": "使用Google Veo2 API從圖像產生影片。",
+        "ja": "Google Veo2 APIを使用して、画像からビデオを生成します。",
+        "ko": "Google Veo2 API를 사용하여 이미지에서 비디오를 생성합니다.",
+        "es": "Generar videos a partir de imágenes usando la API de Google Veo2.",
+        "ru": "Генерация видео из изображений с использованием API Google Veo2.",
+        "tr": "Google Veo2 API kullanarak görüntülerden videolar oluşturun.",
+        "ar": "توليد فيديوهات من صور باستخدام واجهة Google Veo2.",
+        "pt-BR": "Gere vídeos a partir de imagens usando a API Google Veo2.",
+        "fr": "Générer des vidéos à partir d'images à l'aide de l'API Google Veo2.",
+        "fa": "تولید ویدیو از تصاویر با استفاده از API Google Veo2."
+      },
+      "title": {
+        "en": "Veo2: Image to Video",
+        "zh": "Veo2: 图生视频",
+        "zh-TW": "Veo2: 圖生影片",
+        "ja": "Veo2: 画像から動画へ",
+        "ko": "Veo2: 이미지 기반 비디오 생성",
+        "es": "Veo2: imagen a vídeo",
+        "fr": "Veo2: image vers vidéo",
+        "ru": "Veo2: изображение в видео",
+        "tr": "Veo2: görüntüden video",
+        "ar": "Veo2: صورة إلى فيديو",
+        "pt-BR": "Veo2: imagem para vídeo",
+        "fa": "Veo2: تصویر به ویدئو"
+      }
+    },
+    "api_veo3": {
+      "description": {
+        "en": "Generate high-quality 8-second videos from text prompts or images using Google's advanced Veo 3 API. Features audio generation, prompt enhancement, and dual model options for speed or quality.",
+        "zh": "使用Google先进的Veo 3 API，从文本提示词或图像生成高质量8秒视频。支持音频生成、提示词增强以及速度或质量双模型选项。",
+        "zh-TW": "使用Google先進的Veo 3 API，從文字提示詞或圖像產生高品質8秒影片。支援音訊產生、提示詞增強以及速度或品質雙模型選項。",
+        "ja": "Googleの高度なVeo 3 APIを使用して、テキストプロンプトまたは画像から高品質の8秒動画を生成します。オーディオ生成、プロンプト強化、速度または品質のためのデュアルモデルオプションを備えています。",
+        "ko": "Google의 고급 Veo 3 API를 사용하여 텍스트 프롬프트 또는 이미지에서 고품질 8초 비디오를 생성합니다. 오디오 생성, 프롬프트 향상, 속도 또는 품질을 위한 이중 모델 옵션을 제공합니다.",
+        "es": "Genere videos de alta calidad de 8 segundos a partir de prompts de texto o imágenes utilizando la avanzada API Veo 3 de Google. Incluye generación de audio, mejora de prompts y opciones de modelo dual para velocidad o calidad.",
+        "ru": "Генерируйте высококачественные 8-секундные видео из текстовых промптов или изображений с помощью продвинутого API Veo 3 от Google. Включает генерацию аудио, улучшение промптов и двойные опции модели для скорости или качества.",
+        "tr": "Google'ın gelişmiş Veo 3 API'sini kullanarak metin istemlerinden veya görsellerden yüksek kaliteli 8 saniyelik videolar oluşturun. Ses oluşturma, istem geliştirme ve hız veya kalite için çift model seçenekleri sunar.",
+        "ar": "توليد فيديوهات عالية الجودة مدتها 8 ثوانٍ من موجهات النص أو الصور باستخدام API Veo 3 المتقدم من Google. يتضمن توليد الصوت، وتحسين الموجه، وخيارات نموذج مزدوج للسرعة أو الجودة.",
+        "pt-BR": "Gere vídeos de alta qualidade de 8 segundos a partir de prompts de texto ou imagens usando a API Veo 3 avançada do Google. Inclui geração de áudio, aprimoramento de prompts e opções de modelo duplo para velocidade ou qualidade.",
+        "fr": "Générez des vidéos de haute qualité de 8 secondes à partir de prompts textuels ou d'images à l'aide de l'API Veo 3 avancée de Google. Comprend la génération audio, l'amélioration des prompts et des options de modèle double pour la vitesse ou la qualité.",
+        "fa": "با استفاده از API پیشرفته Veo 3 گوگل، ویدیوهای 8 ثانیه‌ای با کیفیت بالا از پرامپت‌های متنی یا تصاویر تولید کنید. دارای قابلیت تولید صوت، بهبود پرامپت و گزینه‌های مدل دوگانه برای سرعت یا کیفیت."
+      },
+      "title": {
+        "en": "Veo3: Image to Video",
+        "zh": "Veo3：图生视频",
+        "zh-TW": "Veo3：圖生影片",
+        "ja": "Veo3：画像から動画へ",
+        "ko": "Veo3: 이미지 기반 비디오 생성",
+        "es": "Veo3: imagen a vídeo",
+        "fr": "Veo3 : image vers vidéo",
+        "ru": "Veo3: изображение в видео",
+        "tr": "Veo3: görüntüden video",
+        "ar": "Veo3: صورة إلى فيديو",
+        "pt-BR": "Veo3: imagem para vídeo",
+        "fa": "Veo3: تصویر به ویدئو"
+      }
+    },
+    "api_openai_dall_e_2_inpaint": {
+      "description": {
+        "en": "Edit images using inpainting with OpenAI Dall-E 2 API.",
+        "zh": "使用OpenAI Dall-E 2 API通过局部重绘编辑图像。",
+        "zh-TW": "使用 OpenAI Dall-E 2 API 透過局部重繪來編輯圖像。",
+        "ja": "OpenAI Dall-E 2 APIを使用してインペイントで画像を編集します。",
+        "ko": "OpenAI Dall-E 2 API를 사용하여 인페인팅으로 이미지를 편집합니다.",
+        "es": "Edite imágenes usando inpainting con la API de OpenAI Dall-E 2.",
+        "fr": "Modifiez des images en utilisant l'inpainting avec l'API OpenAI Dall-E 2.",
+        "ru": "Редактируйте изображения с помощью инпейнтинга через API OpenAI Dall-E 2.",
+        "tr": "OpenAI Dall-E 2 API'sini kullanarak inpainting ile görselleri düzenleyin.",
+        "ar": "تحرير الصور باستخدام إعادة رسم جزئي عبر API OpenAI Dall-E 2.",
+        "pt-BR": "Edite imagens usando inpainting com a API OpenAI Dall-E 2.",
+        "fa": "ویرایش تصاویر با استفاده از ترمیم تصویر با API OpenAI Dall-E 2."
+      },
+      "title": {
+        "en": "OpenAI: Dall-E 2 Inpaint",
+        "zh": "OpenAI：Dall-E 2修复",
+        "zh-TW": "OpenAI：Dall-E 2修復",
+        "ja": "OpenAI: Dall-E 2インペイント",
+        "ko": "OpenAI: Dall-E 2 인페인트",
+        "es": "OpenAI: Inpaint Dall-E 2",
+        "fr": "OpenAI: Dall-E 2 Inpainting",
+        "ru": "OpenAI: Dall-E 2 Инпейнтинг",
+        "tr": "OpenAI: Dall-E 2 İçe Inpainting",
+        "ar": "OpenAI: Dall-E 2 إعادة رسم داخلي",
+        "pt-BR": "OpenAI: Dall-E 2 Inpaint",
+        "fa": "OpenAI: Dall-E 2 Inpaint"
+      }
+    },
+    "api_openai_dall_e_2_t2i": {
+      "description": {
+        "en": "Generate images from text prompts using OpenAI Dall-E 2 API.",
+        "zh": "使用OpenAI Dall-E 2 API从文本提示生成图像。",
+        "zh-TW": "使用OpenAI Dall-E 2 API從文字提示產生圖像。",
+        "ja": "OpenAI Dall-E 2 APIを使用して、テキストプロンプトから画像を生成します。",
+        "ko": "OpenAI Dall-E 2 API를 사용하여 텍스트 프롬프트에서 이미지를 생성합니다.",
+        "es": "Generar imágenes a partir de indicaciones de texto usando la API de OpenAI Dall-E 2.",
+        "fr": "Générer des images à partir de prompts textuels en utilisant l'API OpenAI Dall-E 2.",
+        "ru": "Генерация изображений по текстовым запросам с использованием API OpenAI Dall-E 2.",
+        "tr": "OpenAI Dall-E 2 API kullanarak metin istemlerinden görüntü oluşturun.",
+        "ar": "توليد صور من مطالبات نصية باستخدام واجهة OpenAI Dall-E 2.",
+        "pt-BR": "Gere imagens a partir de prompts de texto usando a API OpenAI Dall-E 2.",
+        "fa": "تولید تصاویر از توضیحات متنی با استفاده از API OpenAI Dall-E 2."
+      },
+      "title": {
+        "en": "OpenAI: Dall-E 2 Text to Image",
+        "zh": "OpenAI: Dall-E 2 文生图",
+        "zh-TW": "OpenAI: Dall-E 2 文生圖",
+        "ja": "OpenAI: Dall-E 2 テキストから画像へ",
+        "ko": "OpenAI: Dall-E 2 텍스트 기반 이미지 생성",
+        "es": "OpenAI: Dall-E 2 texto a imagen",
+        "fr": "OpenAI: Dall-E 2 texte vers image",
+        "ru": "OpenAI: Dall-E 2 текст в изображение",
+        "tr": "OpenAI: Dall-E 2 metinden görüntü",
+        "ar": "OpenAI: Dall-E 2 نص إلى صورة",
+        "pt-BR": "OpenAI: Dall-E 2 texto para imagem",
+        "fa": "OpenAI: Dall-E 2 متن به تصویر"
+      }
+    },
+    "api_openai_dall_e_3_t2i": {
+      "description": {
+        "en": "Generate images from text prompts using OpenAI Dall-E 3 API.",
+        "zh": "使用OpenAI Dall-E 3 API从文本提示生成图像。",
+        "zh-TW": "使用OpenAI Dall-E 3 API從文字提示產生圖像。",
+        "ja": "OpenAI Dall-E 3 APIを使用して、テキストプロンプトから画像を生成します。",
+        "ko": "OpenAI Dall-E 3 API를 사용하여 텍스트 프롬프트에서 이미지를 생성합니다.",
+        "es": "Generar imágenes a partir de indicaciones de texto usando la API de OpenAI Dall-E 3.",
+        "fr": "Générer des images à partir de prompts textuels en utilisant l'API OpenAI Dall-E 3.",
+        "ru": "Генерация изображений по текстовым запросам с использованием API OpenAI Dall-E 3.",
+        "tr": "OpenAI Dall-E 3 API kullanarak metin istemlerinden görüntü oluşturun.",
+        "ar": "توليد صور من مطالبات نصية باستخدام واجهة OpenAI Dall-E 3.",
+        "pt-BR": "Gere imagens a partir de prompts de texto usando a API OpenAI Dall-E 3.",
+        "fa": "تولید تصاویر از پرامپت‌های متنی با استفاده از API OpenAI Dall-E 3."
+      },
+      "title": {
+        "en": "OpenAI: Dall-E 3 Text to Image",
+        "zh": "OpenAI: Dall-E 3 文生图",
+        "zh-TW": "OpenAI: Dall-E 3 文生圖",
+        "ja": "OpenAI: Dall-E 3 テキストから画像へ",
+        "ko": "OpenAI: Dall-E 3 텍스트 기반 이미지 생성",
+        "es": "OpenAI: Dall-E 3 texto a imagen",
+        "fr": "OpenAI: Dall-E 3 texte vers image",
+        "ru": "OpenAI: Dall-E 3 текст в изображение",
+        "tr": "OpenAI: Dall-E 3 metinden görüntü",
+        "ar": "OpenAI: Dall-E 3 نص إلى صورة",
+        "pt-BR": "OpenAI: Dall-E 3 texto para imagem",
+        "fa": "OpenAI: Dall-E 3 متن به تصویر"
+      }
+    },
+    "api_luma_i2v": {
+      "description": {
+        "en": "Take static images and instantly create magical high quality animations.",
+        "zh": "获取静态图像并立即创建神奇的高质量动画。",
+        "zh-TW": "獲取靜態圖像並立即建立神奇的高品質動畫。",
+        "ja": "静止画像を取り込み、即座に魔法のような高品質なアニメーションを作成します。",
+        "ko": "정적 이미지를 가져와 즉시 마법 같은 고품질 애니메이션을 생성합니다.",
+        "es": "Tomar imágenes estáticas e instantáneamente crear animaciones mágicas de alta calidad.",
+        "ru": "Превращение статических изображений в магические анимации высокого качества.",
+        "tr": "Statik görüntüleri alın ve anında sihirli yüksek kaliteli animasyonlar oluşturun.",
+        "ar": "أخذ الصور الثابتة وإنشاء رسوم متحركة عالية الجودة سحرية على الفور.",
+        "pt-BR": "Pegue imagens estáticas e crie instantaneamente animações mágicas de alta qualidade.",
+        "fr": "Transformez des images statiques en animations magiques de haute qualité, instantanément.",
+        "fa": "تصاویر ثابت را بگیرید و فوراً انیمیشن‌های جادویی با کیفیت بالا ایجاد کنید."
+      },
+      "title": {
+        "en": "Luma: Image to Video",
+        "zh": "Luma: 图生视频",
+        "zh-TW": "Luma: 圖生影片",
+        "ja": "Luma: 画像から動画へ",
+        "ko": "Luma: 이미지 기반 비디오 생성",
+        "es": "Luma: imagen a vídeo",
+        "fr": "Luma: image vers vidéo",
+        "ru": "Luma: изображение в видео",
+        "tr": "Luma: görüntüden video",
+        "ar": "Luma: صورة إلى فيديو",
+        "pt-BR": "Luma: imagem para vídeo",
+        "fa": "Luma: تصویر به ویدئو"
+      }
+    },
+    "api_luma_t2v": {
+      "description": {
+        "en": "High-quality videos can be generated using simple prompts.",
+        "zh": "可以使用简单的提示生成高质量视频。",
+        "zh-TW": "可以使用簡單的提示產生高品質影片。",
+        "ja": "シンプルなプロンプトで高品質なビデオを生成できます。",
+        "ko": "간단한 프롬프트를 사용하여 고품질 비디오를 생성할 수 있습니다.",
+        "es": "Se pueden generar videos de alta calidad usando indicaciones simples.",
+        "ru": "Видео высокого качества могут быть сгенерированы с использованием простых запросов.",
+        "tr": "Basit istemler kullanarak yüksek kaliteli videolar oluşturulabilir.",
+        "ar": "يمكن توليد فيديوهات عالية الجودة باستخدام أوامر بسيطة.",
+        "pt-BR": "Vídeos de alta qualidade podem ser gerados usando prompts simples.",
+        "fr": "High-quality videos can be generated using simple prompts.",
+        "fa": "ویدیوهای باکیفیت را می‌توان با استفاده از دستورات ساده تولید کرد."
+      },
+      "title": {
+        "en": "Luma: Text to Video",
+        "zh": "Luma: 文生视频",
+        "zh-TW": "Luma: 文生影片",
+        "ja": "Luma: テキストから動画へ",
+        "ko": "Luma: 텍스트 기반 비디오 생성",
+        "es": "Luma: texto a vídeo",
+        "fr": "Luma: texte vers vidéo",
+        "ru": "Luma: текст в видео",
+        "tr": "Luma: metinden video",
+        "ar": "Luma: نص إلى فيديو",
+        "pt-BR": "Luma: texto para vídeo",
+        "fa": "Luma: متن به ویدئو"
+      }
+    },
+    "api_bytedance_seedance1_5_image_to_video": {
+      "title": {
+        "en": "Seedance 1.5 Pro: Image to Video",
+        "zh": "Seedance 1.5 Pro：图生视频",
+        "zh-TW": "Seedance 1.5 Pro：圖生影片",
+        "ja": "Seedance 1.5 プロ：画像から動画へ",
+        "ko": "Seedance 1.5 Pro: 이미지 기반 비디오 생성",
+        "es": "Seedance 1.5 Pro: imagen a vídeo",
+        "fr": "Seedance 1.5 Pro : image vers vidéo",
+        "ru": "Seedance 1.5 Pro: изображение в видео",
+        "tr": "Seedance 1.5 Pro: görüntüden video",
+        "ar": "Seedance 1.5 احترافي: صورة إلى فيديو",
+        "pt-BR": "Seedance 1.5 Pro: imagem para vídeo",
+        "fa": "Seedance 1.5 حرفه‌ای: تصویر به ویدئو"
+      },
+      "description": {
+        "en": "Transform images into living characters with speech, motion, and synchronized sound effects.",
+        "zh": "使用 Seedance 1.5 Pro 将图像转化为鲜活角色，支持语音、动作与同步音效。",
+        "zh-TW": "使用 Seedance 1.5 Pro 將圖像轉化為鮮活角色，支援語音、動作與同步音效。",
+        "ja": "seedance1.5 Proで画像を、音声、動き、同期したサウンドエフェクトを持つ生き生きとしたキャラクターに変えましょう。",
+        "ko": "seedance1.5 Pro로 이미지를 음성, 동작 및 동기화된 음향 효과를 갖춘 살아있는 캐릭터로 변환하세요.",
+        "es": "Transforma imágenes en personajes vivos con voz, movimiento y efectos de sonido sincronizados usando seedance1.5 Pro.",
+        "fr": "Transformez des images en personnages vivants avec la parole, le mouvement et des effets sonores synchronisés grâce à seedance1.5 Pro.",
+        "ru": "Превращайте изображения в живых персонажей с речью, движением и синхронизированными звуковыми эффектами с помощью seedance1.5 Pro.",
+        "tr": "seedance1.5 Pro ile görüntüleri konuşma, hareket ve senkronize ses efektleriyle canlı karakterlere dönüştürün.",
+        "ar": "حوّل الصور إلى شخصيات حية مع كلام وحركة وتأثيرات صوتية متزامنة باستخدام seedance1.5 Pro.",
+        "pt-BR": "Transforme imagens em personagens vivos com fala, movimento e efeitos sonoros sincronizados usando o seedance1.5 Pro.",
+        "fa": "تصاویر را به شخصیت‌های زنده با گفتار، حرکت و جلوه‌های صوتی هماهنگ تبدیل کنید."
+      }
+    },
+    "api_bytedance_seedance1_5_flf2v": {
+      "title": {
+        "en": "Seedance 1.5 Pro: FLF2V",
+        "zh": "Seedance 1.5 Pro: FLF2V",
+        "zh-TW": "Seedance 1.5 Pro: FLF2V",
+        "ja": "Seedance 1.5 Pro: FLF2V",
+        "ko": "Seedance 1.5 Pro: FLF2V",
+        "es": "Seedance 1.5 Pro: FLF2V",
+        "fr": "Seedance 1.5 Pro: FLF2V",
+        "ru": "Seedance 1.5 Pro: FLF2V",
+        "tr": "Seedance 1.5 Pro: FLF2V",
+        "ar": "Seedance 1.5 Pro: FLF2V",
+        "pt-BR": "Seedance 1.5 Pro: FLF2V",
+        "fa": "Seedance 1.5 Pro: FLF2V"
+      },
+      "description": {
+        "en": "Upload a start frame and end frame, and Seedance 1.5 Pro automatically generates a smooth video transition with synchronized audio between them.",
+        "zh": "在设定的起始帧与结束帧之间创建流畅视频过渡，运动插值自然、画质稳定。",
+        "zh-TW": "在設定的起始幀與結束幀之間建立流暢影片過渡，運動插值自然、畫質穩定。",
+        "ja": "開始フレームと終了フレームをアップロードすると、Seedance 1.5 Proが自動的にそれらの間で同期されたオーディオ付きのスムーズなビデオトランジションを生成します。",
+        "ko": "시작 프레임과 종료 프레임을 업로드하면 Seedance 1.5 Pro가 자동으로 그 사이에 동기화된 오디오가 포함된 부드러운 비디오 전환을 생성합니다.",
+        "es": "Sube un fotograma inicial y un fotograma final, y Seedance 1.5 Pro genera automáticamente una transición de vídeo suave con audio sincronizado entre ellos.",
+        "fr": "Téléversez un frame de début et un frame de fin, et Seedance 1.5 Pro génère automatiquement une transition vidéo lisse avec un audio synchronisé entre eux.",
+        "ru": "Загрузите начальный кадр и конечный кадр, и Seedance 1.5 Pro автоматически создаст сглаженный видеопереход с синхронизированным аудио между ними.",
+        "tr": "Bir başlangıç karesi ve bir bitiş karesi yükleyin, Seedance 1.5 Pro aralarında senkronize ses ile yumuşak bir video geçişi otomatik olarak oluşturur.",
+        "ar": "قم برفع إطار البداية وإطار النهاية، وسيقوم Seedance 1.5 Pro تلقائياً بإنشاء انتقال فيديو ناعم مع صوت متزامن بينهما.",
+        "pt-BR": "Envie um quadro inicial e um quadro final, e o Seedance 1.5 Pro gera automaticamente uma transição de vídeo suave com áudio sincronizado entre eles.",
+        "fa": "یک فریم شروع و یک فریم پایان بارگذاری کنید، و Seedance 1.5 Pro به طور خودکار یک انتقال ویدیوی صاف با صوت هماهنگ بین آنها تولید می‌کند."
+      }
+    },
+    "api_bytedance_seedance1_5_text_to_video": {
+      "title": {
+        "en": "Seedance1.5 Pro: Text to Video",
+        "zh": "Seedance1.5 Pro：文生视频",
+        "zh-TW": "Seedance1.5 Pro：文生影片",
+        "ja": "Seedance1.5 プロ：テキストから動画へ",
+        "ko": "Seedance1.5 Pro: 텍스트 기반 비디오 생성",
+        "es": "Seedance1.5 Pro: texto a vídeo",
+        "fr": "Seedance1.5 Pro : texte vers vidéo",
+        "ru": "Seedance1.5 Pro: текст в видео",
+        "tr": "Seedance1.5 Pro: metinden video",
+        "ar": "Seedance1.5 احترافي: نص إلى فيديو",
+        "pt-BR": "Seedance1.5 Pro: texto para vídeo",
+        "fa": "Seedance1.5 حرفه‌ای: متن به ویدئو"
+      },
+      "description": {
+        "en": "Create complete audio-visual stories from text with synchronized voices, music, and sound effects.",
+        "zh": "通过文本创建完整的视听故事，包含同步语音、音乐和音效。",
+        "zh-TW": "透過文字建立完整的視聽故事，包含同步語音、音樂和音效。",
+        "ja": "テキストから同期された音声、音楽、サウンドエフェクトを含む完全な視聴覚ストーリーを作成します。",
+        "ko": "동기화된 음성, 음악 및 사운드 효과를 포함한 텍스트로부터 완전한 시청각 스토리를 생성합니다.",
+        "es": "Crea historias audiovisuales completas a partir de texto con voces, música y efectos de sonido sincronizados.",
+        "fr": "Créez des histoires audiovisuelles complètes à partir de texte avec des voix, de la musique et des effets sonores synchronisés.",
+        "ru": "Создавайте полные аудиовизуальные истории из текста с синхронизированными голосами, музыкой и звуковыми эффектами.",
+        "tr": "Senkronize sesler, müzik ve ses efektleri ile metinden tam görsel-işitsel hikayeler oluşturun.",
+        "ar": "أنشئ قصصًا سمعية بصرية كاملة من النص مع أصوات وموسيقى ومؤثرات صوتية متزامنة.",
+        "pt-BR": "Crie histórias audiovisuais completas a partir de texto com vozes, música e efeitos sonoros sincronizados.",
+        "fa": "داستان‌های کامل تصویری-شنیداری از متن با صداها، موسیقی و جلوه‌های صوتی هماهنگ ایجاد کنید."
+      }
+    },
+    "api_openai_image_1_inpaint": {
+      "description": {
+        "en": "Edit images using inpainting with OpenAI GPT Image 1 API.",
+        "zh": "使用OpenAI GPT Image 1 API通过局部重绘编辑图像。",
+        "zh-TW": "使用 OpenAI GPT Image 1 API 透過局部重繪來編輯圖像。",
+        "ja": "OpenAI GPT Image 1 APIを使用してインペイントで画像を編集します。",
+        "ko": "OpenAI GPT Image 1 API를 사용하여 인페인팅으로 이미지를 편집합니다.",
+        "es": "Edite imágenes usando inpainting con la API OpenAI GPT Image 1.",
+        "fr": "Modifiez des images en utilisant l'inpainting avec l'API OpenAI GPT Image 1.",
+        "ru": "Редактируйте изображения с помощью инпейнтинга через API OpenAI GPT Image 1.",
+        "tr": "OpenAI GPT Image 1 API ile inpainting kullanarak görselleri düzenleyin.",
+        "ar": "قم بتحرير الصور باستخدام إعادة رسم جزئي عبر API OpenAI GPT Image 1.",
+        "pt-BR": "Edite imagens usando inpainting com a API OpenAI GPT Image 1.",
+        "fa": "با استفاده از ترمیم تصویر با API OpenAI GPT Image 1، تصاویر را ویرایش کنید."
+      },
+      "title": {
+        "en": "OpenAI: GPT-Image-1 Inpaint",
+        "zh": "OpenAI：GPT-Image-1修复",
+        "zh-TW": "OpenAI：GPT-Image-1修復",
+        "ja": "OpenAI: GPT-Image-1インペイント",
+        "ko": "OpenAI: GPT-Image-1 인페인트",
+        "es": "OpenAI: Inpaint GPT-Image-1",
+        "fr": "OpenAI: GPT-Image-1 Inpainting",
+        "ru": "OpenAI: GPT-Image-1 Инпейнтинг",
+        "tr": "OpenAI: GPT-Image-1 İçe Inpainting",
+        "ar": "OpenAI: GPT-Image-1 إعادة رسم داخلي",
+        "pt-BR": "OpenAI: GPT-Image-1 Inpaint",
+        "fa": "OpenAI: GPT-Image-1 نقاشی درون‌تصویری"
+      }
+    },
+    "api_openai_image_1_i2i": {
+      "description": {
+        "en": "Generate images from input images using OpenAI GPT Image 1 API.",
+        "zh": "使用OpenAI GPT Image 1 API从输入图像生成图像。",
+        "zh-TW": "使用OpenAI GPT Image 1 API從輸入圖像產生圖像。",
+        "ja": "OpenAI GPT Image 1 APIを使用して、入力画像から画像を生成します。",
+        "ko": "OpenAI GPT Image 1 API를 사용하여 입력 이미지에서 이미지를 생성합니다.",
+        "es": "Generar imágenes a partir de imágenes de entrada usando la API de OpenAI GPT Image 1.",
+        "fr": "Générer des images à partir d'images d'entrée en utilisant l'API OpenAI GPT Image 1.",
+        "ru": "Генерация изображений из входных изображений с использованием API OpenAI GPT Image 1.",
+        "tr": "OpenAI GPT Image 1 API kullanarak girdi görüntülerinden görüntü oluşturun.",
+        "ar": "توليد صور من صور إدخال باستخدام واجهة OpenAI GPT Image 1.",
+        "pt-BR": "Gere imagens a partir de imagens de entrada usando a API OpenAI GPT Image 1.",
+        "fa": "تولید تصاویر از تصاویر ورودی با استفاده از API OpenAI GPT Image 1."
+      },
+      "title": {
+        "en": "OpenAI: GPT-Image-1 Image to Image",
+        "zh": "OpenAI: GPT-Image-1 图生图",
+        "zh-TW": "OpenAI: GPT-Image-1 圖生圖",
+        "ja": "OpenAI: GPT-Image-1 画像から画像へ",
+        "ko": "OpenAI: GPT-Image-1 이미지 기반 이미지 생성",
+        "es": "OpenAI: GPT-Image-1 Imagen a Imagen",
+        "fr": "OpenAI: GPT-Image-1 Image vers Image",
+        "ru": "OpenAI: GPT-Image-1 Изображение в изображение",
+        "tr": "OpenAI: GPT-Image-1 Görüntüden Görüntü",
+        "ar": "OpenAI: GPT-Image-1 صورة إلى صورة",
+        "pt-BR": "OpenAI: GPT-Image-1 Imagem para Imagem",
+        "fa": "OpenAI: GPT-Image-1 تصویر به تصویر"
+      }
+    },
+    "api_openai_image_1_multi_inputs": {
+      "description": {
+        "en": "Generate images from multiple inputs using OpenAI GPT Image 1 API.",
+        "zh": "使用OpenAI GPT Image 1 API从多个输入生成图像。",
+        "zh-TW": "使用OpenAI GPT Image 1 API從多個輸入產生圖像。",
+        "ja": "OpenAI GPT Image 1 APIを使用して、複数の入力から画像を生成します。",
+        "ko": "OpenAI GPT Image 1 API를 사용하여 여러 입력에서 이미지를 생성합니다.",
+        "es": "Generar imágenes a partir de múltiples entradas usando la API de OpenAI GPT Image 1.",
+        "fr": "Générer des images à partir de plusieurs entrées en utilisant l'API OpenAI GPT Image 1.",
+        "ru": "Генерация изображений из нескольких входов с использованием API OpenAI GPT Image 1.",
+        "tr": "OpenAI GPT Image 1 API kullanarak çoklu girdilerden görüntü oluşturun.",
+        "ar": "توليد صور من مدخلات متعددة باستخدام واجهة OpenAI GPT Image 1.",
+        "pt-BR": "Gere imagens a partir de múltiplas entradas usando a API OpenAI GPT Image 1.",
+        "fa": "تولید تصاویر از ورودی‌های چندگانه با استفاده از API OpenAI GPT Image 1."
+      },
+      "title": {
+        "en": "OpenAI: GPT-Image-1 Multi Inputs",
+        "zh": "OpenAI：GPT-Image-1多输入",
+        "zh-TW": "OpenAI：GPT-Image-1多輸入",
+        "ja": "OpenAI: GPT-Image-1複数入力",
+        "ko": "OpenAI: GPT-Image-1 다중 입력",
+        "es": "OpenAI: Múltiples entradas GPT-Image-1",
+        "fr": "OpenAI: GPT-Image-1 Multi Entrées",
+        "ru": "OpenAI: GPT-Image-1 множественные входы",
+        "tr": "OpenAI: GPT-Image-1 Çoklu Girdiler",
+        "ar": "OpenAI: GPT-Image-1 مدخلات متعددة",
+        "pt-BR": "OpenAI: GPT-Image-1 Múltiplas Entradas",
+        "fa": "OpenAI: GPT-Image-1 ورودی‌های چندگانه"
+      }
+    },
+    "api_openai_image_1_t2i": {
+      "description": {
+        "en": "Generate images from text prompts using OpenAI GPT Image 1 API.",
+        "zh": "使用OpenAI GPT Image 1 API从文本提示生成图像。",
+        "zh-TW": "使用OpenAI GPT Image 1 API從文字提示產生圖像。",
+        "ja": "OpenAI GPT Image 1 APIを使用して、テキストプロンプトから画像を生成します。",
+        "ko": "OpenAI GPT Image 1 API를 사용하여 텍스트 프롬프트에서 이미지를 생성합니다.",
+        "es": "Generar imágenes a partir de indicaciones de texto usando la API de OpenAI GPT Image 1.",
+        "fr": "Générer des images à partir de prompts textuels en utilisant l'API OpenAI GPT Image 1.",
+        "ru": "Генерация изображений по текстовым запросам с использованием API OpenAI GPT Image 1.",
+        "tr": "OpenAI GPT Image 1 API kullanarak metin istemlerinden görüntü oluşturun.",
+        "ar": "توليد صور من مطالبات نصية باستخدام واجهة OpenAI GPT Image 1.",
+        "pt-BR": "Gere imagens a partir de prompts de texto usando a API OpenAI GPT Image 1.",
+        "fa": "با استفاده از API OpenAI GPT Image 1 از دستورات متنی تصویر تولید کنید."
+      },
+      "title": {
+        "en": "OpenAI: GPT-Image-1 Text to Image",
+        "zh": "OpenAI：GPT-Image-1 文生图",
+        "zh-TW": "OpenAI：GPT-Image-1 文生圖",
+        "ja": "OpenAI: GPT-Image-1 テキストから画像へ",
+        "ko": "OpenAI: GPT-Image-1 텍스트 기반 이미지 생성",
+        "es": "OpenAI: GPT-Image-1 texto a imagen",
+        "fr": "OpenAI : GPT-Image-1 texte vers image",
+        "ru": "OpenAI: GPT-Image-1 текст в изображение",
+        "tr": "OpenAI: GPT-Image-1 metinden görüntü",
+        "ar": "OpenAI: GPT-Image-1 نص إلى صورة",
+        "pt-BR": "OpenAI: GPT-Image-1 texto para imagem",
+        "fa": "OpenAI: GPT-Image-1 متن به تصویر"
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+# Apply Qwen Image DiffSynth ControlNet
+
+QwenImageDiffsynthControlnet applies a diffusion synthesis control network patch to a base model. It uses an input image and an optional mask to guide the model's generation process with adjustable strength, producing a patched model that incorporates the control network's influence for more controlled image synthesis.
+
+## Inputs
+
+| Parameter | Description | Data Type | Required | Range |
+| --- | --- | --- | --- | --- |
+| `model` | The base model to be patched with the control network | MODEL | Yes | - |
+| `model_patch` | The control network patch model to apply to the base model | MODEL_PATCH | Yes | - |
+| `vae` | The VAE (Variational Autoencoder) used in the diffusion process | VAE | Yes | - |
+| `image` | The input image used to guide the control network. Only the first three color channels (RGB) are used; any additional channels are discarded | IMAGE | Yes | - |
+| `strength` | The strength of the control network influence (default: 1.0) | FLOAT | Yes | -10.0 to 10.0 (step 0.01) |
+| `mask` | Optional mask that defines areas where the control network should be applied. For DiffSynth and Z-Image patches the mask is inverted internally before use | MASK | No | - |
+| `start_percent` | The point in the denoising process, as a fraction of the total sampling steps, where the control network starts taking effect (default: 0.0) | FLOAT | No | 0.0 to 1.0 (step 0.001) |
+| `end_percent` | The point in the denoising process where the control network stops taking effect (default: 1.0) | FLOAT | No | 0.0 to 1.0 (step 0.001) |
+
+**Note:** The `start_percent` and `end_percent` values restrict the control network to a window of the denoising process; outside that window the model is sampled without the patch. If `strength` is set to 0, the node returns the base model unchanged. When a mask is provided it is inverted (1.0 - mask) and reshaped for the Z-Image Control and standard DiffSynth paths, while a Qwen Image 2.1 Fun ControlNet patch uses the mask as given. The node chooses its internal patch implementation from the loaded model patch, so the same inputs behave slightly differently for Z-Image Control, Qwen Image 2.1 Fun ControlNet, and standard DiffSynth checkpoints. This node is flagged as experimental.
+
+## Outputs
+
+| Output Name | Description | Data Type |
+| --- | --- | --- |
+| `model` | The modified model with the diffusion synthesis control network patch applied | MODEL |
+
+> This documentation was AI-generated. If you find any errors or have suggestions for improvement, please feel free to contribute! [Edit on GitHub](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/QwenImageDiffsynthControlnet/en.md)
+
+---
+**Source fingerprint (SHA-256):** `7be42c001c2937af7ca5c2d45aa8a529574aa9117b4740c62da822910041d231`

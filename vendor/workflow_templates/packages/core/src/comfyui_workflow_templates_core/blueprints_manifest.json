@@ -1,0 +1,1275 @@
+{
+  "manifest_version": 1,
+  "bundles": {
+    "blueprints": {
+      "version": "0.0.0"
+    }
+  },
+  "blueprints": [
+    {
+      "id": "audio_generation_stable_audio_3_medium",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "audio_generation_stable_audio_3_medium.json",
+          "sha256": "b4fcf899dd7947bdfdb0d8078b7e5f2a3dc2c80013d74fc5d5a518b399c3b6c3"
+        }
+      ]
+    },
+    {
+      "id": "audio_generation_stable_audio_3_medium_base",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "audio_generation_stable_audio_3_medium_base.json",
+          "sha256": "61400207a7c952a0e26e4584d5c4d1df628733eba3440bbebd3904124b9a77d9"
+        }
+      ]
+    },
+    {
+      "id": "brightness_and_contrast",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "brightness_and_contrast.json",
+          "sha256": "7f6e271140d0d32e96df007e1f9eebefbfe6690adff076dd47e3d729f3712d05"
+        }
+      ]
+    },
+    {
+      "id": "canny_to_image_z_image_turbo",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "canny_to_image_z_image_turbo.json",
+          "sha256": "074b660e8a845f5100f803c46f17b586c1da2c2bb54d603e7eb2173832f0c258"
+        }
+      ]
+    },
+    {
+      "id": "canny_to_video_ltx_2_0",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "canny_to_video_ltx_2_0.json",
+          "sha256": "4c2595196648c03f6defc729abdf3b4984083ec95135242a79c4aec4bab97847"
+        }
+      ]
+    },
+    {
+      "id": "character_replacement_scail_2_base",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "character_replacement_scail_2_base.json",
+          "sha256": "c017a64b68c4459ccc60b1286a52d9f71ef081235e5de8431afbe9e5ea6e3f25"
+        }
+      ]
+    },
+    {
+      "id": "character_replacement_scail_2_extend",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "character_replacement_scail_2_extend.json",
+          "sha256": "87e2546c08f36b07b8aa76633154db963a565b54174ffc56a80f3ebbd9f236b3"
+        }
+      ]
+    },
+    {
+      "id": "character_replacement_scail_2_int8_base",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "character_replacement_scail_2_int8_base.json",
+          "sha256": "50fd27c85a9074240a7c17adffc632ce3e7451b418b0830f4b21209bf82b27da"
+        }
+      ]
+    },
+    {
+      "id": "chromatic_aberration",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "chromatic_aberration.json",
+          "sha256": "579d6ad4061e27fa7f0dc2b41b5f11aa0e60387358447a82be2e924c6ccf1e5e"
+        }
+      ]
+    },
+    {
+      "id": "color_adjustment",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "color_adjustment.json",
+          "sha256": "ea79d97cc6b8385ed0ec3f7d654638ed3ea418ed805df7364c35eec25b95c454"
+        }
+      ]
+    },
+    {
+      "id": "color_balance",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "color_balance.json",
+          "sha256": "c80cb65967b9ac88d0a8dbf5596fd1b5a235033246df3ec168ecb4787f2d849b"
+        }
+      ]
+    },
+    {
+      "id": "color_curves",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "color_curves.json",
+          "sha256": "6bc11347ccef50b9dfcb77c18a2410a43a4e37b789e2c40a797a149fcf3fd9c8"
+        }
+      ]
+    },
+    {
+      "id": "control_to_image_anima_lllite",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "control_to_image_anima_lllite.json",
+          "sha256": "924b249ac2fd8f5d685a2dc7abb538becb52004df2791dddc69e1d876734687b"
+        }
+      ]
+    },
+    {
+      "id": "controlnet_z_image_turbo",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "controlnet_z_image_turbo.json",
+          "sha256": "fe39635fcb1a6de8cf63fb222f914aa163a0714803de561deee7773f51e11784"
+        }
+      ]
+    },
+    {
+      "id": "crop_images_2x2",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "crop_images_2x2.json",
+          "sha256": "955074a4b9f752301861ca65eb75022b2216b6c6132208a8f29b4c38758e92cd"
+        }
+      ]
+    },
+    {
+      "id": "crop_images_3x3",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "crop_images_3x3.json",
+          "sha256": "e9701387a17d069f1bbdbe9c09f4117c7ed405181bb5db1bf41ab6e7540398b0"
+        }
+      ]
+    },
+    {
+      "id": "depth_to_image_z_image_turbo",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "depth_to_image_z_image_turbo.json",
+          "sha256": "d89850cbf3389c8ed0d004c13bd8b995422143442c50c79222937d7022197763"
+        }
+      ]
+    },
+    {
+      "id": "depth_to_video_ltx_2_0",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "depth_to_video_ltx_2_0.json",
+          "sha256": "4a6089b113fcf87d9df1be7339c2c5334a60883bbb2448b42cfe636184d075c2"
+        }
+      ]
+    },
+    {
+      "id": "edge_preserving_blur",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "edge_preserving_blur.json",
+          "sha256": "5fee495ebf91931a97e722ae3395d7ca2fdffe191d2de3ea4b9947582f5e63ec"
+        }
+      ]
+    },
+    {
+      "id": "edit_image_boogu_image_edit",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "edit_image_boogu_image_edit.json",
+          "sha256": "eb15abf71ee304564e34b318718bf2670e78a9b984a182b9e764bbefa6f8b47d"
+        }
+      ]
+    },
+    {
+      "id": "film_grain",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "film_grain.json",
+          "sha256": "067a2113a0fb4838425fc91d137439733e91abd58caf5b7ce8d6f5f347f46a7a"
+        }
+      ]
+    },
+    {
+      "id": "first_last_frame_to_video",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "first_last_frame_to_video.json",
+          "sha256": "56e9a2d596a4d0b083f363b9ff0c53439465d4d2c526d6efab5146fb6b4cec6b"
+        }
+      ]
+    },
+    {
+      "id": "first_last_frame_to_video_ltx_2_3",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "first_last_frame_to_video_ltx_2_3.json",
+          "sha256": "52ed3295b40a3278755e8b2daa185f13fe5e7ad36e0f4f936aa02742da927dd5"
+        }
+      ]
+    },
+    {
+      "id": "first_last_frame_to_video_ltx_2_5",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "first_last_frame_to_video_ltx_2_5.json",
+          "sha256": "cfa177e095335d8590e01d2862cbe448f71ed17468de60c00423fb5c534ea5ed"
+        }
+      ]
+    },
+    {
+      "id": "flf2v_wan2_1_vace",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "flf2v_wan2_1_vace.json",
+          "sha256": "d880fe47adfe0d6e9f1e83407cd6129115bb4620c1a52ac060e4efb10295a023"
+        }
+      ]
+    },
+    {
+      "id": "frame_interpolation",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "frame_interpolation.json",
+          "sha256": "e467e9a812679844a8336e066c3515ac7ebd618c7209041e7123f4f789b5efa3"
+        }
+      ]
+    },
+    {
+      "id": "geometry_estimation_moge",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "geometry_estimation_moge.json",
+          "sha256": "45b64766d6d52da56a76accef040811069044394bb115c6be4c14ba0344c9e27"
+        }
+      ]
+    },
+    {
+      "id": "get_any_video_frame",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "get_any_video_frame.json",
+          "sha256": "eae056b1da6c25202a56e12752f5a5f2327ebd976212703b03fc1c349e83f03e"
+        }
+      ]
+    },
+    {
+      "id": "glow",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "glow.json",
+          "sha256": "47913b8bbd4dc7017a8f6acc9184e5aaff37ef2c69f3c0e9b256d4d26da0562f"
+        }
+      ]
+    },
+    {
+      "id": "hue_and_saturation",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "hue_and_saturation.json",
+          "sha256": "cdc93d1bad8bf265e34e54f569e68563a8c2c4a4b3ba7108cb55412485007c3c"
+        }
+      ]
+    },
+    {
+      "id": "image_blur",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_blur.json",
+          "sha256": "da807ebd26511d2bb71bc7ad866bb116f20cd0521b1f614003353befce7bbd98"
+        }
+      ]
+    },
+    {
+      "id": "image_captioning_gemini",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_captioning_gemini.json",
+          "sha256": "19fbeac2857f1fb2cc4a93b95dedf581107e5abb8014c969293ce2cae4dfa2d6"
+        }
+      ]
+    },
+    {
+      "id": "image_channels",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_channels.json",
+          "sha256": "3a507963189d6620774a916b09bb838ccbf5feac9971896c5c76867df1b3285a"
+        }
+      ]
+    },
+    {
+      "id": "image_depth_estimation_depth_anything_3",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_depth_estimation_depth_anything_3.json",
+          "sha256": "67472f5b5c90374d1b07c5758223af9e894a841d7d784f9a240a4deb6277b045"
+        }
+      ]
+    },
+    {
+      "id": "image_depth_estimation_lotus_depth",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_depth_estimation_lotus_depth.json",
+          "sha256": "b478e04f8ceeb15c6ce662653a4a72619fa4177335e68605745b5767e69b3d06"
+        }
+      ]
+    },
+    {
+      "id": "image_depth_estimation_moge",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_depth_estimation_moge.json",
+          "sha256": "a1218277ca80bc9bdcd21218d2d2a6e18c1ffc7a14af476e05b592c531284691"
+        }
+      ]
+    },
+    {
+      "id": "image_edit",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_edit.json",
+          "sha256": "470ab38171772ea3f290720555b9d813fe00512070705cf7c89d3e6f21bd9329"
+        }
+      ]
+    },
+    {
+      "id": "image_edit_bernini_r",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_edit_bernini_r.json",
+          "sha256": "a1f193d20975750bd9700d9e2d93d5450a54c5b34d78b05667d8bd790f747aae"
+        }
+      ]
+    },
+    {
+      "id": "image_edit_firered_image_edit_1_1",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_edit_firered_image_edit_1_1.json",
+          "sha256": "a528983426e61156d558da6c746ba6e401340dbcbcff4a2e9a530fc661972d38"
+        }
+      ]
+    },
+    {
+      "id": "image_edit_flux_2_dev",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_edit_flux_2_dev.json",
+          "sha256": "42bf16a2ba4d9c61e439024ddf36c1d6271bc08a98577407c9a2e133abe79fb8"
+        }
+      ]
+    },
+    {
+      "id": "image_edit_flux_2_klein_4b",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_edit_flux_2_klein_4b.json",
+          "sha256": "4cb99dc5e4fc279af97bad0a81f44613e12314f9cb95e7e28e2566ebd199fa03"
+        }
+      ]
+    },
+    {
+      "id": "image_edit_joy_image_edit",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_edit_joy_image_edit.json",
+          "sha256": "00172a15271924bebb62f347afe4bc9ddead8988294073ff0191ba2fa87d1f54"
+        }
+      ]
+    },
+    {
+      "id": "image_edit_longcat_image_edit",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_edit_longcat_image_edit.json",
+          "sha256": "820104ccdc0804e68a34444564dd4da7a8c6ce2bd1b2d0be37122b43b6ef73cd"
+        }
+      ]
+    },
+    {
+      "id": "image_edit_mage_flow_edit",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_edit_mage_flow_edit.json",
+          "sha256": "81bdffe3f87f697d15866d821d8a29b29bf073b4d7b8d07e2766ed9fda1186a5"
+        }
+      ]
+    },
+    {
+      "id": "image_edit_mage_flow_edit_turbo",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_edit_mage_flow_edit_turbo.json",
+          "sha256": "94e3e64ae654a4bedfa0a08aad4afb2ed58b7c6588037df084f4b4732b5c30d3"
+        }
+      ]
+    },
+    {
+      "id": "image_edit_qwen_2509",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_edit_qwen_2509.json",
+          "sha256": "19281691c58ea1a799d4cd51dbe0111f5ed9385ebc69780b0911c8536b30afc0"
+        }
+      ]
+    },
+    {
+      "id": "image_edit_qwen_2511",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_edit_qwen_2511.json",
+          "sha256": "588390c7f7ca3dce6d484f8d84d5d7778b0aae01432b850f2f052ae446dc0199"
+        }
+      ]
+    },
+    {
+      "id": "image_face_detection_mediapipe",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_face_detection_mediapipe.json",
+          "sha256": "4d2d7e769d96126827d56d9949a115bc4f474883455fb7468c19342dd1eecce3"
+        }
+      ]
+    },
+    {
+      "id": "image_inpainting_flux_1_fill_dev",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_inpainting_flux_1_fill_dev.json",
+          "sha256": "e17637cc4c92a1a6c21eb4c224cc4066cc6bb336de7a3b84c990f220f313d549"
+        }
+      ]
+    },
+    {
+      "id": "image_inpainting_qwen_image",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_inpainting_qwen_image.json",
+          "sha256": "6dda1c174327c54bd5c748b3e61686178810c6c456ec9680ef572dcd59cac56f"
+        }
+      ]
+    },
+    {
+      "id": "image_levels",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_levels.json",
+          "sha256": "3fc93b264092c38d811297b535ad3a6127097636b17f8da8b9036ab6218b5880"
+        }
+      ]
+    },
+    {
+      "id": "image_outpainting_qwen_image",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_outpainting_qwen_image.json",
+          "sha256": "8cf33cffa22092d3c0b492a64dad61f03bd3c66ef2e1e1ce53c897094d5b41ce"
+        }
+      ]
+    },
+    {
+      "id": "image_segmentation_sam3",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_segmentation_sam3.json",
+          "sha256": "62b8c05c773b519a6b1f954150e8cbd296c1dffd50eebe52760928b51252de22"
+        }
+      ]
+    },
+    {
+      "id": "image_style_reference_krea_2_turbo",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_style_reference_krea_2_turbo.json",
+          "sha256": "cd6e20b21d371115c1f02698f2fbb844382c8ca9aba7533873b4cedfbb9fdc13"
+        }
+      ]
+    },
+    {
+      "id": "image_to_depth_map_lotus",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_to_depth_map_lotus.json",
+          "sha256": "6200e576bc79654cca62f6c57b9f78d1caac8497b1c15167a35615cea540fc4b"
+        }
+      ]
+    },
+    {
+      "id": "image_to_gaussian_splat_triposplat",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_to_gaussian_splat_triposplat.json",
+          "sha256": "ff7a426219e16bba9ae5e9168851a8ba174331f647a5ef93ac19bac466e05cfc"
+        }
+      ]
+    },
+    {
+      "id": "image_to_layers_qwen_image_layered",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_to_layers_qwen_image_layered.json",
+          "sha256": "ce9609a82b77648f66748d759a5a0edf7d609827361c1ff29ae8f644676b11e1"
+        }
+      ]
+    },
+    {
+      "id": "image_to_model_hunyuan3d_2_1",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_to_model_hunyuan3d_2_1.json",
+          "sha256": "276298db5422b5e15010eac1d85e93966b83a72c776c70669af2d93843152627"
+        }
+      ]
+    },
+    {
+      "id": "image_to_pose_map_sdpose_multi_person",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_to_pose_map_sdpose_multi_person.json",
+          "sha256": "320498cff538b84efab2586ea444ae14eb55f9cb784f68510b30f0a884f17b07"
+        }
+      ]
+    },
+    {
+      "id": "image_to_pose_map_sdpose_ood",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_to_pose_map_sdpose_ood.json",
+          "sha256": "89149e7249b901331552c735f82c4e58f4a81631fd7b7a91b91cad29ec127d9c"
+        }
+      ]
+    },
+    {
+      "id": "image_to_video",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_to_video.json",
+          "sha256": "95c1a92a3368d614eca8d2f1f7fd8f2ca76d1248122be68fb92373075cc28551"
+        }
+      ]
+    },
+    {
+      "id": "image_to_video_ltx_2_3",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_to_video_ltx_2_3.json",
+          "sha256": "6aceab36e2677a59d4c016a6a6072780b28561d40d64eb8d76452eecdfd727b6"
+        }
+      ]
+    },
+    {
+      "id": "image_to_video_ltx_2_5",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_to_video_ltx_2_5.json",
+          "sha256": "d7a8ba66d73b8b5532df4366449cadd636cdefb70c2364495d3c820ff6e90d48"
+        }
+      ]
+    },
+    {
+      "id": "image_to_video_minimax_h3",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_to_video_minimax_h3.json",
+          "sha256": "47fe8a89857f4742af2eb459c4004ae5874f001eeed6f3b00c4f0ce7be175d4a"
+        }
+      ]
+    },
+    {
+      "id": "image_to_video_wan_2_2",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_to_video_wan_2_2.json",
+          "sha256": "ff323317f56ce8868f076af45eb72690249929f4a00444b555626c24976ce3e1"
+        }
+      ]
+    },
+    {
+      "id": "image_to_video_wan_dancer",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_to_video_wan_dancer.json",
+          "sha256": "10ad71700ff100c3d1be6fdbf1d3af46f7b3052ec7c4dc9eff9d8f89f3cf6d9b"
+        }
+      ]
+    },
+    {
+      "id": "image_upscale_z_image_turbo",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "image_upscale_z_image_turbo.json",
+          "sha256": "6f34eed4db8cbac5c03e33cf9ff418bb64e4dd20960562824fb890aa5d481d0f"
+        }
+      ]
+    },
+    {
+      "id": "merge_videos",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "merge_videos.json",
+          "sha256": "4ca147b0c11f636bea60b1720b7227d1922ca7453d5b7d6bde44fd1ace401404"
+        }
+      ]
+    },
+    {
+      "id": "motion_transfer_wan_animate_2",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "motion_transfer_wan_animate_2.json",
+          "sha256": "678fcd7670c182479fad4a87e4291281b25640013e70abd041bfdbc2e66daf81"
+        }
+      ]
+    },
+    {
+      "id": "motion_transfer_wan_animate_2_distilled",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "motion_transfer_wan_animate_2_distilled.json",
+          "sha256": "4834d2a44e328f24ee52950b3f6fba656f42992ee2b4135b7278acb3a0b70c8f"
+        }
+      ]
+    },
+    {
+      "id": "pose_to_image_z_image_turbo",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "pose_to_image_z_image_turbo.json",
+          "sha256": "985c4c967b24f230e8cf09131e8381e7a13487dab27f687b87e3dc5f66f7ba3a"
+        }
+      ]
+    },
+    {
+      "id": "pose_to_video_ltx_2_0",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "pose_to_video_ltx_2_0.json",
+          "sha256": "da8d281cc10fc9cd64bdbb8b2408dfe792410f99f855edb6a43da0e8815d5ffa"
+        }
+      ]
+    },
+    {
+      "id": "prompt_enhance",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "prompt_enhance.json",
+          "sha256": "54ace1edbf6af1536088018ceb4f394a04dec6d8222ae5b39516edb8d6d6fd99"
+        }
+      ]
+    },
+    {
+      "id": "remove_background_birefnet",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "remove_background_birefnet.json",
+          "sha256": "ba8b1e1bee6c2679b39c1ba094a142a9d55517a53cd18a6decbe22d2c9ff3efc"
+        }
+      ]
+    },
+    {
+      "id": "select_per_line_text_by_index",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "select_per_line_text_by_index.json",
+          "sha256": "23e5ef14b58663c1a020545bd2db1de7e9838a932dcb9f87e95e812e762a51e9"
+        }
+      ]
+    },
+    {
+      "id": "sharpen",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "sharpen.json",
+          "sha256": "0eb7f970b75fc7f2bf06f6b0f74bdf000febf65441fd38be5c5456d8d1a2030a"
+        }
+      ]
+    },
+    {
+      "id": "split_image_grid_to_tiles",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "split_image_grid_to_tiles.json",
+          "sha256": "f1d67ec77c9bb70f3f2275a3188b01274769a084829f16d3c7df816f632371d1"
+        }
+      ]
+    },
+    {
+      "id": "text_to_audio_ace_step_1_5",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "text_to_audio_ace_step_1_5.json",
+          "sha256": "d30e6f65da59a25118f0d7d1dcd6d61b3fb56d6297cd6c26fa4085a13fde07da"
+        }
+      ]
+    },
+    {
+      "id": "text_to_image",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "text_to_image.json",
+          "sha256": "8708ae04b1803c700ee552811fa4cface73c3442083ee9396b475afbb5b641c7"
+        }
+      ]
+    },
+    {
+      "id": "text_to_image_anima",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "text_to_image_anima.json",
+          "sha256": "ec4dde0805dbbd7a442c9e5434aa92c0dfc0a7d8818570b46f59c391f260ee51"
+        }
+      ]
+    },
+    {
+      "id": "text_to_image_anima_base_1_0",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "text_to_image_anima_base_1_0.json",
+          "sha256": "109d5fbb880c52fbd8f1f5596a7fd4858d7845e8faa5e32b64c33c573a53533a"
+        }
+      ]
+    },
+    {
+      "id": "text_to_image_boogu_turbo",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "text_to_image_boogu_turbo.json",
+          "sha256": "476724ed9e0529b054ba3a3516a1336940e923b10dbcd04d8b86afdceecda99e"
+        }
+      ]
+    },
+    {
+      "id": "text_to_image_ernie_image",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "text_to_image_ernie_image.json",
+          "sha256": "e39bde265f479dba2999d1722217d63158e0da037eea7ae308788f07747d2e7a"
+        }
+      ]
+    },
+    {
+      "id": "text_to_image_ernie_image_turbo",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "text_to_image_ernie_image_turbo.json",
+          "sha256": "7c9fdfe1ee760dacc49194d295b7b9d951949d804c7d3b3ba3c29d64fe7cf045"
+        }
+      ]
+    },
+    {
+      "id": "text_to_image_flux_1_dev",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "text_to_image_flux_1_dev.json",
+          "sha256": "d77c8ff4a8d2af64f085319ba2c8bc18bf119e8731eea75ea32656b706c9e169"
+        }
+      ]
+    },
+    {
+      "id": "text_to_image_flux_1_krea_dev",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "text_to_image_flux_1_krea_dev.json",
+          "sha256": "4e0bf19e4978b698c8e79695528f5780fc49b4279c26ca99232093fa0948be8f"
+        }
+      ]
+    },
+    {
+      "id": "text_to_image_flux_2_dev",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "text_to_image_flux_2_dev.json",
+          "sha256": "8c92397785602e9adc2f879f583f66b889cdcf57a923c98ee74f3b71bb8fbee7"
+        }
+      ]
+    },
+    {
+      "id": "text_to_image_ideogram_v4",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "text_to_image_ideogram_v4.json",
+          "sha256": "3bf04919d5a87a9872363a80fe9638d5d41001980b94e4058f10208602689210"
+        }
+      ]
+    },
+    {
+      "id": "text_to_image_krea_2_turbo",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "text_to_image_krea_2_turbo.json",
+          "sha256": "8e8e35a3bf596375c04ab5f37b47c07a6721139125d2bb61447ce2e4f8db4083"
+        }
+      ]
+    },
+    {
+      "id": "text_to_image_mage_flow",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "text_to_image_mage_flow.json",
+          "sha256": "3e1345375e4e2ab0fd98ededd2d5308b57314ce5008fa0f1835ba3e0856ac0f8"
+        }
+      ]
+    },
+    {
+      "id": "text_to_image_mage_flow_turbo",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "text_to_image_mage_flow_turbo.json",
+          "sha256": "adfd79dd825ced796ffcc6fbf4bee39a9835d9d34c7260ef9e220d6a9adba778"
+        }
+      ]
+    },
+    {
+      "id": "text_to_image_netayume_lumina",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "text_to_image_netayume_lumina.json",
+          "sha256": "3eaf471a0cf6d554fcca99fb8e8a5964da2d9121f88da6f9dcb4e47332a371d7"
+        }
+      ]
+    },
+    {
+      "id": "text_to_image_qwen_image",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "text_to_image_qwen_image.json",
+          "sha256": "22c77766d77ef942c0c0040eb4b95f18b8edfc19d2bd340fb52e58431c8fa3cf"
+        }
+      ]
+    },
+    {
+      "id": "text_to_image_qwen_image_2512",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "text_to_image_qwen_image_2512.json",
+          "sha256": "60900b3da6d7cedabfecc6984a0c0b641d4d7170a1ff076b858e8c6fa3ee1c92"
+        }
+      ]
+    },
+    {
+      "id": "text_to_image_z_image_base",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "text_to_image_z_image_base.json",
+          "sha256": "f2ab24adb9e35186797f06f282691baeb36cd58c0244f4986cc8e0879612b334"
+        }
+      ]
+    },
+    {
+      "id": "text_to_image_z_image_turbo",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "text_to_image_z_image_turbo.json",
+          "sha256": "b3029adb874cfc80b33fa974698f331054cf17ddc2bfbadf90b031abae84d30c"
+        }
+      ]
+    },
+    {
+      "id": "text_to_music_minimax_music_3",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "text_to_music_minimax_music_3.json",
+          "sha256": "2bc91e6e4895842b47b2f6deac1626109ae08d8ca2f2fe877c312f5ee9d143fb"
+        }
+      ]
+    },
+    {
+      "id": "text_to_video_ltx_2_3",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "text_to_video_ltx_2_3.json",
+          "sha256": "5df643e04460611f227ce5b5da81de49482f630da2b2afe523c6781fe2149e2b"
+        }
+      ]
+    },
+    {
+      "id": "text_to_video_ltx_2_5",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "text_to_video_ltx_2_5.json",
+          "sha256": "adac2e1bb1a2840528998fd2d6c6508309176f863abb5efccc3b8535139f6727"
+        }
+      ]
+    },
+    {
+      "id": "text_to_video_wan_2_2",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "text_to_video_wan_2_2.json",
+          "sha256": "611d45ca0ed17b7738d2451cd697f5bf7c9e35716300258777643cf2b9aae90c"
+        }
+      ]
+    },
+    {
+      "id": "unsharp_mask",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "unsharp_mask.json",
+          "sha256": "11eeb4cb63c484f815027891f89277acb3396cdbf028d970d863aeeb65e883da"
+        }
+      ]
+    },
+    {
+      "id": "upscale_video_seedvr2_3b_int8",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "upscale_video_seedvr2_3b_int8.json",
+          "sha256": "3d302f2d45bd06609c16d850014690fe0bc34267b9902f967cab61b8946c3a89"
+        }
+      ]
+    },
+    {
+      "id": "video_captioning_gemini",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "video_captioning_gemini.json",
+          "sha256": "205904eee4880bff3f46c1199a185e16a95458b18a9d4826fbf5f84f7b7710d2"
+        }
+      ]
+    },
+    {
+      "id": "video_depth_estimation_depth_anything_3",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "video_depth_estimation_depth_anything_3.json",
+          "sha256": "02678ef2a328fa08a5e148f9f58f890c1375d35171bce9b23ddeaeb338fe56ab"
+        }
+      ]
+    },
+    {
+      "id": "video_depth_estimation_moge",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "video_depth_estimation_moge.json",
+          "sha256": "71252e962d703acb4e9dc3eb416da767e3600ee08a63649fa7e888ce3f5dd483"
+        }
+      ]
+    },
+    {
+      "id": "video_edit_bernini_r",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "video_edit_bernini_r.json",
+          "sha256": "76ddf86fd0385ad91382f5ce2c3da682d65c01cb13e65b08ba07999d785379f4"
+        }
+      ]
+    },
+    {
+      "id": "video_face_detection_mediapipe",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "video_face_detection_mediapipe.json",
+          "sha256": "326a371dc884101640fc1508a1bacae79b1c67442cfed7f4b13e6d5ed7380d08"
+        }
+      ]
+    },
+    {
+      "id": "video_generation_ltx_2_3_ic_lora",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "video_generation_ltx_2_3_ic_lora.json",
+          "sha256": "aaab818b7282ea8613c74972fb107ec2401249f34cbfdfa7dc40a4328449f0dd"
+        }
+      ]
+    },
+    {
+      "id": "video_inpaint_void",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "video_inpaint_void.json",
+          "sha256": "5e7bc138afa311609f0f6483e0902a9a32369106874c7057b762bdf46c5e3b5f"
+        }
+      ]
+    },
+    {
+      "id": "video_inpaint_wan2_1_vace",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "video_inpaint_wan2_1_vace.json",
+          "sha256": "f7e784404f77c1c22bf17f6f65757be798752dce05642c7b1fe9bc3304a888c0"
+        }
+      ]
+    },
+    {
+      "id": "video_inpainting_wan2_1_vace",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "video_inpainting_wan2_1_vace.json",
+          "sha256": "ef123949a81747712004c19fabde8bc16c385c9091e9e0b481e3daadec50965f"
+        }
+      ]
+    },
+    {
+      "id": "video_segmentation_sam3",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "video_segmentation_sam3.json",
+          "sha256": "3cfdc9c719798d998fc17628cf2007a0860990becd0ae1805ff88f5d9af71f52"
+        }
+      ]
+    },
+    {
+      "id": "video_stitch",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "video_stitch.json",
+          "sha256": "d3b675652486e19549ce2657584468c8fbbb340a7df4335ed459c9c7b27a8a1a"
+        }
+      ]
+    },
+    {
+      "id": "video_to_pose_map_sdpose_multi_person",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "video_to_pose_map_sdpose_multi_person.json",
+          "sha256": "3af265e8e03e0cba99c83fc08fee1f54423dc1ec1513828b75c00b63bf77e479"
+        }
+      ]
+    },
+    {
+      "id": "video_upscale_gan_x4",
+      "bundle": "blueprints",
+      "version": "0.0.0",
+      "assets": [
+        {
+          "filename": "video_upscale_gan_x4.json",
+          "sha256": "035efc66d70b555ee4ce3be004b4c241a96284f9ea0b96dfcc30047880d75196"
+        }
+      ]
+    }
+  ]
+}

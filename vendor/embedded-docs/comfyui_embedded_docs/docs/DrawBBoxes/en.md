@@ -1,0 +1,27 @@
+# Draw BBoxes
+
+The DrawBBoxes node visualizes object detection results by drawing bounding boxes, labels, and confidence scores onto an image. If no input image is provided, it creates a blank canvas large enough to contain all the drawn boxes. It supports batch processing, allowing you to draw different sets of detections for multiple images or repeat the same detections across a batch.
+
+## Inputs
+
+| Parameter | Description | Data Type | Required | Range |
+| --- | --- | --- | --- | --- |
+| `image` | The input image(s) to draw the bounding boxes onto. If not provided, a blank canvas will be generated. | IMAGE | No | - |
+| `bboxes` | A list of bounding box dictionaries. Each dictionary should contain keys for `x`, `y`, `width`, `height`, and optionally `label` and `score`. | BOUNDINGBOX | Yes | - |
+
+**Input Constraints:**
+*   The `bboxes` input is required and must be provided.
+*   The node automatically handles different input formats for `bboxes`. A single dictionary will be applied to all images in the batch. A flat list of dictionaries will be treated as the same set of detections for every image. A list of lists allows you to specify different detections for each image in the batch.
+*   If an `image` is not provided, the node will create a blank image with dimensions large enough to fit all provided bounding boxes, with a default minimum size of 640x640.
+*   The `label` field is matched against the COCO dataset classes, so a COCO class always gets the same colour. A label that is not a COCO class is still drawn and takes the palette colour at its position among the labels in that image, and a box without a `score` is still drawn, with its label but no score number.
+
+## Outputs
+
+| Output Name | Description | Data Type |
+| --- | --- | --- |
+| `out_image` | The output image(s) with the drawn bounding boxes, labels, and confidence scores overlaid. | IMAGE |
+
+> This documentation was AI-generated. If you find any errors or have suggestions for improvement, please feel free to contribute! [Edit on GitHub](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/DrawBBoxes/en.md)
+
+---
+**Source fingerprint (SHA-256):** `3a25677852fe1f0c137a011628ba0197034c3724281941f88a27e1ae1abfe48e`

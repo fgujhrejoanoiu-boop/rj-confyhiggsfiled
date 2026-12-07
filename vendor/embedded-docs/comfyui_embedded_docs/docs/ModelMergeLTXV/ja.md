@@ -1,0 +1,54 @@
+# モデルマージLTXV
+
+ModelMergeLTXV ノードは、2つの LTXV モデルを対応するコンポーネントごとにブレンドしてマージします。Transformer ブロック、投影層、スケールシフトテーブルなどの各モデル部分は、それぞれ独自の重みで個別にブレンドできるため、2つのモデルの組み合わせ方を細かく制御できます。
+
+## 入力
+
+| パラメータ | 説明 | データ型 | 必須 | 範囲 |
+| --- | --- | --- | --- | --- |
+| `モデル1` | マージする1つ目のモデル | MODEL | はい | - |
+| `モデル2` | マージする2つ目のモデル | MODEL | はい | - |
+| `patchify_proj.` | patchify 投影層の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `adaln_single.` | 適応的レイヤー正規化 single 層の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `caption_projection.` | キャプション投影層の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.0.` | Transformer ブロック 0 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.1.` | Transformer ブロック 1 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.2.` | Transformer ブロック 2 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.3.` | Transformer ブロック 3 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.4.` | Transformer ブロック 4 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.5.` | Transformer ブロック 5 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.6.` | Transformer ブロック 6 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.7.` | Transformer ブロック 7 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.8.` | Transformer ブロック 8 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.9.` | Transformer ブロック 9 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.10.` | Transformer ブロック 10 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.11.` | Transformer ブロック 11 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.12.` | Transformer ブロック 12 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.13.` | Transformer ブロック 13 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.14.` | Transformer ブロック 14 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.15.` | Transformer ブロック 15 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.16.` | Transformer ブロック 16 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.17.` | Transformer ブロック 17 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.18.` | Transformer ブロック 18 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.19.` | Transformer ブロック 19 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.20.` | Transformer ブロック 20 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.21.` | Transformer ブロック 21 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.22.` | Transformer ブロック 22 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.23.` | Transformer ブロック 23 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.24.` | Transformer ブロック 24 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.25.` | Transformer ブロック 25 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.26.` | Transformer ブロック 26 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `transformer_blocks.27.` | Transformer ブロック 27 の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `スケールシフトテーブル` | スケールシフトテーブルの補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+| `proj_out.` | 投影出力層の補間ウェイト（デフォルト：1.0） | FLOAT | はい | 0.0 - 1.0 （ステップ 0.01） |
+
+## 出力
+
+| 出力名 | 説明 | データ型 |
+| --- | --- | --- |
+| `model` | 指定された補間ウェイトに従って、両方の入力モデルの特徴を組み合わせたマージ済みモデル | MODEL |
+
+> このドキュメントは AI によって生成されました。エラーを見つけた場合や改善のご提案がある場合は、ぜひ貢献してください！ [GitHub で編集](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/ModelMergeLTXV/ja.md)
+
+---
+**Source fingerprint (SHA-256):** `0ff5f93aee831259066679a27fff8f7cbd4a9686242091f1bc7dd3805725566e`

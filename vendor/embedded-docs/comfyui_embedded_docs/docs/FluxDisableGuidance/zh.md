@@ -1,0 +1,20 @@
+# Flux禁用指导
+
+此节点完全禁用 Flux 及类似模型上的 guidance 嵌入。它接收 conditioning 数据作为输入，并将其 guidance 值设置为 None，从而在生成过程中有效关闭基于 guidance 的 conditioning。
+
+## 输入
+
+| 参数 | 描述 | 数据类型 | 必需 | 范围 |
+| --- | --- | --- | --- | --- |
+| `条件` | 要处理并移除 guidance 的 conditioning 数据 | CONDITIONING | 是 | - |
+
+## 输出
+
+| 输出名称 | 描述 | 数据类型 |
+| --- | --- | --- |
+| `conditioning` | 已禁用 guidance 的修改后的 conditioning 数据 | CONDITIONING |
+
+> 本文档由 AI 生成。如果您发现任何错误或有改进建议，欢迎贡献！ [在 GitHub 上编辑](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/FluxDisableGuidance/zh.md)
+
+---
+**Source fingerprint (SHA-256):** `da3286194f9f5e7e49dd7047d6b0a0c97bb2570eaa9281abbd3992a743302fbf`
