@@ -1,0 +1,100 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rj-mesh-worker
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: rj-mesh-worker
+  template:
+    metadata:
+      labels:
+        app: rj-mesh-worker
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: worker
+          image: rj-confyhiggsfiled:mesh
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: api
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          env:
+            - name: RJ_MESH_ROOTS
+              value: /nvme:/fabric
+            - name: RJ_MESH_TENANT
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: RJ_MESH_KEY_FILE
+              value: /keys/lora
+            - name: RJ_MESH_PIN_MIB
+              value: "4096"
+            - name: RJ_MESH_WARM
+              valueFrom:
+                configMapKeyRef:
+                  name: rj-mesh
+                  key: warm
+                  optional: true
+          resources:
+            requests:
+              cpu: "4"
+              memory: 32Gi
+            limits:
+              nvidia.com/gpu: 1
+              memory: 64Gi
+          startupProbe:
+            httpGet:
+              port: api
+              path: /system_stats
+            periodSeconds: 5
+            failureThreshold: 120
+          readinessProbe:
+            exec:
+              command:
+                - python
+                - -c
+                - |
+                  import json, urllib.request
+                  with urllib.request.urlopen("http://127.0.0.1:8080/object_info/NVMeModelLoader", timeout=3) as response:
+                      if "NVMeModelLoader" not in json.load(response):
+                          raise SystemExit(1)
+            timeoutSeconds: 5
+          volumeMounts:
+            - {name: nvme, mountPath: /nvme, readOnly: true}
+            - {name: fabric, mountPath: /fabric, readOnly: true}
+            - {name: keys, mountPath: /keys, readOnly: true}
+            - {name: data, mountPath: /data}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: nvme
+          persistentVolumeClaim:
+            claimName: rj-local-nvme
+            readOnly: true
+        - name: fabric
+          persistentVolumeClaim:
+            claimName: rj-r13-nvmeof
+            readOnly: true
+        - name: keys
+          secret:
+            secretName: rj-tenant-lora
+            defaultMode: 288
+        - name: data
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
