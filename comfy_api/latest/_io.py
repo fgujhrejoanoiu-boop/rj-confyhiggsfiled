@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from comfy.clip_vision import ClipVisionModel
     from comfy.clip_vision import Output as ClipVisionOutput_
     from comfy.bg_removal_model import BackgroundRemovalModel
-    from comfy.controlnet import ControlNet
+    from comfy.controlnet import ControlNet as ControlNet_
     from comfy.hooks import HookGroup, HookKeyframeGroup
     from comfy.model_patcher import ModelPatcher
     from comfy.model_state import ModelState as ModelState_
@@ -463,7 +463,7 @@ class Conditioning(ComfyTypeIO):
     class PooledDict(TypedDict):
         pooled_output: torch.Tensor
         '''Pooled output from CLIP.'''
-        control: NotRequired[ControlNet]
+        control: NotRequired[ControlNet_]
         '''ControlNet to apply to conditioning.'''
         control_apply_to_uncond: NotRequired[bool]
         '''Whether to apply ControlNet to matching negative conditioning at sample time, if applicable.'''
@@ -604,7 +604,7 @@ class Clip(ComfyTypeIO):
 @comfytype(io_type="CONTROL_NET")
 class ControlNet(ComfyTypeIO):
     if TYPE_CHECKING:
-        Type = ControlNet
+        Type = ControlNet_
 
 @comfytype(io_type="VAE")
 class Vae(ComfyTypeIO):
