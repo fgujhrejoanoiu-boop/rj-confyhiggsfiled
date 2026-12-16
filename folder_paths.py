@@ -49,6 +49,8 @@ folder_names_and_paths["datasets"] = ([os.path.join(base_path, "datasets")], set
 folder_names_and_paths["hypernetworks"] = ([os.path.join(models_dir, "hypernetworks")], supported_pt_extensions)
 
 folder_names_and_paths["photomaker"] = ([os.path.join(models_dir, "photomaker")], supported_pt_extensions)
+folder_names_and_paths["arcface"] = ([os.path.join(models_dir, "arcface")], {".safetensors"})
+folder_names_and_paths["ipadapter"] = ([os.path.join(models_dir, "ipadapter")], {".safetensors"})
 
 folder_names_and_paths["classifiers"] = ([os.path.join(models_dir, "classifiers")], {""})
 
