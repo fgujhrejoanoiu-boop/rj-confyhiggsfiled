@@ -2245,6 +2245,9 @@ def get_module_name(module_path: str) -> str:
 
 
 async def load_custom_node(module_path: str, ignore=set(), module_parent="custom_nodes") -> bool:
+    if module_parent == "custom_nodes" and os.environ.get("RJ_REQUIRE_NODE_SANDBOX") == "1":
+        logging.warning("Sandbox-only host refused an in-process custom node")
+        return False
     module_name = get_module_name(module_path)
     if os.path.isfile(module_path):
         sp = os.path.splitext(module_path)

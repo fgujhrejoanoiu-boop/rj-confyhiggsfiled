@@ -4,13 +4,19 @@ comfy.options.enable_args_parsing()
 from comfy.cli_args import args
 from comfy.cli_args import get_console_log_level, get_file_log_outputs
 
+import os
+
+if os.environ.get("RJ_REQUIRE_NODE_SANDBOX") == "1":
+    if args.enable_manager or args.whitelist_custom_nodes or args.enable_agent:
+        raise SystemExit("Sandbox-only hosts disallow Manager, agent and custom-node exceptions")
+    args.disable_all_custom_nodes = True
+
 if args.list_feature_flags:
     import json
     from comfy_api.feature_flags import CLI_FEATURE_FLAG_REGISTRY
     print(json.dumps(CLI_FEATURE_FLAG_REGISTRY, indent=2))  # noqa: T201
     raise SystemExit(0)
 
-import os
 import importlib.util
 import importlib.metadata
 import folder_paths
