@@ -1,4 +1,5 @@
 import errno
+from pathlib import Path
 import os
 import sys
 import asyncio
@@ -59,7 +60,7 @@ if dependencies_available():
     from app.assets.services.preview_rules import preview_fields
     from app.asset_export import AssetExportManager
 
-from app import agent_host
+from app import agent_host, workflow_api
 from app.user_manager import UserManager, user_css_file_response
 from app.model_manager import ModelFileManager
 from app.custom_node_manager import CustomNodeManager
@@ -1320,6 +1321,14 @@ class PromptServer():
         self.client_session = aiohttp.ClientSession(timeout=timeout)
 
     def add_routes(self):
+        if bundle := os.getenv("RJ_API_BUNDLE"):
+            # Dedicated workers expose only the pinned operation, never the editor or /prompt.
+            self.app = web.Application()
+            workflow_api.WorkflowAPI(self, Path(os.environ["RJ_API_KEYS"]), bundle=Path(bundle)).register(self.app)
+            return
+        if store := os.getenv("RJ_API_STORE"):
+            workflow_api.WorkflowAPI(self, Path(os.environ["RJ_API_KEYS"]), store=Path(store)).register(self.app)
+            nodes.EXTENSION_WEB_DIRS["rj-workflow-api"] = str(Path(__file__).parent / "app" / "workflow_editor")
         # The comfy-agent host mounts its own /api/agent and /api/workflows
         # routes (the proxy + trust boundary now live in the wheel). Do it before
         # the '/' static catch-all below so those prefixes win, and before the
