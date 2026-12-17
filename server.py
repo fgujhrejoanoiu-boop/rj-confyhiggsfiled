@@ -327,8 +327,8 @@ class PromptServer():
             emit("assets.enabled", hashing_enabled=args.enable_asset_hashing)
         routes = web.RouteTableDef()
         self.routes = routes
-        self.last_node_id = None
-        self.client_id = None
+        self.last_node_id: str | None = None
+        self.client_id: str | None = None
         self.workflow_metadata = {}
 
         self.on_prompt_handlers = []
