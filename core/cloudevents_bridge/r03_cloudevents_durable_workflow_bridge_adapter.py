@@ -121,34 +121,13 @@ class CloudEventsWorkflowBridgeAdapter:
             "cloudevent": envelope,
             "signature_hmac_sha256": signature_hmac_sha256,
             "outbox_digest": outbox_digest,
-            "delivery_mode": "durable_outbox_direct",
+            "delivery_mode": "local_outbox_pending_dispatch",
             "status": "enqueued",
         }
 
     def enqueue_workflow_event(
         self, *, tenant_id: str, req: CloudEventsBridgeCreateRequest
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
-        baseline = self._build_outbox_record(tenant_id=tenant_id, req=req)
-
-        def _primary() -> dict[str, Any]:
-            if self._pool_fn is None:
-                return dict(baseline)
-            extra = self._pool_fn(baseline)
-            merged = dict(baseline)
-            merged["status"] = "dispatched"
-            merged.update(extra)
-            merged["delivery_mode"] = "durable_outbox_dispatcher"
-            return merged
-
-        def _fallback() -> dict[str, Any]:
-            degraded_record = dict(baseline)
-            degraded_record["delivery_mode"] = "local_outbox_fallback"
-            degraded_record["status"] = "enqueued"
-            return degraded_record
-
-        return self.circuit_breaker.execute_with_fallback(
-            tenant_id=tenant_id,
-            primary_fn=_primary,
-            fallback_fn=_fallback,
-            max_retries=max(1, req.max_retries),
-        )
+        # Create and replay never dispatch ahead of the durable commit.
+        # A separate consumer must claim and deliver the persisted outbox record.
+        return self._build_outbox_record(tenant_id=tenant_id, req=req), False, None

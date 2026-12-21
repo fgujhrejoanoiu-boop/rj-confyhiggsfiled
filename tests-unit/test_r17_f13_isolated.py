@@ -27,13 +27,25 @@ CREATE_PAYLOAD = {
     "event_data": {"job": "j-1"},
     "max_retries": 3,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "acked", "delivery_note": "delivered"}
+PATCH_PAYLOAD = {
+    "expected_version": 1,
+    "status": "dlq",
+    "delivery_note": "operator hold",
+}
 
 
 @pytest.mark.asyncio
 async def test_f13_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
     env = {R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
-    runtime = build_f13_runtime(db_path=tmp_path / "f13_api.db", env=env)
+    dispatcher_calls = []
+
+    def dispatcher(event):
+        dispatcher_calls.append(event)
+        return {}
+
+    runtime = build_f13_runtime(
+        db_path=tmp_path / "f13_api.db", env=env, pool_fn=dispatcher
+    )
 
     token_a, _ = runtime.auth_store.issue_api_key(
         tenant_id="tenant-a", actor_id="actor-a", roles=["operator"]
@@ -117,6 +129,12 @@ async def test_f13_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         replayed_data = await replayed.json()
         assert replayed_data["id"] == rid
         assert replayed_data["idempotent_replay"] is True
+        assert created_data["status"] == replayed_data["status"] == "enqueued"
+        assert (
+            created_data["payload"]["cloudevent"]
+            == replayed_data["payload"]["cloudevent"]
+        )
+        assert dispatcher_calls == []
 
         listed = await client.get(SHORT_PREFIX, headers={"X-API-Key": token_a})
         assert listed.status == 200
@@ -148,6 +166,13 @@ async def test_f13_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert sse.status == 200
         assert "text/event-stream" in sse.headers.get("Content-Type", "")
         assert "com.atelier.r17." in await sse.text()
+
+        unconfirmed_ack = await client.patch(
+            f"{ROADMAP_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "acked"},
+            headers={"X-API-Key": token_a},
+        )
+        assert unconfirmed_ack.status == 409
 
         patched = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",

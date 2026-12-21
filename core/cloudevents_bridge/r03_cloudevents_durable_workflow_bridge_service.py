@@ -12,6 +12,7 @@ from core.cloudevents_bridge.r03_cloudevents_durable_workflow_bridge_schema impo
     CloudEventsBridgeUpdateRequest,
 )
 from core.r17_platform.db import (
+    ConflictError,
     NotFoundError,
     R17Batch1Database,
     R17FeatureRepository,
@@ -134,6 +135,14 @@ class CloudEventsDurableWorkflowBridgeService:
     ) -> dict[str, Any]:
         self.limiter.consume(tenant_id)
         req = CloudEventsBridgeUpdateRequest.model_validate(raw_payload)
+        if req.status in ("dispatched", "acked"):
+            current = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+            if current is None:
+                raise NotFoundError()
+            raise ConflictError(
+                "OWN05_DELIVERY_RECEIPT_REQUIRED",
+                "Delivery state requires an acknowledgment from a trusted worker.",
+            )
         updates: dict[str, Any] = {}
         if req.delivery_note is not None:
             updates["delivery_note"] = req.delivery_note
