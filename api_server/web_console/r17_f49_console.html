@@ -25,6 +25,9 @@
     table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.85rem; }
     th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
     pre { background: #0b1220; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.8rem; max-height: 240px; }
+      .sketch { margin-bottom: 20px; }
+    #localSketch { display:block; width:min(100%, 640px); height:auto; border:1px solid var(--border); background:#fff; touch-action:none; margin-bottom:12px; }
+    @media (max-width: 760px) { .grid { grid-template-columns:1fr; } }
   </style>
 </head>
 <body>
@@ -39,9 +42,17 @@
       <span id="stateBadge" class="badge empty">empty</span>
     </div>
   </header>
+  <section class="card sketch" aria-labelledby="sketchTitle">
+    <h3 id="sketchTitle">Local sketch pad</h3>
+    <p id="sketchScope">Draw with a mouse, pen, or touch. The sketch stays in this tab. No WebGPU or model stream is used here.</p>
+    <canvas id="localSketch" width="640" height="360" aria-label="Local sketch pad" aria-describedby="sketchScope"></canvas>
+    <button id="clearSketch" type="button" class="secondary">Clear sketch</button>
+    <p id="sketchError" role="status" hidden>Drawing is unavailable in this browser.</p>
+  </section>
   <div class="grid">
     <section class="card">
-      <h3>Create Record</h3>
+      <h3>Create Session Preview</h3>
+      <p>Saving settings does not start a model stream.</p>
       <textarea id="payloadInput"></textarea>
       <div style="margin-top:10px; display:flex; gap:10px;">
         <button id="createBtn">POST Create (Idempotent)</button>
@@ -69,6 +80,58 @@
   "draft_downscale_enabled": true
 };
     const $ = (id) => document.getElementById(id);
+    function setupLocalSketch() {
+      const canvas = $("localSketch");
+      const clear = $("clearSketch");
+      const ink = canvas.getContext("2d");
+      if (!ink) {
+        clear.disabled = true;
+        $("sketchError").hidden = false;
+        return;
+      }
+      let activePointer = null;
+      let last = null;
+      const point = (event) => {
+        const bounds = canvas.getBoundingClientRect();
+        return [
+          (event.clientX - bounds.left) * canvas.width / bounds.width,
+          (event.clientY - bounds.top) * canvas.height / bounds.height,
+        ];
+      };
+      ink.strokeStyle = "#172554";
+      ink.fillStyle = ink.strokeStyle;
+      ink.lineWidth = 4;
+      ink.lineCap = "round";
+      canvas.addEventListener("pointerdown", (event) => {
+        if (activePointer !== null || event.button !== 0) return;
+        activePointer = event.pointerId;
+        canvas.setPointerCapture(activePointer);
+        last = point(event);
+        ink.beginPath();
+        ink.arc(last[0], last[1], ink.lineWidth / 2, 0, 2 * Math.PI);
+        ink.fill();
+      });
+      canvas.addEventListener("pointermove", (event) => {
+        if (event.pointerId !== activePointer || last === null) return;
+        const next = point(event);
+        ink.beginPath();
+        ink.moveTo(...last);
+        ink.lineTo(...next);
+        ink.stroke();
+        last = next;
+      });
+      for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+        canvas.addEventListener(type, (event) => {
+          if (event.pointerId === activePointer) {
+            activePointer = null;
+            last = null;
+          }
+        });
+      }
+      clear.addEventListener("click", () => ink.clearRect(0, 0, canvas.width, canvas.height));
+    }
+    setupLocalSketch();
+
     function setState(state, msg) {
       $("stateBadge").className = "badge " + state;
       $("stateBadge").textContent = state;
