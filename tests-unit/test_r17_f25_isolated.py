@@ -23,7 +23,11 @@ CREATE_PAYLOAD = {
     "variants": ["control", "treatment"],
     "kill_switch": False,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "rolled_out", "rollout_note": "100%"}
+PATCH_PAYLOAD = {
+    "expected_version": 1,
+    "status": "archived",
+    "rollout_note": "snapshot archived",
+}
 
 
 @pytest.mark.asyncio
@@ -100,6 +104,8 @@ async def test_f25_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F25"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["payload"]["eval_mode"] == "local_rollout_preview"
+        assert created_data["payload"]["bucket_version"] == "murmur3-x86-32-v1"
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -113,6 +119,7 @@ async def test_f25_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         replayed_data = await replayed.json()
         assert replayed_data["id"] == rid
         assert replayed_data["idempotent_replay"] is True
+        assert replayed_data["payload"] == created_data["payload"]
 
         listed = await client.get(SHORT_PREFIX, headers={"X-API-Key": token_a})
         assert listed.status == 200
@@ -144,6 +151,13 @@ async def test_f25_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert sse.status == 200
         assert "text/event-stream" in sse.headers.get("Content-Type", "")
         assert "com.atelier.r17." in await sse.text()
+
+        forged_rollout = await client.patch(
+            f"{ROADMAP_PREFIX}/{rid}",
+            json={**PATCH_PAYLOAD, "status": "rolled_out"},
+            headers={"X-API-Key": token_a},
+        )
+        assert forged_rollout.status == 400
 
         patched = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",
@@ -207,3 +221,66 @@ async def test_f25_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_murmur_vectors_and_scoped_bucketing():
+    from core.feature_flags.r16_feature_flags_controlled_rollout_sdk_adapter import (
+        _bucket_input,
+        _murmur3,
+        compute_sticky_bucket,
+    )
+
+    assert _murmur3(b"") == 0
+    assert _murmur3(b"foo") == 4138058784
+    assert _murmur3(b"hello") == 613153351
+    assert _bucket_input("rollout", "a:b", "c", "d") != _bucket_input(
+        "rollout", "a", "b:c", "d"
+    )
+    users = [f"editor-{i}" for i in range(100)]
+    baseline = [compute_sticky_bucket("a", "preview", key) for key in users]
+    assert baseline == [compute_sticky_bucket("a", "preview", key) for key in users]
+    assert baseline != [compute_sticky_bucket("b", "preview", key) for key in users]
+    assert all(0 <= x < 100 for x in baseline)
+
+
+def test_rollout_boundaries_kill_switch_and_registry_failure():
+    from core.feature_flags import FeatureFlagCreateRequest, FeatureFlagRolloutAdapter
+
+    adapter = FeatureFlagRolloutAdapter(signing_secret=TEST_SECRET.encode())
+    for percent, kill, want in [
+        (0, False, False),
+        (100, False, True),
+        (100, True, False),
+    ]:
+        request = FeatureFlagCreateRequest(
+            **{**CREATE_PAYLOAD, "rollout_percent": percent, "kill_switch": kill}
+        )
+        result, degraded, err = adapter.evaluate_flag(tenant_id="a", req=request)
+        assert degraded is False and err is None
+        assert result["enabled"] is want
+        assert result["assigned_variant"] == ("treatment" if want else "control")
+        if kill:
+            assert result["status"] == "killed"
+
+    def unavailable(_payload):
+        raise RuntimeError("registry offline")
+
+    request = FeatureFlagCreateRequest(**{**CREATE_PAYLOAD, "rollout_percent": 100})
+    normal, _, _ = adapter.evaluate_flag(tenant_id="a", req=request)
+    failed, degraded, _ = FeatureFlagRolloutAdapter(
+        signing_secret=TEST_SECRET.encode(), pool_fn=unavailable
+    ).evaluate_flag(tenant_id="a", req=request)
+    assert degraded is True
+    assert failed["status"] == "degraded"
+    assert failed["enabled"] is False
+    assert failed["assigned_variant"] == "control"
+    assert failed["flag_digest"] != normal["flag_digest"]
+
+
+def test_duplicate_and_blank_variant_names_rejected():
+    from pydantic import ValidationError
+    from core.feature_flags import FeatureFlagCreateRequest
+
+    for names in [["control", " control "], ["control", "  "]]:
+        with pytest.raises(ValidationError):
+            FeatureFlagCreateRequest(**{**CREATE_PAYLOAD, "variants": names})
