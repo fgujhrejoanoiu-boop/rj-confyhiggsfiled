@@ -23,7 +23,19 @@ CREATE_PAYLOAD = {
     "raw_graph_json": '{"nodes":[1,2,3]}',
     "fields": [
         {"name": "prompt", "field_type": "string", "required": True},
-        {"name": "steps", "field_type": "integer", "required": True},
+        {
+            "name": "steps",
+            "field_type": "integer",
+            "required": True,
+            "default_value": 20,
+        },
+        {
+            "name": "style",
+            "field_type": "enum",
+            "required": False,
+            "enum_values": ["studio", "natural"],
+            "default_value": "studio",
+        },
     ],
 }
 PATCH_PAYLOAD = {"expected_version": 1, "status": "archived"}
@@ -103,6 +115,32 @@ async def test_f61_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F61"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        invalid_enum = await client.post(
+            SHORT_PREFIX,
+            json={
+                **create_body,
+                "fields": [
+                    {
+                        "name": "style",
+                        "field_type": "enum",
+                        "enum_values": ["studio"],
+                        "default_value": "invalid",
+                    }
+                ],
+            },
+            headers={"X-API-Key": token_a, "Idempotency-Key": "invalid-enum"},
+        )
+        assert invalid_enum.status == 400
+        assert created_data["status"] == "draft"
+        draft = created_data["payload"]["form_schema"]
+        assert draft["required"] == ["prompt", "steps"]
+        assert draft["properties"]["steps"] == {"type": "integer", "default": 20}
+        assert draft["properties"]["style"] == {
+            "type": "string",
+            "enum": ["studio", "natural"],
+            "default": "studio",
+        }
+        assert "publish_attestation_hmac" not in created_data["payload"]
 
         replayed = await client.post(
             SHORT_PREFIX,
