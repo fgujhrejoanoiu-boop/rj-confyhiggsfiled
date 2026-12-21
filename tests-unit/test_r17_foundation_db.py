@@ -136,3 +136,14 @@ def test_concurrent_delete_preserves_one_audit_transition(repository):
         assert (
             session.scalar(select(func.count()).select_from(R17UsageLedgerModel)) == 1
         )
+
+
+def test_foundation_schema_compiles_for_postgresql():
+    from sqlalchemy.dialects import postgresql
+    from sqlalchemy.schema import CreateTable
+
+    from core.r17_platform.db import R17Base
+
+    dialect = postgresql.dialect()
+    for table in R17Base.metadata.sorted_tables:
+        assert str(CreateTable(table).compile(dialect=dialect)).strip()

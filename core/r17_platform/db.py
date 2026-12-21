@@ -38,6 +38,7 @@ def _utc_iso() -> str:
 
 
 def _make_state_model(class_name: str, table_name: str):
+    feature = table_name.rsplit("_", 1)[-1]
     return type(
         class_name,
         (R17Base,),
@@ -45,7 +46,9 @@ def _make_state_model(class_name: str, table_name: str):
             "__tablename__": table_name,
             "__table_args__": (
                 UniqueConstraint(
-                    "tenant_id", "idempotency_key", name=f"uq_{table_name}_tid_idem"
+                    "tenant_id",
+                    "idempotency_key",
+                    name=f"uq_r17_{feature}_tenant_idempotency",
                 ),
             ),
             "id": Column(String(64), primary_key=True),
