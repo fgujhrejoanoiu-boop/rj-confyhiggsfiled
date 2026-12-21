@@ -2,18 +2,13 @@
 
 from __future__ import annotations
 
-import hashlib
-import hmac
 from collections import deque
 from typing import Any, Callable
 
 from core.enterprise_sso.sso_saml_oidc_scim_immutable_audit_log_schema import (
     SsoScimSyncCreateRequest,
 )
-from core.r17_platform.resilience import (
-    TenantCircuitBreaker,
-    canonical_json,
-)
+from core.r17_platform.resilience import TenantCircuitBreaker
 
 SLA_PROPAGATION_MS = 50.0
 CONTRACT_REF_F27 = "OWN-19:contracts.auth.rebac.grpc.v1"
@@ -27,7 +22,7 @@ def validate_group_hierarchy_dag(
     adjacency: dict[str, list[str]] = {}
     indegree: dict[str, int] = {root_group: 0}
 
-    for parent, child in edges:
+    for parent, child in sorted(set(edges)):
         if parent == child:
             raise ValueError(f"Cycle detected in SCIM group hierarchy: '{parent}'.")
         nodes.add(parent)
@@ -52,7 +47,7 @@ def validate_group_hierarchy_dag(
 
 
 class EnterpriseSsoScimAdapter:
-    """Atomic SCIM group-to-R22 ReBAC tuple mapper with SAML/OIDC signing."""
+    """Prepare a local group mapping preview without authenticating or provisioning."""
 
     def __init__(
         self,
@@ -71,65 +66,31 @@ class EnterpriseSsoScimAdapter:
         topological_order = validate_group_hierarchy_dag(
             req.scim_group_id, req.group_edges
         )
-        unique_principals = sorted(
-            {p.strip() for p in req.member_principals if p.strip()}
-        )
-        rebac_tuples = [
-            f"{tenant_id}:{req.scim_group_id}#{req.rebac_relation}@{principal}"
-            for principal in unique_principals
-        ]
-        sla_met = req.propagation_latency_ms < SLA_PROPAGATION_MS
-
-        assertion_canonical = canonical_json(
+        unique_principals = sorted(set(req.member_principals))
+        # Only an authenticated IdP/R22 integration may apply permissions.
+        # Caller inputs are deliberately not sent to the optional callback.
+        return (
             {
-                "tenant_id": tenant_id,
+                "contract_ref": CONTRACT_REF_F27,
+                "owner": "R22",
                 "idp_protocol": req.idp_protocol,
                 "idp_issuer": req.idp_issuer,
                 "scim_group_id": req.scim_group_id,
-                "rebac_tuples": rebac_tuples,
+                "rebac_relation": req.rebac_relation,
+                "proposed_group_members": [
+                    {"principal_id": principal, "relation": req.rebac_relation}
+                    for principal in unique_principals
+                ],
                 "topological_order": topological_order,
-            }
-        )
-        assertion_signature = hmac.new(
-            self.signing_secret,
-            assertion_canonical.encode("utf-8"),
-            hashlib.sha256,
-        ).hexdigest()
-
-        base_payload: dict[str, Any] = {
-            "contract_ref": CONTRACT_REF_F27,
-            "owner": "R22",
-            "idp_protocol": req.idp_protocol,
-            "idp_issuer": req.idp_issuer,
-            "scim_group_id": req.scim_group_id,
-            "rebac_relation": req.rebac_relation,
-            "rebac_tuples": rebac_tuples,
-            "topological_order": topological_order,
-            "assertion_signature": assertion_signature,
-            "propagation_latency_ms": req.propagation_latency_ms,
-            "sla_met": sla_met,
-            "status": "synced",
-        }
-
-        def _primary() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["propagation_mode"] = "atomic_scim_to_r22_grpc"
-            if self.pool_fn is not None:
-                result["rebac_ack"] = self.pool_fn(
-                    {
-                        "tenant_id": tenant_id,
-                        "scim_group_id": req.scim_group_id,
-                        "tuple_count": len(rebac_tuples),
-                    }
-                )
-            return result
-
-        def _fallback() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["propagation_mode"] = "cached_policy_fallback"
-            result["status"] = "degraded"
-            return result
-
-        return self.circuit_breaker.execute_with_fallback(
-            tenant_id=tenant_id, primary_fn=_primary, fallback_fn=_fallback
+                "reported_propagation_latency_ms": req.propagation_latency_ms,
+                "reported_propagation_within_target": (
+                    req.propagation_latency_ms < SLA_PROPAGATION_MS
+                ),
+                "propagation_mode": "mapping_preview",
+                "identity_verified": False,
+                "permissions_applied": False,
+                "status": "pending",
+            },
+            False,
+            None,
         )

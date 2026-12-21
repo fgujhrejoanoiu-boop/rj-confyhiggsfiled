@@ -25,7 +25,7 @@ CREATE_PAYLOAD = {
     "group_edges": [["grp-root", "grp-eng"]],
     "propagation_latency_ms": 16.0,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "rebac_relation": "admin", "status": "synced"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "archived"}
 
 
 @pytest.mark.asyncio
@@ -102,6 +102,11 @@ async def test_f27_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F27"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "pending"
+        assert created_data["payload"]["permissions_applied"] is False
+        assert created_data["payload"]["identity_verified"] is False
+        assert "assertion_signature" not in created_data["payload"]
+        assert "rebac_tuples" not in created_data["payload"]
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -134,11 +139,17 @@ async def test_f27_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             f"{SHORT_PREFIX}/healthz", headers={"X-API-Key": token_a}
         )
         assert healthz.status == 200
+        assert (await healthz.json())["propagation_mode"] == "mapping_preview"
 
         verified = await client.post(
             f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_a}
         )
         assert verified.status == 200
+        assert (await verified.json())["verification_scope"] == "local_audit_chain"
+        cross_tenant_verify = await client.post(
+            f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_b}
+        )
+        assert cross_tenant_verify.status == 404
 
         sse = await client.get(
             f"{ROADMAP_PREFIX}/{rid}/stream", headers={"X-API-Key": token_a}
@@ -147,6 +158,12 @@ async def test_f27_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert "text/event-stream" in sse.headers.get("Content-Type", "")
         assert "com.atelier.r17." in await sse.text()
 
+        unsupported = await client.patch(
+            f"{ROADMAP_PREFIX}/{rid}",
+            json={"expected_version": 1, "rebac_relation": "admin", "status": "synced"},
+            headers={"X-API-Key": token_a},
+        )
+        assert unsupported.status == 400
         patched = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",
             json=PATCH_PAYLOAD,
@@ -209,3 +226,35 @@ async def test_f27_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_mapping_is_preview_only_and_group_graph_is_bounded():
+    from pydantic import ValidationError
+    from core.enterprise_sso.sso_saml_oidc_scim_immutable_audit_log_adapter import (
+        EnterpriseSsoScimAdapter,
+        validate_group_hierarchy_dag,
+    )
+    from core.enterprise_sso.sso_saml_oidc_scim_immutable_audit_log_schema import (
+        SsoScimSyncCreateRequest,
+    )
+
+    def provision(_payload):
+        pytest.fail("unverified group mappings must not invoke provisioning")
+
+    req = SsoScimSyncCreateRequest(
+        **{**CREATE_PAYLOAD, "member_principals": ["u1", " u1 ", "u2"]}
+    )
+    result, _, _ = EnterpriseSsoScimAdapter(
+        signing_secret=TEST_SECRET.encode(), pool_fn=provision
+    ).sync_scim_rebac(tenant_id="example-tenant", req=req)
+    assert result["permissions_applied"] is False
+    assert result["proposed_group_members"] == [
+        {"principal_id": "u1", "relation": "editor"},
+        {"principal_id": "u2", "relation": "editor"},
+    ]
+    assert validate_group_hierarchy_dag("a", [("a", "b"), ("a", "b")]) == ["a", "b"]
+    with pytest.raises(ValueError, match="Cycle"):
+        validate_group_hierarchy_dag("a", [("a", "b"), ("b", "a")])
+    for update in [{"member_principals": [" "]}, {"group_edges": [("x", "y")] * 257}]:
+        with pytest.raises(ValidationError):
+            SsoScimSyncCreateRequest(**{**CREATE_PAYLOAD, **update})

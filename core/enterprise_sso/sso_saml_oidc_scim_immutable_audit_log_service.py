@@ -47,6 +47,10 @@ class EnterpriseSsoScimService:
         self.limiter = limiter or TenantTokenBucketLimiter()
         self.observability = ObservabilityRingBuffer(maxlen=1000)
 
+    @staticmethod
+    def _public_status(status: str) -> str:
+        return status if status in {"pending", "archived", "deleted"} else "unverified"
+
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
@@ -55,10 +59,28 @@ class EnterpriseSsoScimService:
             "feature_id": "R17-F27",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": self._public_status(rec.status),
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": {
+                **{
+                    key: value
+                    for key, value in rec.payload.items()
+                    if key
+                    not in {
+                        "assertion_signature",
+                        "rebac_ack",
+                        "rebac_tuples",
+                        "sla_met",
+                        "propagation_mode",
+                        "fallback_envelope",
+                    }
+                },
+                "status": self._public_status(rec.status),
+                "propagation_mode": "mapping_preview",
+                "identity_verified": False,
+                "permissions_applied": False,
+            },
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -90,8 +112,8 @@ class EnterpriseSsoScimService:
             status=evaluated["status"],
             payload=evaluated,
             event_type=EVENT_TYPE_F27,
-            usage_units=len(evaluated["rebac_tuples"]),
-            usage_unit_kind="scim_rebac_tuples",
+            usage_units=len(evaluated["proposed_group_members"]),
+            usage_unit_kind="scim_mapping_previews",
         )
         if not is_replay:
             self.observability.record(
@@ -134,27 +156,13 @@ class EnterpriseSsoScimService:
     ) -> dict[str, Any]:
         self.limiter.consume(tenant_id)
         req = SsoScimSyncUpdateRequest.model_validate(raw_payload)
-        existing = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
-        if existing is None:
-            raise NotFoundError(f"SCIM sync record '{resource_id}' not found.")
-        updated_payload = dict(existing.payload)
-        relation = req.rebac_relation or updated_payload["rebac_relation"]
-        updated_payload["rebac_relation"] = relation
-        if req.member_principals is not None:
-            scim_group_id = updated_payload["scim_group_id"]
-            updated_payload["rebac_tuples"] = [
-                f"{tenant_id}:{scim_group_id}#{relation}@{p.strip()}"
-                for p in sorted({m.strip() for m in req.member_principals if m.strip()})
-            ]
-        new_status = req.status or existing.status
-        updated_payload["status"] = new_status
         rec = self.repo.update_optimistic(
             tenant_id=tenant_id,
             actor_id=actor_id,
             resource_id=resource_id,
             expected_version=req.expected_version,
-            new_status=new_status,
-            payload_updates=updated_payload,
+            new_status=req.status,
+            payload_updates={"status": req.status},
             event_type=EVENT_TYPE_F27,
         )
         return self._serialize(rec)
@@ -171,3 +179,26 @@ class EnterpriseSsoScimService:
             event_type=EVENT_TYPE_F27,
         )
         return self._serialize(rec)
+
+    def healthz(self, *, tenant_id: str) -> dict[str, Any]:
+        return {
+            "feature_id": "R17-F27",
+            "status": "degraded",
+            "propagation_mode": "mapping_preview",
+            "permissions_applied": False,
+        }
+
+    def verify(self, *, tenant_id: str, resource_id: str) -> dict[str, Any]:
+        record = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if record is None:
+            raise NotFoundError(f"SCIM mapping record '{resource_id}' not found.")
+        return {
+            "id": record.id,
+            "feature_id": "R17-F27",
+            "status": self._public_status(record.status),
+            "verification_scope": "local_audit_chain",
+            "permissions_applied": False,
+            **self.repo.verify_audit_chain(
+                tenant_id=tenant_id, resource_id=resource_id
+            ),
+        }
