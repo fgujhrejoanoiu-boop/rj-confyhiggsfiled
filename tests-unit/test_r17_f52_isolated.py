@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import pytest
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
-import pytest
 
 from api_server.routes.r17_f52_routes import (
     build_f52_runtime,
@@ -25,13 +25,21 @@ CREATE_PAYLOAD = {
     ],
     "edges": [["n1", "n2"], ["n2", "n3"]],
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "deployed"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "archived"}
 
 
 @pytest.mark.asyncio
 async def test_f52_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
     env = {R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
-    runtime = build_f52_runtime(db_path=tmp_path / "f52_api.db", env=env)
+    calls = []
+
+    def fake_provider(payload):
+        calls.append(payload)
+        return {}
+
+    runtime = build_f52_runtime(
+        db_path=tmp_path / "f52_api.db", env=env, pool_fn=fake_provider
+    )
 
     token_a, _ = runtime.auth_store.issue_api_key(
         tenant_id="tenant-a", actor_id="actor-a", roles=["operator"]
@@ -45,7 +53,11 @@ async def test_f52_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
 
     app = web.Application()
     register_r17_f52_routes(app, runtime)
-    create_body = dict(CREATE_PAYLOAD)
+    create_body = {
+        **CREATE_PAYLOAD,
+        "prompt": "Private draft user@example.test",
+        "metadata": {"note": "private note"},
+    }
 
     async with TestClient(TestServer(app)) as client:
         console_resp = await client.get("/console/r17/f52")
@@ -102,6 +114,42 @@ async def test_f52_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F52"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "structure_preview"
+        payload = created_data["payload"]
+        assert payload["provider_called"] is False
+        assert payload["parameters_validated"] is False
+        assert payload["topo_order"] == ["n1", "n2", "n3"]
+        assert "sanitized_prompt" not in payload
+        assert "prompt_sha256" not in payload
+        assert "dag_signature_hmac" not in payload
+        assert "metadata" not in payload
+        assert not calls
+        other_edges = [["n1", "n2"], ["n1", "n3"]]
+        other = await client.post(
+            SHORT_PREFIX,
+            json={**create_body, "edges": other_edges},
+            headers={"X-API-Key": token_a, "Idempotency-Key": "id-other-structure"},
+        )
+        assert other.status == 201
+        other_payload = (await other.json())["payload"]
+        assert other_payload["topo_order"] == payload["topo_order"]
+        assert other_payload["structure_digest"] != payload["structure_digest"]
+        for edges in ([["n1", "n2"], ["n1", "n2"]], [["n1", "n2"], ["n2", "n1"]]):
+            invalid = await client.post(
+                SHORT_PREFIX,
+                json={**create_body, "edges": edges},
+                headers={
+                    "X-API-Key": token_a,
+                    "Idempotency-Key": "id-invalid-structure",
+                },
+            )
+            assert invalid.status == 400
+        denied = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "deployed"},
+            headers={"X-API-Key": token_a},
+        )
+        assert denied.status == 400
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -139,6 +187,12 @@ async def test_f52_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_a}
         )
         assert verified.status == 200
+        assert (await verified.json())["scope"] == "local_audit_only"
+        other_verify = await client.post(
+            f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_b}
+        )
+        assert other_verify.status == 404
+        assert not calls
 
         sse = await client.get(
             f"{ROADMAP_PREFIX}/{rid}/stream", headers={"X-API-Key": token_a}

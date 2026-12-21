@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from collections import deque
 import re
+from collections import deque
 from typing import Any, Callable
 
 from core.nl_dag_builder.r38_natural_language_to_dag_builder_schema import (
@@ -14,7 +14,6 @@ from core.nl_dag_builder.r38_natural_language_to_dag_builder_schema import (
 from core.r17_platform.resilience import (
     TenantCircuitBreaker,
     canonical_json,
-    hmac_sha256_hex,
     sha256_hex,
 )
 
@@ -42,7 +41,7 @@ _PHONE_RE = re.compile(r"\b(?:\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\
 
 
 def scrub_prompt_pii(prompt: str) -> tuple[str, int]:
-    """Redact emails, SSNs, and phone numbers so no raw prompt PII is stored."""
+    """Detect and redact common email, SSN and phone number shapes."""
     count = 0
     cleaned, n = _EMAIL_RE.subn("[REDACTED_EMAIL]", prompt)
     count += n
@@ -63,11 +62,13 @@ def validate_dag_acyclic_kahn(
     id_set = set(unique_ids)
     indegree: dict[str, int] = {nid: 0 for nid in unique_ids}
     adj: dict[str, list[str]] = {nid: [] for nid in unique_ids}
+    if len(set(edges)) != len(edges):
+        raise ValueError("Duplicate directed edges are not allowed.")
     for src, dst in edges:
         if src not in id_set or dst not in id_set:
-            raise ValueError(f"Edge ({src} -> {dst}) references unknown node ID.")
+            raise ValueError("An edge references an unknown node ID.")
         if src == dst:
-            raise ValueError(f"Self-loop cycle detected on node '{src}'.")
+            raise ValueError("A self-loop makes the graph cyclic.")
         adj[src].append(dst)
         indegree[dst] += 1
 
@@ -96,9 +97,7 @@ class NlDagBuilderAdapter:
         pool_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
         circuit_breaker: TenantCircuitBreaker | None = None,
     ) -> None:
-        self._signing_secret = signing_secret
-        self._pool_fn = pool_fn
-        self._cb = circuit_breaker or TenantCircuitBreaker()
+        """Accept legacy runtime arguments without dispatching a workflow."""
 
     def evaluate(
         self,
@@ -106,63 +105,38 @@ class NlDagBuilderAdapter:
         tenant_id: str,
         req: NlDagBuilderCreateRequest,
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
-        unknown_nodes = sorted(
-            {
-                node.type
-                for node in req.nodes
-                if node.type not in _APPROVED_COMFY_REGISTRY
-            }
-        )
-        if unknown_nodes:
-            raise ValueError(
-                f"Hallucinated or unapproved ComfyUI node types: {', '.join(unknown_nodes)}"
-            )
+        if any(node.type not in _APPROVED_COMFY_REGISTRY for node in req.nodes):
+            raise ValueError("One or more node types are not in the local allowlist.")
 
-        topo_order = validate_dag_acyclic_kahn(
-            [n.id for n in req.nodes], list(req.edges)
+        order = validate_dag_acyclic_kahn(
+            [node.id for node in req.nodes], list(req.edges)
         )
-        redacted_prompt, pii_redactions = scrub_prompt_pii(req.prompt)
-        prompt_sha256 = sha256_hex(redacted_prompt)
-
-        manifest = {
+        nodes = [
+            {"id": node.id, "type": node.type}
+            for node in sorted(req.nodes, key=lambda node: node.id)
+        ]
+        edges = [list(edge) for edge in sorted(req.edges)]
+        structure = {
             "feature_code": FEATURE_CODE,
             "tenant_id": tenant_id,
-            "prompt_sha256": prompt_sha256,
-            "topo_order": topo_order,
-            "node_count": len(req.nodes),
-            "edge_count": len(req.edges),
-            "auto_wire": req.auto_wire,
+            "nodes": nodes,
+            "edges": edges,
         }
-        canonical = canonical_json(manifest)
-        dag_sha256 = sha256_hex(canonical)
-        dag_signature_hmac = hmac_sha256_hex(self._signing_secret, canonical)
-
-        base_payload: dict[str, Any] = {
-            "status": "compiled",
-            "sanitized_prompt": redacted_prompt,
-            "pii_redactions": pii_redactions,
-            "prompt_sha256": prompt_sha256,
-            "topo_order": topo_order,
-            "node_count": len(req.nodes),
-            "edge_count": len(req.edges),
-            "auto_wire": req.auto_wire,
-            "dag_sha256": dag_sha256,
-            "dag_signature_hmac": dag_signature_hmac,
-            "kpi_target": KPI_TARGET,
-            "metadata": dict(req.metadata),
-        }
-
-        def _primary() -> dict[str, Any]:
-            result = dict(base_payload)
-            if self._pool_fn is not None:
-                result["r38_llm_ack"] = self._pool_fn(manifest)
-            return result
-
-        def _fallback() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["status"] = "degraded"
-            return result
-
-        return self._cb.execute_with_fallback(
-            tenant_id=tenant_id, primary_fn=_primary, fallback_fn=_fallback
+        return (
+            {
+                "status": "structure_preview",
+                "evidence_scope": "local_structure",
+                "provider_called": False,
+                "parameters_validated": False,
+                "auto_wire_performed": False,
+                "topo_order": order,
+                "nodes": nodes,
+                "edges": edges,
+                "node_count": len(nodes),
+                "edge_count": len(edges),
+                "structure_digest": sha256_hex(canonical_json(structure)),
+                "kpi_target": KPI_TARGET,
+            },
+            False,
+            None,
         )
