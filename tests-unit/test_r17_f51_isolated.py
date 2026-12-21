@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import pytest
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
-import pytest
 
 from api_server.routes.r17_f51_routes import (
     build_f51_runtime,
@@ -24,13 +24,21 @@ CREATE_PAYLOAD = {
     "ring_attention_chunks": 4,
     "async_all_gather": True,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "completed"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "archived"}
 
 
 @pytest.mark.asyncio
 async def test_f51_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
     env = {R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
-    runtime = build_f51_runtime(db_path=tmp_path / "f51_api.db", env=env)
+    calls = []
+
+    def fake_allocator(payload):
+        calls.append(payload)
+        return {}
+
+    runtime = build_f51_runtime(
+        db_path=tmp_path / "f51_api.db", env=env, pool_fn=fake_allocator
+    )
 
     token_a, _ = runtime.auth_store.issue_api_key(
         tenant_id="tenant-a", actor_id="actor-a", roles=["operator"]
@@ -101,6 +109,46 @@ async def test_f51_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F51"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "planned"
+        payload = created_data["payload"]
+        assert payload["allocation_started"] is False
+        assert payload["isolation_verified"] is False
+        assert payload["estimate_basis"] == "configuration_heuristic"
+        assert "plan_signature_hmac" not in payload
+        assert not calls
+        denied = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "completed"},
+            headers={"X-API-Key": token_a},
+        )
+        assert denied.status == 400
+        too_large = await client.post(
+            SHORT_PREFIX,
+            json={
+                **create_body,
+                "model_family": "wan2.2",
+                "gpu_count": 7,
+                "resolution": "4k",
+                "duration_sec": 30,
+            },
+            headers={"X-API-Key": token_a, "Idempotency-Key": "oom-f51"},
+        )
+        assert too_large.status == 400
+        fits = await client.post(
+            SHORT_PREFIX,
+            json={
+                **create_body,
+                "model_family": "wan2.2",
+                "gpu_count": 8,
+                "resolution": "4k",
+                "duration_sec": 30,
+            },
+            headers={"X-API-Key": token_a, "Idempotency-Key": "fits-f51"},
+        )
+        assert fits.status == 201
+        sized = (await fits.json())["payload"]
+        assert sized["estimated_min_gpu_count"] == 8
+        assert sized["vram_per_gpu_gb"] == 75.0
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -138,6 +186,12 @@ async def test_f51_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_a}
         )
         assert verified.status == 200
+        assert (await verified.json())["scope"] == "local_audit_only"
+        other_verify = await client.post(
+            f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_b}
+        )
+        assert other_verify.status == 404
+        assert not calls
 
         sse = await client.get(
             f"{ROADMAP_PREFIX}/{rid}/stream", headers={"X-API-Key": token_a}

@@ -28,8 +28,4 @@ class TensorContextParallelPatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(ge=1)
-    status: (
-        Literal["planned", "running", "completed", "degraded", "archived"] | None
-    ) = None
-    async_all_gather: bool | None = None
-    metadata: dict[str, Any] | None = None
+    status: Literal["archived"]
