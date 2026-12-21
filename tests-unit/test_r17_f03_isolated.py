@@ -209,3 +209,53 @@ async def test_f03_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+@pytest.mark.parametrize("mode", ["metadata", "conflict", "malformed", "timeout"])
+def test_f03_compile_retry_preserves_reconciled_snapshot(mode):
+    from core.fp8_nf4 import FP8DynamicCompileAdapter
+
+    args = {
+        "tenant_id": "tenant-a",
+        "model_id": "example",
+        "precision": "fp8_e4m3fn",
+        "engine_target": "tensorrt",
+        "max_batch_size": 2,
+        "base_clock": {"a": 1},
+        "incoming_clock": {"a": 2},
+        "existing_ops": [],
+        "incoming_ops": [{"key": "cfg", "value": {"scale": 3}}],
+    }
+    baseline, _, _ = FP8DynamicCompileAdapter().compile_and_reconcile(**args)
+    seen = []
+
+    def pool(request):
+        seen.append(request["delta_ops"][0]["value"]["scale"])
+        request["delta_ops"][0]["value"]["scale"] = 99
+        request["vector_clock"]["a"] = 99
+        if mode == "timeout":
+            raise TimeoutError
+        if mode == "malformed":
+            return None
+        if mode == "conflict":
+            return {"compacted_state": {"cfg": {"scale": 99}}}
+        return {"compile_job": "test-job"}
+
+    result, degraded, error = FP8DynamicCompileAdapter(
+        pool_fn=pool
+    ).compile_and_reconcile(**args)
+    assert args["incoming_ops"][0]["value"]["scale"] == 3
+    assert seen and all(scale == 3 for scale in seen)
+    if mode == "metadata":
+        assert seen == [3] and not degraded and error is None
+        assert result == {
+            **baseline,
+            "compile_job": "test-job",
+            "execution_mode": "primary_pool",
+        }
+    else:
+        assert degraded and error["code"] == "OWN12_PROVIDER_UNAVAILABLE"
+        assert result == {
+            **baseline,
+            "execution_mode": "deterministic_offline_fallback",
+        }

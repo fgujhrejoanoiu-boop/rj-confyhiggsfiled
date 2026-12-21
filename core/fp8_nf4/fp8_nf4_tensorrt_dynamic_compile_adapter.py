@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from copy import deepcopy
 from typing import Any
 
 from core.r17_platform.resilience import (
@@ -193,30 +194,21 @@ class FP8DynamicCompileAdapter:
             incoming_ops=incoming_ops,
         )
 
+        baseline = compact_snapshot(
+            model_id=model_id,
+            precision=precision,
+            engine_target=engine_target,
+            max_batch_size=max_batch_size,
+            vector_clock=merged_clock,
+            reconciled_ops=reconciled_ops,
+        )
+
         def _offline_compile() -> dict[str, Any]:
-            result = compact_snapshot(
-                model_id=model_id,
-                precision=precision,
-                engine_target=engine_target,
-                max_batch_size=max_batch_size,
-                vector_clock=merged_clock,
-                reconciled_ops=reconciled_ops,
-            )
-            result["execution_mode"] = "deterministic_offline_fallback"
-            return result
+            return {**baseline, "execution_mode": "deterministic_offline_fallback"}
 
         pool_callable = self.pool_fn
         if pool_callable is None:
-            local_result = compact_snapshot(
-                model_id=model_id,
-                precision=precision,
-                engine_target=engine_target,
-                max_batch_size=max_batch_size,
-                vector_clock=merged_clock,
-                reconciled_ops=reconciled_ops,
-            )
-            local_result["execution_mode"] = "deterministic_local"
-            return local_result, False, None
+            return {**baseline, "execution_mode": "deterministic_local"}, False, None
 
         pool_request = {
             "tenant_id": tenant_id,
@@ -229,26 +221,13 @@ class FP8DynamicCompileAdapter:
         }
 
         def _primary_compile() -> dict[str, Any]:
-            pool_output = pool_callable(pool_request)
-            baseline = compact_snapshot(
-                model_id=model_id,
-                precision=precision,
-                engine_target=engine_target,
-                max_batch_size=max_batch_size,
-                vector_clock=merged_clock,
-                reconciled_ops=reconciled_ops,
-            )
-            merged_output = dict(baseline)
-            if isinstance(pool_output, dict):
-                merged_output.update(pool_output)
-            merged_output["vector_clock"] = merged_clock
-            merged_output["reconciled_ops"] = reconciled_ops
-            merged_output["compacted_snapshot_digest"] = baseline[
-                "compacted_snapshot_digest"
-            ]
-            merged_output["plan_digest"] = baseline["plan_digest"]
-            merged_output["execution_mode"] = "primary_pool"
-            return merged_output
+            pool_output = pool_callable(deepcopy(pool_request))
+            if not isinstance(pool_output, dict) or any(
+                key in pool_output and pool_output[key] != value
+                for key, value in baseline.items()
+            ):
+                raise RuntimeError("Compile pool returned an inconsistent snapshot.")
+            return {**pool_output, **baseline, "execution_mode": "primary_pool"}
 
         return self.breaker.execute_with_fallback(
             tenant_id=tenant_id,
