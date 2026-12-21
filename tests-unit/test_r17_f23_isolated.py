@@ -102,6 +102,9 @@ async def test_f23_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F23"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "degraded"
+        assert created_data["payload"]["embed_mode"] == "configuration_preview"
+        assert "embed_jwt" not in created_data["payload"]
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -147,6 +150,12 @@ async def test_f23_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert "text/event-stream" in sse.headers.get("Content-Type", "")
         assert "com.atelier.r17." in await sse.text()
 
+        false_success = await client.patch(
+            f"{ROADMAP_PREFIX}/{rid}",
+            json={**PATCH_PAYLOAD, "status": "active"},
+            headers={"X-API-Key": token_a},
+        )
+        assert false_success.status == 400
         patched = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",
             json=PATCH_PAYLOAD,

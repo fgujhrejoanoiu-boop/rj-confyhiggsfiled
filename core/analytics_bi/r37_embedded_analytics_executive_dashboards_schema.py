@@ -21,5 +21,5 @@ class AnalyticsEmbedUpdateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(ge=1)
-    status: Literal["active", "paused", "degraded", "archived"]
+    status: Literal["paused", "degraded", "archived"]
     schedule_note: str | None = Field(default=None, max_length=512)

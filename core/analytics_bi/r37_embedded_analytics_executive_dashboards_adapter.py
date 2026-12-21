@@ -64,7 +64,7 @@ def mint_embed_jwt_hs256(
 
 
 class EmbeddedAnalyticsAdapter:
-    """Prepares HS256-signed embedded dashboard configs with circuit-breaker fallback."""
+    """Prepares dashboard configuration without issuing an embed credential."""
 
     def __init__(
         self,
@@ -80,15 +80,7 @@ class EmbeddedAnalyticsAdapter:
     def prepare_embed_dashboard(
         self, *, tenant_id: str, req: AnalyticsEmbedCreateRequest
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
-        jwt_bundle = mint_embed_jwt_hs256(
-            signing_secret=self.signing_secret,
-            tenant_id=tenant_id,
-            dashboard_id=req.dashboard_id,
-            widget_ids=req.widget_ids,
-            ttl_seconds=req.ttl_seconds,
-        )
-        render_sla_within_250ms = req.observed_p95_render_ms < 250.0
-        status = "active" if render_sla_within_250ms else "degraded"
+        reported_render_within_250ms = req.observed_p95_render_ms < 250.0
 
         digest_material = {
             "contract": "contracts.bi.embed.jwt.v1",
@@ -97,7 +89,6 @@ class EmbeddedAnalyticsAdapter:
             "schedule_cron": req.schedule_cron,
             "ttl_seconds": req.ttl_seconds,
             "widget_ids": sorted(set(req.widget_ids)),
-            "token_sha256": jwt_bundle["token_sha256"],
         }
         embed_digest = hmac.new(
             self.signing_secret,
@@ -108,20 +99,20 @@ class EmbeddedAnalyticsAdapter:
         base_payload: dict[str, Any] = {
             "contract": "contracts.bi.embed.jwt.v1",
             "owner": "OWN-15",
-            "status": status,
+            "status": "degraded",
             "dashboard_id": req.dashboard_id,
             "schedule_cron": req.schedule_cron,
             "ttl_seconds": req.ttl_seconds,
             "widget_ids": sorted(set(req.widget_ids)),
             "observed_p95_render_ms": req.observed_p95_render_ms,
-            "render_sla_within_250ms": render_sla_within_250ms,
+            "render_sla_within_250ms": False,
+            "reported_render_within_250ms": reported_render_within_250ms,
             "embed_digest": embed_digest,
-            "embed_jwt": jwt_bundle,
         }
 
         def _primary() -> dict[str, Any]:
             result = dict(base_payload)
-            result["embed_mode"] = "live_jwt_embed"
+            result["embed_mode"] = "configuration_preview"
             if self.pool_fn is not None:
                 result["bi_pool_ack"] = self.pool_fn(
                     {
@@ -134,7 +125,7 @@ class EmbeddedAnalyticsAdapter:
 
         def _fallback() -> dict[str, Any]:
             result = dict(base_payload)
-            result["embed_mode"] = "static_snapshot_fallback"
+            result["embed_mode"] = "configuration_preview_fallback"
             result["status"] = "degraded"
             return result
 

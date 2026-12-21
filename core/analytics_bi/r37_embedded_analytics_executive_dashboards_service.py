@@ -58,7 +58,9 @@ class EmbeddedAnalyticsService:
             "status": rec.status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": {
+                key: value for key, value in rec.payload.items() if key != "embed_jwt"
+            },
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
