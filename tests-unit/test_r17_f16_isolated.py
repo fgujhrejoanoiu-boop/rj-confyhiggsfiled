@@ -213,3 +213,32 @@ async def test_f16_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_f16_rejects_duplicate_http_operations():
+    from pydantic import ValidationError
+    from core.sdk_v1 import SDKv1CreateRequest
+
+    payload = {**CREATE_PAYLOAD, "endpoints": CREATE_PAYLOAD["endpoints"] * 2}
+    with pytest.raises(ValidationError, match="Duplicate HTTP operation"):
+        SDKv1CreateRequest.model_validate(payload)
+
+
+def test_f16_shared_message_types_get_unique_deterministic_rpc_names():
+    from core.sdk_v1 import SDKv1CreateRequest, compile_typed_sdk_manifest
+
+    first = CREATE_PAYLOAD["endpoints"][0]
+    operations = [first, {**first, "path": "/api/v2/r17/sdk-other"}]
+
+    def compile_for(endpoints):
+        return compile_typed_sdk_manifest(
+            SDKv1CreateRequest.model_validate(
+                {**CREATE_PAYLOAD, "endpoints": endpoints}
+            )
+        )
+
+    manifest = compile_for(operations)
+    assert manifest == compile_for(list(reversed(operations)))
+    methods = manifest["grpc_service"]["methods"]
+    assert len({method["rpc"] for method in methods}) == 2
+    assert all(method["input"] == first["request_schema"] for method in methods)

@@ -25,15 +25,26 @@ def compile_typed_sdk_manifest(req: SDKv1CreateRequest) -> dict[str, Any]:
     )
     openapi_paths: dict[str, dict[str, Any]] = {}
     grpc_methods: list[dict[str, str]] = []
+    reserved_rpc_names = {f"Invoke{ep['request_schema']}" for ep in sorted_eps}
+    used_rpc_names: set[str] = set()
     for idx, ep in enumerate(sorted_eps, start=1):
         openapi_paths.setdefault(ep["path"], {})[ep["method"].lower()] = {
             "operationId": f"op_{idx}_{ep['method'].lower()}",
             "requestSchema": ep["request_schema"],
             "responseSchema": ep["response_schema"],
         }
+        rpc_base = f"Invoke{ep['request_schema']}"
+        rpc_name = rpc_base
+        suffix = 2
+        while rpc_name in used_rpc_names or (
+            rpc_name != rpc_base and rpc_name in reserved_rpc_names
+        ):
+            rpc_name = f"{rpc_base}_{suffix}"
+            suffix += 1
+        used_rpc_names.add(rpc_name)
         grpc_methods.append(
             {
-                "rpc": f"Invoke{ep['request_schema']}",
+                "rpc": rpc_name,
                 "input": ep["request_schema"],
                 "output": ep["response_schema"],
             }

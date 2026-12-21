@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class SDKEndpointSpec(BaseModel):
@@ -25,6 +25,18 @@ class SDKv1CreateRequest(BaseModel):
     )
     endpoints: list[SDKEndpointSpec] = Field(min_length=1, max_length=128)
     freeze_contract: bool = True
+
+    @model_validator(mode="after")
+    def _validate_unique_operations(self) -> SDKv1CreateRequest:
+        seen: set[tuple[str, str]] = set()
+        for endpoint in self.endpoints:
+            operation = (endpoint.path, endpoint.method)
+            if operation in seen:
+                raise ValueError(
+                    f"Duplicate HTTP operation: {endpoint.method} {endpoint.path}"
+                )
+            seen.add(operation)
+        return self
 
 
 class SDKv1UpdateRequest(BaseModel):
