@@ -50,15 +50,25 @@ class SemanticAssetSearchService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        status = rec.status if rec.status in {"archived", "deleted"} else "preview"
+        keys = (
+            "workspace_id",
+            "asset_kind",
+            "cosine_similarity",
+            "lexical_score",
+            "hybrid_score",
+        )
+        payload = {k: rec.payload[k] for k in keys if k in rec.payload}
+        payload["status"] = status
         return {
             "id": rec.id,
             "feature_id": FEATURE_CODE,
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -90,8 +100,8 @@ class SemanticAssetSearchService:
             status=evaluated["status"],
             payload=evaluated,
             event_type=EVENT_TYPE_F60,
-            usage_units=req.top_k,
-            usage_unit_kind="semantic_index_queries",
+            usage_units=1,
+            usage_unit_kind="semantic_pair_previews",
         )
         if not is_replay:
             self.observability.record(
@@ -138,9 +148,6 @@ class SemanticAssetSearchService:
         if current is None:
             raise NotFoundError(f"Semantic asset search '{resource_id}' not found.")
         new_payload = dict(current.payload)
-        if req.tags is not None:
-            new_payload["tags"] = list(req.tags)
-            new_payload["needs_vlm_auto_tagger"] = not req.tags
         if req.metadata is not None:
             new_payload["metadata"] = dict(req.metadata)
         new_status = req.status or current.status

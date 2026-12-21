@@ -102,6 +102,26 @@ async def test_f60_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F60"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        extreme = await client.post(
+            SHORT_PREFIX,
+            json={
+                **create_body,
+                "clip_embedding": [1e308, 1e308],
+                "reference_embedding": [1e-308, 1e-308],
+            },
+            headers={"X-API-Key": token_a, "Idempotency-Key": "extreme-vectors"},
+        )
+        assert extreme.status == 201
+        assert (await extreme.json())["payload"]["cosine_similarity"] == 1.0
+        nonfinite = await client.post(
+            SHORT_PREFIX,
+            json={**create_body, "clip_embedding": ["NaN", 1]},
+            headers={"X-API-Key": token_a, "Idempotency-Key": "nonfinite"},
+        )
+        assert nonfinite.status == 400
+        assert created_data["status"] == "preview"
+        assert "query_text" not in created_data["payload"]
+        assert "search_attestation_hmac" not in created_data["payload"]
 
         replayed = await client.post(
             SHORT_PREFIX,
