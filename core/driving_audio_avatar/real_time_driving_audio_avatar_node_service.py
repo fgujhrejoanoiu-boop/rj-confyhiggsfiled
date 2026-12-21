@@ -7,7 +7,6 @@ from typing import Any
 
 from core.driving_audio_avatar.real_time_driving_audio_avatar_node_adapter import (
     DrivingAudioAvatarAdapter,
-    estimate_lipsync_offset_ms,
 )
 from core.driving_audio_avatar.real_time_driving_audio_avatar_node_schema import (
     EVENT_TYPE_F57,
@@ -54,15 +53,29 @@ class DrivingAudioAvatarService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        status = (
+            rec.status
+            if rec.status in {"archived", "deleted"}
+            else "blocked_pending_consent"
+        )
+        settings = (
+            "engine",
+            "target_fps",
+            "audio_sample_rate_hz",
+            "teeth_restoration_pass",
+            "duration_sec",
+        )
+        payload = {key: rec.payload[key] for key in settings if key in rec.payload}
+        payload.update(status=status, consent_verified=False, worker_dispatched=False)
         return {
             "id": rec.id,
             "feature_id": FEATURE_CODE,
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -86,7 +99,7 @@ class DrivingAudioAvatarService:
         if degraded and fallback_err is not None:
             evaluated["fallback_envelope"] = fallback_err
 
-        usage_units = max(1, int(round(req.duration_sec)))
+        usage_units = 1
         rec, is_replay = self.repo.create_idempotent(
             tenant_id=tenant_id,
             actor_id=actor_id,
@@ -96,7 +109,7 @@ class DrivingAudioAvatarService:
             payload=evaluated,
             event_type=EVENT_TYPE_F57,
             usage_units=usage_units,
-            usage_unit_kind="avatar_sync_sec",
+            usage_unit_kind="avatar_configuration_previews",
         )
         if not is_replay:
             self.observability.record(
@@ -107,7 +120,6 @@ class DrivingAudioAvatarService:
                     data={
                         "tenant_id": tenant_id,
                         "status": rec.status,
-                        "avatar_id": req.avatar_id,
                         "engine": req.engine,
                         "usage_units": usage_units,
                     },
@@ -147,12 +159,6 @@ class DrivingAudioAvatarService:
         new_payload = dict(current.payload)
         if req.teeth_restoration_pass is not None:
             new_payload["teeth_restoration_pass"] = req.teeth_restoration_pass
-            offset_ms, meets_kpi = estimate_lipsync_offset_ms(
-                engine=new_payload["engine"],
-                teeth_restoration_pass=req.teeth_restoration_pass,
-            )
-            new_payload["estimated_lipsync_offset_ms"] = offset_ms
-            new_payload["meets_35ms_kpi"] = meets_kpi
         if req.metadata is not None:
             new_payload["metadata"] = dict(req.metadata)
         new_status = req.status or current.status

@@ -17,24 +17,21 @@ TEST_SECRET = "r17-f57-isolated-test-signing-secret-with-strong-entropy-01234567
 ROADMAP_PREFIX = "/api/v2/rj_confyhiggsfiled/real-time-driving-audio-avatar-node"
 SHORT_PREFIX = "/api/v2/r17/driving-audio-avatar"
 CREATE_PAYLOAD = {
-    "avatar_id": "avatar-host-01",
-    "audio_source_ref": "r02://audio/take-01.wav",
     "engine": "liveportrait",
-    "voice_consent_token": "consent-voice-secret-9911",
-    "face_consent_token": "consent-face-secret-8822",
-    "consent_verified": True,
     "target_fps": 30,
     "audio_sample_rate_hz": 24000,
     "teeth_restoration_pass": "gfpgan",
     "duration_sec": 6.0,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "completed"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "archived"}
 
 
 @pytest.mark.asyncio
 async def test_f57_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
     env = {R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
     runtime = build_f57_runtime(db_path=tmp_path / "f57_api.db", env=env)
+    calls = []
+    runtime.service.adapter._pool_fn = calls.append
 
     token_a, _ = runtime.auth_store.issue_api_key(
         tenant_id="tenant-a", actor_id="actor-a", roles=["operator"]
@@ -105,6 +102,22 @@ async def test_f57_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F57"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "blocked_pending_consent"
+        assert created_data["payload"]["consent_verified"] is False
+        assert "consent_attestation_hmac" not in created_data["payload"]
+        assert not calls
+        rejected_consent = await client.post(
+            SHORT_PREFIX,
+            json={**create_body, "consent_verified": True},
+            headers={"X-API-Key": token_a, "Idempotency-Key": "unverified-consent"},
+        )
+        assert rejected_consent.status == 400
+        forbidden_completion = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "completed"},
+            headers={"X-API-Key": token_a},
+        )
+        assert forbidden_completion.status == 400
 
         replayed = await client.post(
             SHORT_PREFIX,
