@@ -223,3 +223,40 @@ async def test_f11_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+@pytest.mark.parametrize("collector_mode", ["local", "ack", "unavailable"])
+def test_f11_preserves_metering_data_and_reports_delivery_state(collector_mode):
+    from core.telemetry import (
+        TelemetryMeteringCreateRequest,
+        TelemetryMeteringHookAdapter,
+    )
+
+    request = TelemetryMeteringCreateRequest.model_validate(CREATE_PAYLOAD)
+    attempts = []
+
+    def collector(envelope):
+        telemetry = envelope["telemetry"]
+        attempts.append(list(telemetry["retained_trace_ids"]))
+        telemetry["retained_trace_ids"].clear()
+        if collector_mode == "unavailable":
+            raise TimeoutError
+        return {"accepted": True}
+
+    adapter = TelemetryMeteringHookAdapter(
+        signing_secret=TEST_SECRET.encode(),
+        pool_fn=None if collector_mode == "local" else collector,
+    )
+    result, degraded, _ = adapter.evaluate_window(tenant_id="tenant-a", req=request)
+    assert "tr-api-2" in result["retained_trace_ids"]
+    assert all("tr-api-2" in attempt for attempt in attempts)
+    assert degraded is (collector_mode == "unavailable")
+    assert (
+        result["export_mode"]
+        == {
+            "local": "local_ring",
+            "ack": "otel_collector",
+            "unavailable": "local_ring_fallback",
+        }[collector_mode]
+    )
+    assert ("collector_ack" in result) is (collector_mode == "ack")

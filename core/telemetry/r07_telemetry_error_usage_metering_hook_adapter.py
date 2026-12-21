@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+from copy import deepcopy
 from typing import Any, Callable
 
 from core.r17_platform.resilience import (
@@ -127,12 +128,18 @@ class TelemetryMeteringHookAdapter:
         ).hexdigest()
         base_payload["telemetry_digest"] = digest
 
+        pool_fn = self.pool_fn
+        if pool_fn is None:
+            return {**base_payload, "export_mode": "local_ring"}, False, None
+
         def _primary() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["export_mode"] = "otel_collector"
-            if self.pool_fn is not None:
-                remote = self.pool_fn({"tenant_id": tenant_id, "telemetry": result})
-                result["collector_ack"] = remote
+            result = {**base_payload, "export_mode": "otel_collector"}
+            remote = pool_fn({"tenant_id": tenant_id, "telemetry": deepcopy(result)})
+            if not isinstance(remote, dict):
+                raise RuntimeError(
+                    "Telemetry collector returned an invalid acknowledgment."
+                )
+            result["collector_ack"] = deepcopy(remote)
             return result
 
         def _fallback() -> dict[str, Any]:
