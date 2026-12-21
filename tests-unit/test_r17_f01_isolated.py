@@ -222,3 +222,48 @@ async def test_f01_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+@pytest.mark.parametrize("duplicate", ["nodes", "edges"])
+def test_f01_rejects_ambiguous_graph_before_dispatch(duplicate):
+    from core.deterministic import DeterministicLockfileAdapter, LockfileCreateRequest
+
+    payload = {**CREATE_PAYLOAD, duplicate: CREATE_PAYLOAD[duplicate] * 2}
+
+    def pool(_lockfile):
+        pytest.fail("an ambiguous graph must not reach the pool")
+
+    adapter = DeterministicLockfileAdapter(pool_fn=pool)
+    with pytest.raises(ValueError, match=f"Duplicate .*{duplicate[:-1]}"):
+        adapter.compile_lockfile(
+            tenant_id="tenant-a", req=LockfileCreateRequest.model_validate(payload)
+        )
+
+
+@pytest.mark.parametrize("conflicting_result", [False, True])
+def test_f01_pool_cannot_change_canonical_lockfile(conflicting_result):
+    from core.deterministic import DeterministicLockfileAdapter, LockfileCreateRequest
+
+    req = LockfileCreateRequest.model_validate(CREATE_PAYLOAD)
+    baseline, _, _ = DeterministicLockfileAdapter().compile_lockfile(
+        tenant_id="tenant-a", req=req
+    )
+
+    def pool(lockfile):
+        lockfile["pinned_manifest"][0]["seed"] = 999
+        if conflicting_result:
+            return {"pinned_manifest": lockfile["pinned_manifest"]}
+        return {"worker_job": "job-123"}
+
+    result, degraded, error = DeterministicLockfileAdapter(
+        pool_fn=pool
+    ).compile_lockfile(tenant_id="tenant-a", req=req)
+    for key in ("pinned_manifest", "lockfile_digest", "topological_order"):
+        assert result[key] == baseline[key]
+    if conflicting_result:
+        assert result == baseline
+        assert degraded and error["code"] == "OWN12_PROVIDER_UNAVAILABLE"
+    else:
+        assert not degraded and error is None
+        assert result["execution_mode"] == "comfyui_execution_pool"
+        assert result["worker_job"] == "job-123"

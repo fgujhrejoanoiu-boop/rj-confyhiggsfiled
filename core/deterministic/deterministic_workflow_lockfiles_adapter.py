@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from typing import Any, Callable
 
 from core.deterministic.deterministic_workflow_lockfiles_schema import (
@@ -26,6 +27,10 @@ class DeterministicLockfileAdapter:
 
     def _compile_offline(self, req: LockfileCreateRequest) -> dict[str, Any]:
         node_ids = [n.node_id for n in req.nodes]
+        if len(set(node_ids)) != len(node_ids):
+            raise ValueError("Duplicate workflow node IDs are not allowed.")
+        if len(set(req.edges)) != len(req.edges):
+            raise ValueError("Duplicate workflow edges are not allowed.")
         ordered_nodes, depth = kahn_topological_sort(node_ids, req.edges)
         node_map = {n.node_id: n.model_dump() for n in req.nodes}
         pinned_manifest = [
@@ -69,13 +74,19 @@ class DeterministicLockfileAdapter:
         # Always validate DAG determinism first so cyclic graphs fail closed with 400
         baseline = self._compile_offline(req)
 
-        if self._pool_fn is None:
+        pool_fn = self._pool_fn
+        if pool_fn is None:
             return baseline, False, None
 
         def _primary() -> dict[str, Any]:
-            extra = self._pool_fn(baseline)
-            merged = dict(baseline)
-            merged.update(extra)
+            extra = pool_fn(deepcopy(baseline))
+            if not isinstance(extra, dict) or any(
+                key in extra and extra[key] != value
+                for key, value in baseline.items()
+                if key != "execution_mode"
+            ):
+                raise RuntimeError("Execution pool returned an inconsistent lockfile.")
+            merged = {**extra, **baseline}
             merged["execution_mode"] = "comfyui_execution_pool"
             return merged
 
