@@ -52,6 +52,12 @@ class BrandedEmailEdgeService:
             tenant_id=tenant_id, thread_id=thread_id, token=token
         )
 
+    @staticmethod
+    def _public_status(status: str) -> str:
+        if status in {"draft", "archived", "deleted"}:
+            return status
+        return "unverified"
+
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
@@ -60,10 +66,27 @@ class BrandedEmailEdgeService:
             "feature_id": "R17-F26",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": self._public_status(rec.status),
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": {
+                **{
+                    key: value
+                    for key, value in rec.payload.items()
+                    if key
+                    not in {
+                        "reply_token",
+                        "dkim_signature",
+                        "dkim_body_hash",
+                        "relay_ack",
+                        "sla_met",
+                        "relay_mode",
+                    }
+                },
+                "status": self._public_status(rec.status),
+                "relay_mode": "metadata_preview",
+                "delivery_verified": False,
+            },
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -96,7 +119,7 @@ class BrandedEmailEdgeService:
             payload=evaluated,
             event_type=EVENT_TYPE_F26,
             usage_units=1,
-            usage_unit_kind="email_dispatches",
+            usage_unit_kind="email_metadata_previews",
         )
         if not is_replay:
             self.observability.record(
@@ -172,3 +195,26 @@ class BrandedEmailEdgeService:
             event_type=EVENT_TYPE_F26,
         )
         return self._serialize(rec)
+
+    def healthz(self, *, tenant_id: str) -> dict[str, Any]:
+        return {
+            "feature_id": "R17-F26",
+            "status": "degraded",
+            "relay_mode": "metadata_preview",
+            "delivery_verified": False,
+        }
+
+    def verify(self, *, tenant_id: str, resource_id: str) -> dict[str, Any]:
+        record = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if record is None:
+            raise NotFoundError(f"Email edge record '{resource_id}' not found.")
+        return {
+            "id": record.id,
+            "feature_id": "R17-F26",
+            "status": self._public_status(record.status),
+            "verification_scope": "local_audit_chain",
+            "delivery_verified": False,
+            **self.repo.verify_audit_chain(
+                tenant_id=tenant_id, resource_id=resource_id
+            ),
+        }

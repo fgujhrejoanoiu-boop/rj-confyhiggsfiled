@@ -28,7 +28,7 @@ CREATE_PAYLOAD = {
 PATCH_PAYLOAD = {
     "expected_version": 1,
     "mta_sts_mode": "testing",
-    "status": "delivered",
+    "subject": "Render Complete - updated",
 }
 
 
@@ -106,6 +106,10 @@ async def test_f26_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F26"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "draft"
+        assert created_data["payload"]["delivery_verified"] is False
+        assert "reply_token" not in created_data["payload"]
+        assert "dkim_signature" not in created_data["payload"]
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -138,11 +142,17 @@ async def test_f26_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             f"{SHORT_PREFIX}/healthz", headers={"X-API-Key": token_a}
         )
         assert healthz.status == 200
+        assert (await healthz.json())["relay_mode"] == "metadata_preview"
 
         verified = await client.post(
             f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_a}
         )
         assert verified.status == 200
+        assert (await verified.json())["verification_scope"] == "local_audit_chain"
+        cross_tenant_verify = await client.post(
+            f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_b}
+        )
+        assert cross_tenant_verify.status == 404
 
         sse = await client.get(
             f"{ROADMAP_PREFIX}/{rid}/stream", headers={"X-API-Key": token_a}
@@ -151,6 +161,12 @@ async def test_f26_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert "text/event-stream" in sse.headers.get("Content-Type", "")
         assert "com.atelier.r17." in await sse.text()
 
+        fabricated_delivery = await client.patch(
+            f"{ROADMAP_PREFIX}/{rid}",
+            json={**PATCH_PAYLOAD, "status": "delivered"},
+            headers={"X-API-Key": token_a},
+        )
+        assert fabricated_delivery.status == 400
         patched = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",
             json=PATCH_PAYLOAD,
@@ -213,3 +229,38 @@ async def test_f26_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_preview_never_calls_relay():
+    from core.comms_email import BrandedEmailEdgeAdapter, EmailEdgeCreateRequest
+
+    def relay(_payload):
+        pytest.fail("preview must not call a relay")
+
+    result, degraded, error = BrandedEmailEdgeAdapter(
+        signing_secret=TEST_SECRET.encode(), pool_fn=relay
+    ).dispatch_email(
+        tenant_id="test-tenant", req=EmailEdgeCreateRequest(**CREATE_PAYLOAD)
+    )
+    assert result["relay_mode"] == "metadata_preview"
+    assert result["status"] == "draft"
+    assert result["delivery_verified"] is False
+    assert degraded is False and error is None
+
+
+def test_mail_metadata_validation():
+    from pydantic import ValidationError
+    from core.comms_email import EmailEdgeCreateRequest
+
+    for field, value in [
+        ("from_domain", "mail..example"),
+        ("recipient_email", "not-an-address"),
+        ("subject", "bad\nheader"),
+        ("dkim_selector", "invalid.label"),
+    ]:
+        with pytest.raises(ValidationError):
+            EmailEdgeCreateRequest(**{**CREATE_PAYLOAD, field: value})
+    result = EmailEdgeCreateRequest(
+        **{**CREATE_PAYLOAD, "recipient_email": "Alice@EXAMPLE.COM"}
+    )
+    assert result.recipient_email == "Alice@example.com"
