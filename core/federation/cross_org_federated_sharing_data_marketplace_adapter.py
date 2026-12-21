@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
-import hmac
 from collections import deque
 from typing import Any, Callable
 
@@ -16,7 +14,6 @@ from core.r17_platform.resilience import (
     sha256_hex,
 )
 
-SLA_NEGOTIATION_MS = 50.0
 CONTRACT_REF_F37 = "Core-Unique:internal.core.v1"
 
 
@@ -53,7 +50,7 @@ def validate_federation_trust_dag(
 
 
 class CrossOrgFederationAdapter:
-    """Feature-negotiated capability handshake and signed cross-org federation link."""
+    """Validate a local proposal without partner negotiation or grants."""
 
     def __init__(
         self,
@@ -62,21 +59,7 @@ class CrossOrgFederationAdapter:
         pool_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
         circuit_breaker: TenantCircuitBreaker | None = None,
     ) -> None:
-        self.signing_secret = signing_secret
-        self.pool_fn = pool_fn
-        self.circuit_breaker = circuit_breaker or TenantCircuitBreaker()
-
-    def build_handshake_token(self, *, tenant_id: str, partner_org_id: str) -> str:
-        msg = f"{tenant_id}:federation:{partner_org_id}".encode("utf-8")
-        return hmac.new(self.signing_secret, msg, hashlib.sha256).hexdigest()
-
-    def verify_handshake_token(
-        self, *, tenant_id: str, partner_org_id: str, token: str
-    ) -> bool:
-        expected = self.build_handshake_token(
-            tenant_id=tenant_id, partner_org_id=partner_org_id
-        )
-        return hmac.compare_digest(expected, token)
+        """Accept legacy arguments without granting provider authority."""
 
     def negotiate_link(
         self, *, tenant_id: str, req: FederationLinkCreateRequest
@@ -85,7 +68,6 @@ class CrossOrgFederationAdapter:
             req.partner_org_id, req.trust_edges
         )
         caps = sorted({c.strip().lower() for c in req.shared_capabilities if c.strip()})
-        sla_met = req.negotiation_ms < SLA_NEGOTIATION_MS
 
         handshake_canonical = canonical_json(
             {
@@ -93,14 +75,11 @@ class CrossOrgFederationAdapter:
                 "partner_org_id": req.partner_org_id,
                 "shared_capabilities": caps,
                 "dataset_scope": req.dataset_scope,
+                "trust_edges": sorted(set(req.trust_edges)),
                 "topological_order": topological_order,
             }
         )
         handshake_digest = sha256_hex(handshake_canonical)
-        federation_token = self.build_handshake_token(
-            tenant_id=tenant_id, partner_org_id=req.partner_org_id
-        )
-
         base_payload: dict[str, Any] = {
             "contract_ref": CONTRACT_REF_F37,
             "owner": "R17",
@@ -109,31 +88,11 @@ class CrossOrgFederationAdapter:
             "dataset_scope": req.dataset_scope,
             "topological_order": topological_order,
             "handshake_digest": handshake_digest,
-            "federation_token": federation_token,
-            "negotiation_ms": req.negotiation_ms,
-            "sla_met": sla_met,
-            "status": "active",
+            "reported_negotiation_ms": req.negotiation_ms,
+            "handshake_mode": "local_preview",
+            "access_granted": False,
+            "sla_met": None,
+            "status": "preview",
         }
 
-        def _primary() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["handshake_mode"] = "mutual_capability_negotiation"
-            if self.pool_fn is not None:
-                result["partner_ack"] = self.pool_fn(
-                    {
-                        "tenant_id": tenant_id,
-                        "partner_org_id": req.partner_org_id,
-                        "handshake_digest": handshake_digest,
-                    }
-                )
-            return result
-
-        def _fallback() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["handshake_mode"] = "cached_grant_readonly_fallback"
-            result["status"] = "degraded"
-            return result
-
-        return self.circuit_breaker.execute_with_fallback(
-            tenant_id=tenant_id, primary_fn=_primary, fallback_fn=_fallback
-        )
+        return base_payload, False, None
