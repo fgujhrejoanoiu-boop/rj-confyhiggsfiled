@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import deque
+from copy import deepcopy
 from typing import Any, Callable
 
 from core.onboarding_importer.zero_friction_importer_interactive_templates_schema import (
@@ -86,12 +87,21 @@ class OnboardingImporterAdapter:
         lcp_sla_within_budget = req.estimated_lcp_ms < MAX_LCP_SLA_MS
         next_stage = DISCLOSURE_TRANSITIONS[req.disclosure_stage]
 
+        graph = [
+            {
+                "node_id": node.node_id,
+                "node_type": node.node_type,
+                "depends_on": sorted(set(node.depends_on)),
+            }
+            for node in sorted(req.nodes, key=lambda node: node.node_id)
+        ]
         base_payload: dict[str, Any] = {
             "contract": "internal.core.v1",
             "owner": "R17",
             "source_format": req.source_format,
             "template_name": req.template_name,
             "node_count": len(req.nodes),
+            "graph_digest": sha256_hex(canonical_json(graph)),
             "topological_order": topo_order,
             "disclosure_stage": req.disclosure_stage,
             "next_stage": next_stage,
@@ -101,12 +111,20 @@ class OnboardingImporterAdapter:
         }
         base_payload["import_digest"] = sha256_hex(canonical_json(base_payload))
 
+        pool_fn = self.pool_fn
+        if pool_fn is None:
+            return (
+                {**base_payload, "importer_mode": "local_template_preview"},
+                False,
+                None,
+            )
+
         def _primary() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["importer_mode"] = "native_importer"
-            if self.pool_fn is not None:
-                remote = self.pool_fn({"tenant_id": tenant_id, "import": result})
-                result["importer_ack"] = remote
+            result = {**base_payload, "importer_mode": "native_importer"}
+            remote = pool_fn({"tenant_id": tenant_id, "import": deepcopy(result)})
+            if not isinstance(remote, dict):
+                raise RuntimeError("Importer returned an invalid acknowledgment.")
+            result["importer_ack"] = deepcopy(remote)
             return result
 
         def _fallback() -> dict[str, Any]:

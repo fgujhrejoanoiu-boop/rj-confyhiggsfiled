@@ -216,3 +216,34 @@ async def test_f19_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_f19_import_identity_tracks_node_types_and_dependencies():
+    from core.onboarding_importer import (
+        OnboardingImporterAdapter,
+        OnboardingImporterCreateRequest,
+    )
+
+    original = [
+        *CREATE_PAYLOAD["nodes"],
+        {"node_id": "n3", "node_type": "Preview", "depends_on": ["n1", "n2"]},
+    ]
+
+    def fingerprint(nodes):
+        req = OnboardingImporterCreateRequest.model_validate(
+            {**CREATE_PAYLOAD, "nodes": nodes}
+        )
+        return OnboardingImporterAdapter().import_template(
+            tenant_id="tenant-a", req=req
+        )[0]["import_digest"]
+
+    reordered = [
+        {**item, "depends_on": item["depends_on"][::-1]} for item in original[::-1]
+    ]
+    assert fingerprint(original) == fingerprint(reordered)
+    assert fingerprint(original) != fingerprint(
+        [{**original[0], "node_type": "OtherLoader"}, *original[1:]]
+    )
+    assert fingerprint(original) != fingerprint(
+        [*original[:2], {**original[2], "depends_on": ["n2"]}]
+    )
