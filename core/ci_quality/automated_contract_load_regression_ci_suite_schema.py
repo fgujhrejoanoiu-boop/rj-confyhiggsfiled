@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
 
 class IDORProbeCase(BaseModel):
@@ -23,8 +23,10 @@ class CIQualityCreateRequest(BaseModel):
     commit_sha: str = Field(..., min_length=7, max_length=64)
     baseline_schema_fields: dict[str, str]
     candidate_schema_fields: dict[str, str]
-    latency_samples_ms: list[float] = Field(..., min_length=1, max_length=5000)
-    p95_budget_ms: float = Field(default=250.0, gt=0.0)
+    latency_samples_ms: list[Annotated[FiniteFloat, Field(ge=0.0)]] = Field(
+        ..., min_length=1, max_length=5000
+    )
+    p95_budget_ms: FiniteFloat = Field(default=250.0, gt=0.0)
     idor_probes: list[IDORProbeCase] = Field(default_factory=list)
     coverage_percent: float = Field(..., ge=0.0, le=100.0)
 

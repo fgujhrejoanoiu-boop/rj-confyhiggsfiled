@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import statistics
+from copy import deepcopy
 from typing import Any, Callable
 
 from core.ci_quality.automated_contract_load_regression_ci_suite_schema import (
@@ -58,7 +59,7 @@ def evaluate_idor_probes(probes: list[IDORProbeCase]) -> dict[str, Any]:
         "cross_tenant_probes": cross_tenant_probes,
         "idor_leaks": idor_leaks,
         "idor_leak_count": len(idor_leaks),
-        "idor_safe": len(idor_leaks) == 0,
+        "idor_safe": cross_tenant_probes > 0 and not idor_leaks,
     }
 
 
@@ -93,7 +94,7 @@ class CIQualitySuiteAdapter:
 
         gate_passed = (
             not schema_drift["has_breaking_drift"]
-            and idor_report["idor_leak_count"] == 0
+            and idor_report["idor_safe"]
             and p95_within_budget
             and coverage_gate_passed
         )
@@ -135,13 +136,21 @@ class CIQualitySuiteAdapter:
         self, *, tenant_id: str, req: CIQualityCreateRequest
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
         baseline = self._evaluate_offline(req)
-        if self._pool_fn is None:
+        pool_fn = self._pool_fn
+        if pool_fn is None:
             return baseline, False, None
 
         def _primary() -> dict[str, Any]:
-            extra = self._pool_fn(baseline)
-            merged = dict(baseline)
-            merged.update(extra)
+            extra = pool_fn(deepcopy(baseline))
+            if not isinstance(extra, dict) or any(
+                key in extra and extra[key] != value
+                for key, value in baseline.items()
+                if key != "execution_mode"
+            ):
+                raise RuntimeError(
+                    "CI runner returned an inconsistent quality snapshot."
+                )
+            merged = {**extra, **baseline}
             merged["execution_mode"] = "ci_quality_runner_pool"
             return merged
 

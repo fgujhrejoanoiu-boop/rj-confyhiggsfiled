@@ -219,3 +219,42 @@ async def test_f15_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_f15_missing_cross_tenant_evidence_does_not_pass():
+    from core.ci_quality import CIQualityCreateRequest, CIQualitySuiteAdapter
+
+    req = CIQualityCreateRequest.model_validate({**CREATE_PAYLOAD, "idor_probes": []})
+    result, _, _ = CIQualitySuiteAdapter().evaluate_quality_snapshot(
+        tenant_id="tenant-a", req=req
+    )
+    assert result["gate_decision"] == "failed"
+    assert result["idor_report"]["idor_safe"] is False
+    assert result["idor_leak_count"] == 0
+
+
+@pytest.mark.parametrize("latency", [-1.0, float("inf"), float("nan")])
+def test_f15_rejects_invalid_latency_samples(latency):
+    from pydantic import ValidationError
+    from core.ci_quality import CIQualityCreateRequest
+
+    with pytest.raises(ValidationError):
+        CIQualityCreateRequest.model_validate(
+            {**CREATE_PAYLOAD, "latency_samples_ms": [latency]}
+        )
+
+
+def test_f15_runner_cannot_replace_the_computed_gate_decision():
+    from core.ci_quality import CIQualityCreateRequest, CIQualitySuiteAdapter
+
+    def runner(snapshot):
+        snapshot["idor_report"]["idor_safe"] = True
+        return {"gate_decision": "passed"}
+
+    req = CIQualityCreateRequest.model_validate({**CREATE_PAYLOAD, "idor_probes": []})
+    result, degraded, _ = CIQualitySuiteAdapter(
+        pool_fn=runner
+    ).evaluate_quality_snapshot(tenant_id="tenant-a", req=req)
+    assert degraded
+    assert result["gate_decision"] == "failed"
+    assert result["idor_report"]["idor_safe"] is False
