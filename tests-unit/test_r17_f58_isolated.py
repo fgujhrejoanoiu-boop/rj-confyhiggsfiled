@@ -88,6 +88,19 @@ async def test_f58_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         )
         assert bad_req.status == 400
 
+        wrong_storage_scope = await client.post(
+            ROADMAP_PREFIX,
+            json={
+                **create_body,
+                "tenant_bucket_uri": "r2://atelier-tenant-b/batches/sku-10k",
+            },
+            headers={
+                "X-API-Key": token_a,
+                "Idempotency-Key": "idem-wrong-storage-f58",
+            },
+        )
+        assert wrong_storage_scope.status == 400
+
         created = await client.post(
             ROADMAP_PREFIX,
             json=create_body,
@@ -188,7 +201,10 @@ async def test_f58_rate_limit_429_and_signed_session(tmp_path) -> None:
     )
     app = web.Application()
     register_r17_f58_routes(app, runtime)
-    rl_body = dict(CREATE_PAYLOAD)
+    rl_body = {
+        **CREATE_PAYLOAD,
+        "tenant_bucket_uri": "r2://atelier-tenant-rl/batches/sku-10k",
+    }
 
     async with TestClient(TestServer(app)) as client:
         first = await client.post(
