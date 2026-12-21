@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import pytest
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
-import pytest
 
 from api_server.routes.r17_f34_routes import (
     build_f34_runtime,
@@ -23,13 +23,21 @@ CREATE_PAYLOAD = {
     "push_enabled": True,
     "lighthouse_pwa_score": 98,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "pending_mutations": 0, "status": "paused"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "paused"}
 
 
 @pytest.mark.asyncio
 async def test_f34_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
     env = {R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
-    runtime = build_f34_runtime(db_path=tmp_path / "f34_api.db", env=env)
+    calls = []
+
+    def fake_pool(payload):
+        calls.append(payload)
+        return {}
+
+    runtime = build_f34_runtime(
+        db_path=tmp_path / "f34_api.db", env=env, pool_fn=fake_pool
+    )
 
     token_a, _ = runtime.auth_store.issue_api_key(
         tenant_id="tenant-a", actor_id="actor-a", roles=["operator"]
@@ -100,6 +108,16 @@ async def test_f34_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F34"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "preview"
+        assert created_data["payload"]["sla_met"] is None
+        assert not calls
+        bad_status = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "synced"},
+            headers={"X-API-Key": token_a},
+        )
+        assert bad_status.status == 400
+        assert "push_signature" not in created_data["payload"]
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -137,6 +155,13 @@ async def test_f34_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_a}
         )
         assert verified.status == 200
+        assert (await verified.json())["scope"] == "local_audit_only"
+
+        other_verification = await client.post(
+            f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_b}
+        )
+        assert other_verification.status == 404
+        assert not calls
 
         sse = await client.get(
             f"{ROADMAP_PREFIX}/{rid}/stream", headers={"X-API-Key": token_a}

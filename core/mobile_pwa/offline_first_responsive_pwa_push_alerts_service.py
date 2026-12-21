@@ -138,11 +138,7 @@ class MobilePwaSyncService:
         if existing is None:
             raise NotFoundError(f"PWA sync cursor '{resource_id}' not found.")
         updated_payload = dict(existing.payload)
-        if req.pending_mutations is not None:
-            updated_payload["pending_mutations"] = req.pending_mutations
-        if req.push_enabled is not None:
-            updated_payload["push_enabled"] = req.push_enabled
-        new_status = req.status or existing.status
+        new_status = req.status
         updated_payload["status"] = new_status
         rec = self.repo.update_optimistic(
             tenant_id=tenant_id,
@@ -156,6 +152,19 @@ class MobilePwaSyncService:
         return self._serialize(rec)
 
     update_optimistic = update
+
+    def healthz(self, *, tenant_id: str) -> dict[str, Any]:
+        return {"status": "ok", "scope": "local_preview_only"}
+
+    def verify(self, *, tenant_id: str, resource_id: str) -> dict[str, Any]:
+        if self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id) is None:
+            raise NotFoundError("Preview not found.")
+        return {
+            **self.repo.verify_audit_chain(
+                tenant_id=tenant_id, resource_id=resource_id
+            ),
+            "scope": "local_audit_only",
+        }
 
     def delete(
         self, *, tenant_id: str, actor_id: str, resource_id: str
