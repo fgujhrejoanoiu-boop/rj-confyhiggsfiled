@@ -42,10 +42,17 @@ class StoragePartitionBackupAdapter:
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
         shard_bucket = compute_tenant_hash_shard(tenant_id, req.shard_count)
         ym_slug = req.partition_month.replace("-", "_")
-        partition_name = f"{req.table_name}_p_{ym_slug}_s{shard_bucket:03d}"
+        partition_suffix = f"_p_{ym_slug}_s{shard_bucket:03d}"
+        partition_name = f"{req.table_name}{partition_suffix}"
+        if len(partition_name) > 63:
+            fingerprint = sha256_hex(req.table_name)[:12]
+            prefix_length = 63 - len(partition_suffix) - len(fingerprint) - 1
+            partition_name = (
+                f"{req.table_name[:prefix_length]}_{fingerprint}{partition_suffix}"
+            )
         ddl_preview = (
-            f"CREATE TABLE IF NOT EXISTS {partition_name} "
-            f"PARTITION OF {req.table_name} "
+            f'CREATE TABLE IF NOT EXISTS "{partition_name}" '
+            f'PARTITION OF "{req.table_name}" '
             f"FOR VALUES WITH (MODULUS {req.shard_count}, REMAINDER {shard_bucket});"
         )
         backup_prefix = (
@@ -53,7 +60,7 @@ class StoragePartitionBackupAdapter:
             f"month={req.partition_month}/shard={shard_bucket:03d}/"
         )
         p95_ok = req.observed_p95_read_ms < P95_INDEXED_READ_SLA_MS
-        status = "active" if p95_ok else "degraded"
+        status = "planned" if p95_ok else "degraded"
 
         base_payload: dict[str, Any] = {
             "contract": "internal.core.v1",
@@ -76,21 +83,5 @@ class StoragePartitionBackupAdapter:
             hashlib.sha256,
         ).hexdigest()
 
-        def _primary() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["storage_mode"] = "pg_partition_and_s3_backup"
-            if self.pool_fn is not None:
-                result["backup_ack"] = self.pool_fn(
-                    {"tenant_id": tenant_id, "backup_prefix": backup_prefix}
-                )
-            return result
-
-        def _fallback() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["storage_mode"] = "readonly_catalog_fallback"
-            result["status"] = "degraded"
-            return result
-
-        return self.circuit_breaker.execute_with_fallback(
-            tenant_id=tenant_id, primary_fn=_primary, fallback_fn=_fallback
-        )
+        # A catalog preview is not a backup execution or receipt.
+        return {**base_payload, "storage_mode": "local_partition_plan"}, False, None

@@ -24,7 +24,7 @@ CREATE_PAYLOAD = {
     "retention_days": 90,
     "observed_p95_read_ms": 42.5,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "backed_up", "backup_note": "ok"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "archived", "backup_note": "ok"}
 
 
 @pytest.mark.asyncio
@@ -146,6 +146,13 @@ async def test_f17_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert "text/event-stream" in sse.headers.get("Content-Type", "")
         assert "com.atelier.r17." in await sse.text()
 
+        unsupported_backup = await client.patch(
+            f"{ROADMAP_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "backed_up"},
+            headers={"X-API-Key": token_a},
+        )
+        assert unsupported_backup.status == 409
+
         patched = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",
             json=PATCH_PAYLOAD,
@@ -208,3 +215,43 @@ async def test_f17_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_f17_local_catalog_does_not_claim_a_completed_backup():
+    from core.storage_partition import (
+        StoragePartitionBackupAdapter,
+        StoragePartitionCreateRequest,
+    )
+
+    req = StoragePartitionCreateRequest.model_validate(CREATE_PAYLOAD)
+
+    def backup(_plan):
+        pytest.fail("Creating a planning record must not start a backup")
+
+    result, _, _ = StoragePartitionBackupAdapter(
+        signing_secret=TEST_SECRET.encode(), pool_fn=backup
+    ).plan_partition_and_backup(tenant_id="tenant-a", req=req)
+    assert result["status"] == "planned"
+    assert result["storage_mode"] == "local_partition_plan"
+    assert "backup_ack" not in result
+
+
+def test_f17_long_table_names_keep_distinct_partition_identifiers():
+    from core.storage_partition import (
+        StoragePartitionBackupAdapter,
+        StoragePartitionCreateRequest,
+    )
+
+    adapter = StoragePartitionBackupAdapter(signing_secret=TEST_SECRET.encode())
+
+    def name(suffix):
+        req = StoragePartitionCreateRequest.model_validate(
+            {**CREATE_PAYLOAD, "table_name": "a" * 62 + suffix}
+        )
+        return adapter.plan_partition_and_backup(tenant_id="tenant-a", req=req)[0][
+            "partition_name"
+        ]
+
+    assert name("x") != name("y")
+    assert len(name("x").encode()) <= 63
+    assert len(name("y").encode()) <= 63

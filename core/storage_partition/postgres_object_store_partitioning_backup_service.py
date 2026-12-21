@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from core.r17_platform.db import (
+    ConflictError,
     NotFoundError,
     R17Batch1Database,
     R17FeatureRepository,
@@ -134,6 +135,16 @@ class StoragePartitionBackupService:
     ) -> dict[str, Any]:
         self.limiter.consume(tenant_id)
         req = StoragePartitionUpdateRequest.model_validate(raw_payload)
+        if req.status == "backed_up":
+            if (
+                self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+                is None
+            ):
+                raise NotFoundError()
+            raise ConflictError(
+                "R17_BACKUP_RECEIPT_REQUIRED",
+                "A completed backup requires a verified storage receipt.",
+            )
         updates: dict[str, Any] = {}
         if req.backup_note is not None:
             updates["backup_note"] = req.backup_note
