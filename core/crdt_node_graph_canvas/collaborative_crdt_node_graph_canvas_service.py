@@ -49,15 +49,28 @@ class CrdtNodeGraphCanvasService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        status = rec.status if rec.status in {"locked", "deleted"} else "preview"
+        payload = dict(rec.payload)
+        for field in (
+            "actor_graph_role",
+            "crdt_merge_hmac",
+            "crdt_state_sha256",
+            "estimated_drag_sync_ms",
+            "meets_40ms_kpi",
+            "fallback_envelope",
+            "fallback_mode",
+        ):
+            payload.pop(field, None)
+        payload.update(status=status, synchronized=False)
         return {
             "id": rec.id,
             "feature_id": "R17-F59",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -89,8 +102,8 @@ class CrdtNodeGraphCanvasService:
             status=evaluated["status"],
             payload=evaluated,
             event_type=EVENT_TYPE_F59,
-            usage_units=max(1, len(req.nodes)),
-            usage_unit_kind="crdt_graph_nodes",
+            usage_units=1,
+            usage_unit_kind="graph_snapshot_previews",
         )
         if not is_replay:
             self.observability.record(
@@ -137,11 +150,6 @@ class CrdtNodeGraphCanvasService:
         if current is None:
             raise NotFoundError(f"CRDT graph session '{resource_id}' not found.")
         new_payload = dict(current.payload)
-        if req.crdt_clock is not None:
-            merged_clock = dict(new_payload.get("crdt_clock", {}))
-            for peer, tick in req.crdt_clock.items():
-                merged_clock[peer] = max(int(merged_clock.get(peer, 0)), int(tick))
-            new_payload["crdt_clock"] = dict(sorted(merged_clock.items()))
         if req.metadata is not None:
             new_payload["metadata"] = dict(req.metadata)
         new_status = req.status or current.status

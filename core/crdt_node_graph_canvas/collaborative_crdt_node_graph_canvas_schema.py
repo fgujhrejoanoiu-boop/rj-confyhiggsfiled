@@ -21,7 +21,7 @@ class CrdtNodeGraphCanvasCreateRequest(BaseModel):
 
     graph_id: str = Field(min_length=3, max_length=128)
     actor_graph_role: Literal["admin", "editor", "viewer"] = "editor"
-    crdt_clock: dict[str, int] = Field(min_length=1)
+    crdt_clock: dict[str, int] = Field(min_length=1, max_length=256)
     nodes: list[GraphNodeSpec] = Field(min_length=1, max_length=256)
     edges: list[tuple[str, str]] = Field(default_factory=list, max_length=512)
     metadata: dict[str, str] = Field(default_factory=dict)
@@ -41,6 +41,5 @@ class CrdtNodeGraphCanvasPatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(ge=1)
-    status: Literal["synced", "merging", "degraded", "locked"] | None = None
-    crdt_clock: dict[str, int] | None = None
+    status: Literal["locked"] | None = None
     metadata: dict[str, str] | None = None

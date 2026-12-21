@@ -104,6 +104,28 @@ async def test_f59_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F59"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "preview"
+        assert "crdt_merge_hmac" not in created_data["payload"]
+        assert "meets_40ms_kpi" not in created_data["payload"]
+        duplicate_edges = await client.post(
+            SHORT_PREFIX,
+            json={**create_body, "edges": create_body["edges"] * 2},
+            headers={"X-API-Key": token_a, "Idempotency-Key": "duplicate-edges"},
+        )
+        assert duplicate_edges.status == 400
+        different_nodes = [
+            *create_body["nodes"][:-1],
+            {"id": "n3", "type": "PreviewImage"},
+        ]
+        different = await client.post(
+            SHORT_PREFIX,
+            json={**create_body, "nodes": different_nodes},
+            headers={"X-API-Key": token_a, "Idempotency-Key": "different-node-type"},
+        )
+        assert different.status == 201
+        assert (await different.json())["payload"]["graph_snapshot_sha256"] != (
+            created_data["payload"]["graph_snapshot_sha256"]
+        )
 
         replayed = await client.post(
             SHORT_PREFIX,
