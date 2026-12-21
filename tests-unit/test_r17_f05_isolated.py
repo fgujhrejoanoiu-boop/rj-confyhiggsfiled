@@ -37,7 +37,14 @@ PATCH_PAYLOAD = {"expected_version": 1, "status": "verified"}
 @pytest.mark.asyncio
 async def test_f05_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
     env = {R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
-    runtime = build_f05_runtime(db_path=tmp_path / "f05_api.db", env=env)
+    runtime = build_f05_runtime(
+        db_path=tmp_path / "f05_api.db",
+        env=env,
+        pool_fn=lambda _tenant, _request: {
+            "boundary_passed": True,
+            "similarity_scores": {"r1": 0.95},
+        },
+    )
 
     token_a, _ = runtime.auth_store.issue_api_key(
         tenant_id="tenant-a", actor_id="actor-a", roles=["operator"]
@@ -145,6 +152,7 @@ async def test_f05_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_a}
         )
         assert verified.status == 200
+        assert (await verified.json())["valid"] is True
 
         sse = await client.get(
             f"{ROADMAP_PREFIX}/{rid}/stream", headers={"X-API-Key": token_a}
@@ -215,3 +223,66 @@ async def test_f05_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+@pytest.mark.parametrize(
+    "assessment", ["offline", "unavailable", "incomplete", "invalid"]
+)
+@pytest.mark.asyncio
+async def test_f05_requires_evidence_before_approval(tmp_path, assessment):
+    def evaluator(_tenant_id, _request):
+        if assessment == "unavailable":
+            raise TimeoutError
+        return {
+            "boundary_passed": True,
+            "similarity_scores": {"r1": 2.0} if assessment == "invalid" else {},
+        }
+
+    runtime = build_f05_runtime(
+        db_path=tmp_path / "consistency.db",
+        env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET},
+        pool_fn=None if assessment == "offline" else evaluator,
+    )
+    token, _ = runtime.auth_store.issue_api_key(
+        tenant_id="tenant-a", actor_id="actor-a", roles=["operator"]
+    )
+    headers = {"X-API-Key": token, "Idempotency-Key": "evidence-case"}
+    app = web.Application()
+    register_r17_f05_routes(app, runtime)
+    async with TestClient(TestServer(app)) as client:
+        created = await client.post(SHORT_PREFIX, headers=headers, json=CREATE_PAYLOAD)
+        assert created.status == 201
+        record = await created.json()
+        assert record["status"] == "quarantined"
+        assert record["payload"]["boundary_passed"] is False
+        url = f"{SHORT_PREFIX}/{record['id']}"
+        promoted = await client.patch(url, headers=headers, json=PATCH_PAYLOAD)
+        assert promoted.status == 409
+        verified = await client.post(f"{url}/verify", headers=headers)
+        assert verified.status == 200
+        assert (await verified.json())["valid"] is False
+
+
+def test_f05_legacy_records_require_new_evidence(tmp_path):
+    runtime = build_f05_runtime(
+        db_path=tmp_path / "legacy.db",
+        env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET},
+        pool_fn=lambda _tenant, _request: {
+            "boundary_passed": True,
+            "similarity_scores": {"r1": 0.95},
+        },
+    )
+    service = runtime.service
+    current, _ = service.create_or_replay("tenant-a", "actor-a", "new", CREATE_PAYLOAD)
+    legacy_payload = dict(current["payload"])
+    legacy_payload.pop("boundary_evidence_version")
+    legacy, _ = service.repo.create_idempotent(
+        tenant_id="tenant-a",
+        actor_id="actor-a",
+        idempotency_key="legacy",
+        request_fingerprint="fixture",
+        status="locked",
+        payload=legacy_payload,
+        event_type="fixture.created",
+    )
+    assert service.verify("tenant-a", legacy.id)["valid"] is False

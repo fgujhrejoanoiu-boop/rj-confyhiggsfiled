@@ -13,6 +13,7 @@ from core.character.character_brand_consistency_nodes_schema import (
     CharacterConsistencyUpdateRequest,
 )
 from core.r17_platform.db import (
+    ConflictError,
     NotFoundError,
     R17Batch1Database,
     R17FeatureRepository,
@@ -104,6 +105,7 @@ class CharacterConsistencyService:
             "dag_depth": evaluation["dag_depth"],
             "dag_digest_sha256": evaluation["dag_digest_sha256"],
             "consent_seal": evaluation["consent_seal"],
+            "boundary_evidence_version": 1,
             "boundary_passed": evaluation["boundary_passed"],
             "evaluation_mode": evaluation["evaluation_mode"],
             "node_evaluations": evaluation["node_evaluations"],
@@ -170,6 +172,18 @@ class CharacterConsistencyService:
         """Transition status with strict optimistic version locking."""
         self.limiter.consume(tenant_id)
         request = CharacterConsistencyUpdateRequest.model_validate(raw_payload)
+        if request.status in ("locked", "verified"):
+            current = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+            if current is None:
+                raise NotFoundError()
+            if current.version == request.expected_version and not (
+                current.status in ("locked", "verified")
+                and self._has_boundary_evidence(current)
+            ):
+                raise ConflictError(
+                    "OWN12_BOUNDARY_EVIDENCE_REQUIRED",
+                    "A current, passing evaluation is required for approval.",
+                )
         payload_updates: dict[str, Any] = {"last_updated_by": actor_id}
         if request.revocation_reason is not None or request.status == "revoked":
             payload_updates["revocation_reason"] = request.revocation_reason
@@ -218,6 +232,14 @@ class CharacterConsistencyService:
         )
         return self._serialize(record)
 
+    @staticmethod
+    def _has_boundary_evidence(record: StoredRecord) -> bool:
+        return (
+            record.payload.get("boundary_evidence_version") == 1
+            and record.payload.get("evaluation_mode") == "pool_primary"
+            and record.payload.get("boundary_passed") is True
+        )
+
     def verify(self, tenant_id: str, resource_id: str) -> dict[str, Any]:
         """Verify cryptographic audit chain, DAG digest, and HMAC-SHA256 consent seal."""
         self.limiter.consume(tenant_id)
@@ -235,7 +257,10 @@ class CharacterConsistencyService:
         )
         status_active = record.status in ("locked", "verified")
         overall_valid = bool(
-            audit_chain["valid"] and seal_check["valid"] and status_active
+            audit_chain["valid"]
+            and seal_check["valid"]
+            and status_active
+            and self._has_boundary_evidence(record)
         )
         usage_total = self.repo.get_tenant_usage_total(tenant_id=tenant_id)
 

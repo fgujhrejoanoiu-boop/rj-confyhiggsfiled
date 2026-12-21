@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hmac
 import time
+from copy import deepcopy
 from typing import Any, Callable
 
 from core.character.character_brand_consistency_nodes_schema import (
@@ -111,7 +112,6 @@ class CharacterConsistencyAdapter:
     ) -> dict[str, Any]:
         """Deterministic in-process fail-closed boundary evaluation (<45ms, zero network I/O)."""
         node_evaluations: list[dict[str, Any]] = []
-        all_passed = True
 
         for node_id in execution_order:
             rule = rules_by_id[node_id]
@@ -127,21 +127,13 @@ class CharacterConsistencyAdapter:
                     }
                 )
             )
-            node_passed = bool(
-                rule.reference_digest_sha256
-                and 0.0 <= rule.min_similarity <= 1.0
-                and request.consent_grant_id
-                and request.consent_signer
-            )
-            if not node_passed:
-                all_passed = False
             node_evaluations.append(
                 {
                     "node_id": rule.node_id,
                     "rule_kind": rule.rule_kind,
                     "min_similarity": rule.min_similarity,
-                    "observed_similarity": 1.0 if node_passed else 0.0,
-                    "passed": node_passed,
+                    "observed_similarity": None,
+                    "passed": False,
                     "boundary_digest_sha256": boundary_digest,
                 }
             )
@@ -151,7 +143,7 @@ class CharacterConsistencyAdapter:
             "dag_depth": dag_depth,
             "dag_digest_sha256": dag_digest_sha256,
             "consent_seal": consent_seal,
-            "boundary_passed": all_passed,
+            "boundary_passed": False,
             "evaluation_mode": "deterministic_offline",
             "node_evaluations": node_evaluations,
         }
@@ -189,10 +181,12 @@ class CharacterConsistencyAdapter:
             observed: float | None = None
             if isinstance(raw_scores, dict) and node_id in raw_scores:
                 raw_val = raw_scores[node_id]
-                if isinstance(raw_val, (int, float)) and not isinstance(raw_val, bool):
+                if (
+                    isinstance(raw_val, (int, float))
+                    and not isinstance(raw_val, bool)
+                    and 0.0 <= raw_val <= 1.0
+                ):
                     observed = float(raw_val)
-            elif explicit_passed is True:
-                observed = 1.0
 
             node_passed = observed is not None and observed >= rule.min_similarity
             if not node_passed:
@@ -279,7 +273,7 @@ class CharacterConsistencyAdapter:
             }
 
             def _primary() -> dict[str, Any]:
-                raw_out = pool_fn(tenant_id, eval_input)
+                raw_out = pool_fn(tenant_id, deepcopy(eval_input))
                 return self._validate_pool_response(
                     pool_result=raw_out,
                     execution_order=execution_order,
