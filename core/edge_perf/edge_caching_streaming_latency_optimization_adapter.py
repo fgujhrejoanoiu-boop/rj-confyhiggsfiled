@@ -26,7 +26,7 @@ def compute_latency_reduction_pct(
 
 
 class EdgePerfOptimizationAdapter:
-    """Singleflight request coalescing and adaptive LRU/Redis edge cache evaluator."""
+    """Project latency from reported samples, without claiming cache execution."""
 
     def __init__(
         self,
@@ -45,9 +45,10 @@ class EdgePerfOptimizationAdapter:
         reduction_pct = compute_latency_reduction_pct(
             req.baseline_p95_ms, req.cached_p95_ms
         )
-        sla_met = reduction_pct >= TARGET_REDUCTION_PCT
+        projected_sla_met = req.cached_p95_ms <= req.baseline_p95_ms * (
+            1 - TARGET_REDUCTION_PCT / 100
+        )
         cache_key_hash = sha256_hex(f"{tenant_id}:{req.cache_key}")
-        status = "active" if sla_met else "degraded"
 
         base_payload: dict[str, Any] = {
             "contract": "internal.core.v1",
@@ -60,8 +61,9 @@ class EdgePerfOptimizationAdapter:
             "baseline_p95_ms": req.baseline_p95_ms,
             "cached_p95_ms": req.cached_p95_ms,
             "latency_reduction_pct": reduction_pct,
-            "sla_met": sla_met,
-            "status": status,
+            "sla_met": False,
+            "projected_sla_met": projected_sla_met,
+            "status": "degraded",
         }
         base_payload["perf_digest"] = hmac.new(
             self.signing_secret,
@@ -71,11 +73,8 @@ class EdgePerfOptimizationAdapter:
 
         def _primary() -> dict[str, Any]:
             result = dict(base_payload)
-            result["cache_mode"] = (
-                "singleflight_adaptive_cache"
-                if req.coalesce_requests
-                else "direct_cache"
-            )
+            result["cache_mode"] = "local_preview"
+            # An availability probe is not evidence of workload execution.
             if self.pool_fn is not None:
                 result["edge_ack"] = self.pool_fn(
                     {"tenant_id": tenant_id, "cache_key_hash": cache_key_hash}
@@ -84,7 +83,7 @@ class EdgePerfOptimizationAdapter:
 
         def _fallback() -> dict[str, Any]:
             result = dict(base_payload)
-            result["cache_mode"] = "origin_passthrough_fallback"
+            result["cache_mode"] = "benchmark_fallback"
             result["status"] = "degraded"
             return result
 

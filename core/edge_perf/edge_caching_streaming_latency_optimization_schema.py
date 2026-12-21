@@ -22,5 +22,5 @@ class EdgePerfUpdateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(ge=1)
-    status: Literal["active", "warmed", "degraded", "archived"]
+    status: Literal["degraded", "archived"]
     perf_note: str | None = Field(default=None, max_length=512)
