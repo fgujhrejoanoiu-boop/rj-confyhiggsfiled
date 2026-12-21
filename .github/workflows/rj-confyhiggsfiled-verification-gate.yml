@@ -91,7 +91,7 @@ jobs:
       - name: Install verification dependencies
         run: |
           python3 -m pip install --upgrade pip
-          python3 -m pip install ruff pytest pytest-asyncio pydantic sqlalchemy aiohttp pyyaml
+          python3 -m pip install ruff pytest pytest-asyncio pydantic sqlalchemy aiohttp pyyaml cryptography
 
       - name: Format & Lint Check (zero errors, zero warnings)
         run: |
