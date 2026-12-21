@@ -49,15 +49,27 @@ class CopyrightTrainingGuardService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        status = (
+            rec.status if rec.status in {"archived", "revoked", "deleted"} else "review"
+        )
+        keys = (
+            "workflow_id",
+            "model_id",
+            "model_source_host",
+            "require_indemnity_audit",
+        )
+        payload = {k: rec.payload[k] for k in keys if k in rec.payload}
+        payload["status"] = status
+        payload.update(execution_authorized=False, license_verified=False)
         return {
             "id": rec.id,
             "feature_id": "R17-F63",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -90,7 +102,7 @@ class CopyrightTrainingGuardService:
             payload=evaluated,
             event_type=EVENT_TYPE_F63,
             usage_units=1,
-            usage_unit_kind="copyright_policy_audits",
+            usage_unit_kind="copyright_review_previews",
         )
         if not is_replay:
             self.observability.record(

@@ -22,7 +22,7 @@ CREATE_PAYLOAD = {
     "model_source_url": "https://huggingface.co/black-forest-labs/FLUX.1-schnell",
     "require_indemnity_audit": True,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "review"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "revoked"}
 
 
 @pytest.mark.asyncio
@@ -99,6 +99,26 @@ async def test_f63_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F63"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        for index, source in enumerate(
+            (
+                "https://civitai.com./model/1",
+                "https://models.example/model?token=fixture-only",
+                "https://user:fixture-only@models.example/model",
+            )
+        ):
+            rejected = await client.post(
+                SHORT_PREFIX,
+                json={**create_body, "model_source_url": source},
+                headers={
+                    "X-API-Key": token_a,
+                    "Idempotency-Key": f"reject-source-{index}",
+                },
+            )
+            assert rejected.status == 400
+            assert "fixture-only" not in await rejected.text()
+        assert created_data["status"] == "review"
+        assert created_data["payload"]["execution_authorized"] is False
+        assert "policy_attestation_hmac" not in created_data["payload"]
 
         replayed = await client.post(
             SHORT_PREFIX,

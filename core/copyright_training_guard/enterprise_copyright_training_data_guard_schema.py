@@ -23,5 +23,5 @@ class CopyrightTrainingGuardPatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(ge=1)
-    status: Literal["attested", "review", "degraded", "revoked"] | None = None
+    status: Literal["revoked"] | None = None
     metadata: dict[str, str] | None = None

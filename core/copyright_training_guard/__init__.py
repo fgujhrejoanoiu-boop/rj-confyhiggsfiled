@@ -2,7 +2,7 @@
 
 from core.copyright_training_guard.enterprise_copyright_training_data_guard_adapter import (
     BLOCKED_MODEL_DOMAINS,
-    COMMERCIAL_SAFE_MODEL_ALLOWLIST,
+    REVIEW_MODEL_IDS,
     CopyrightTrainingGuardAdapter,
 )
 from core.copyright_training_guard.enterprise_copyright_training_data_guard_schema import (
@@ -16,7 +16,7 @@ from core.copyright_training_guard.enterprise_copyright_training_data_guard_serv
 
 __all__ = [
     "BLOCKED_MODEL_DOMAINS",
-    "COMMERCIAL_SAFE_MODEL_ALLOWLIST",
+    "REVIEW_MODEL_IDS",
     "EVENT_TYPE_F63",
     "CopyrightTrainingGuardAdapter",
     "CopyrightTrainingGuardCreateRequest",
