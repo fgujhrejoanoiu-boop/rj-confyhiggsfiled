@@ -215,3 +215,42 @@ async def test_f10_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+@pytest.mark.parametrize("result_kind", ["eligible", "out_of_budget", "malformed"])
+def test_f10_pool_selection_is_limited_to_the_computed_frontier(result_kind):
+    from core.ai_router import AIRouterCreateRequest, AIRouterDLPAdapter
+
+    first = CREATE_PAYLOAD["candidates"][0]
+    second = {
+        **first,
+        "model_id": "fast",
+        "latency_p95_ms": 30,
+        "cost_per_1k_tokens_usd": 0.002,
+    }
+    unbudgeted = {**second, "model_id": "premium", "cost_per_1k_tokens_usd": 2.0}
+    req = AIRouterCreateRequest.model_validate(
+        {
+            **CREATE_PAYLOAD,
+            "priority": "cost",
+            "max_cost_per_1k_usd": 0.003,
+            "candidates": [first, second, unbudgeted],
+        }
+    )
+
+    def pool(data):
+        data["pareto_frontier"].clear()
+        if result_kind == "malformed":
+            return None
+        return {
+            "selected_candidate": second if result_kind == "eligible" else unbudgeted
+        }
+
+    _, result = AIRouterDLPAdapter(pool_fn=pool).route_and_scan(
+        tenant_id="tenant-a", request=req
+    )
+    assert {m["model_id"] for m in result["pareto_frontier"]} == {"local-qwen", "fast"}
+    assert result["selected_candidate"] == (
+        second if result_kind == "eligible" else first
+    )
+    assert result["degraded_fallback_used"] is (result_kind != "eligible")

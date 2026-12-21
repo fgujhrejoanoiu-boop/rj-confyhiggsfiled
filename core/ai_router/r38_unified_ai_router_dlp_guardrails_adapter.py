@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import time
 from dataclasses import dataclass
+from copy import deepcopy
 from typing import Any, Callable
 
 from core.ai_router.r38_unified_ai_router_dlp_guardrails_schema import (
@@ -247,7 +248,8 @@ class AIRouterDLPAdapter:
                 "routing_source": "deterministic_pareto_offline",
             }
 
-        if self.pool_fn is not None:
+        pool_fn = self.pool_fn
+        if pool_fn is not None:
             sanitized_pool_input = {
                 "tenant_id": tenant_id,
                 "schema_version": request.schema_version,
@@ -260,15 +262,26 @@ class AIRouterDLPAdapter:
             }
 
             def _primary_fn() -> dict[str, Any]:
-                pool_result = self.pool_fn(sanitized_pool_input)
+                pool_result = pool_fn(deepcopy(sanitized_pool_input))
+                if not isinstance(pool_result, dict):
+                    raise RuntimeError("Routing pool returned an invalid response.")
+                proposed = pool_result.get("selected_candidate", selected_dict)
+                canonical = next(
+                    (
+                        candidate
+                        for candidate in frontier_dicts
+                        if candidate == proposed
+                    ),
+                    None,
+                )
+                if canonical is None:
+                    raise RuntimeError(
+                        "Routing pool candidate is not on the eligible frontier."
+                    )
                 return {
-                    "selected_candidate": pool_result.get(
-                        "selected_candidate", selected_dict
-                    ),
-                    "pareto_frontier": pool_result.get(
-                        "pareto_frontier", frontier_dicts
-                    ),
-                    "routing_source": pool_result.get("routing_source", "live_pool"),
+                    "selected_candidate": canonical,
+                    "pareto_frontier": frontier_dicts,
+                    "routing_source": "live_pool",
                 }
 
             decision, degraded, error_envelope = self.breaker.execute_with_fallback(
