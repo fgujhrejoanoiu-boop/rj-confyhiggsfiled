@@ -6,7 +6,6 @@ import base64
 import binascii
 import hashlib
 import hmac
-import time
 from typing import Any, Callable
 
 from core.e2ee_vault.r08_zero_knowledge_e2ee_sensitive_vault_mode_schema import (
@@ -110,24 +109,11 @@ class ZeroKnowledgeE2EEVaultAdapter:
         salt_bytes = _validate_hex_field("kdf_salt_hex", req.kdf_salt_hex)
         ciphertext_bytes = _validate_ciphertext_b64(req.ciphertext_b64)
 
-        started_ns = time.perf_counter_ns()
-        rebac_allowed = evaluate_zanzibar_relation(
-            req.subject_id,
-            req.vault_id,
-            req.required_relation,
-            req.rebac_tuples,
-        )
-        rebac_decision_ms = round(
-            (time.perf_counter_ns() - started_ns) / 1_000_000.0, 4
-        )
-
         key_commitment = derive_key_commitment(req.key_id, req.kdf_salt_hex)
         ciphertext_sha256 = hashlib.sha256(ciphertext_bytes).hexdigest()
         nonce_sha256 = sha256_hex(nonce_bytes.hex())
         auth_tag_sha256 = sha256_hex(auth_tag_bytes.hex())
         salt_sha256 = sha256_hex(salt_bytes.hex())
-
-        vault_status = "sealed" if rebac_allowed else "locked"
 
         base_payload: dict[str, Any] = {
             "contract": "contracts.auth.rebac.grpc.v1",
@@ -135,8 +121,8 @@ class ZeroKnowledgeE2EEVaultAdapter:
             "vault_id": req.vault_id,
             "subject_id": req.subject_id,
             "required_relation": req.required_relation,
-            "rebac_allowed": rebac_allowed,
-            "rebac_decision_ms": rebac_decision_ms,
+            "rebac_allowed": False,
+            "rebac_decision_ms": None,
             "rebac_tuple_count": len(req.rebac_tuples),
             "cipher_suite": req.cipher_suite,
             "key_id": req.key_id,
@@ -147,7 +133,7 @@ class ZeroKnowledgeE2EEVaultAdapter:
             "auth_tag_sha256": auth_tag_sha256,
             "kdf_salt_sha256": salt_sha256,
             "kdf_iterations": PBKDF2_ITERATIONS,
-            "status": vault_status,
+            "status": "locked",
         }
         vault_digest = hmac.new(
             self.signing_secret,
@@ -156,20 +142,5 @@ class ZeroKnowledgeE2EEVaultAdapter:
         ).hexdigest()
         base_payload["vault_digest"] = vault_digest
 
-        def _primary() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["vault_mode"] = "zanzibar_rebac_enforced"
-            if self.pool_fn is not None:
-                remote = self.pool_fn({"tenant_id": tenant_id, "vault": result})
-                result["rebac_ack"] = remote
-            return result
-
-        def _fallback() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["status"] = "locked"
-            result["vault_mode"] = "fail_closed_locked"
-            return result
-
-        return self.circuit_breaker.execute_with_fallback(
-            tenant_id=tenant_id, primary_fn=_primary, fallback_fn=_fallback
-        )
+        # Locally validating and recording metadata is not an authorization decision.
+        return {**base_payload, "vault_mode": "metadata_only"}, False, None

@@ -32,7 +32,7 @@ CREATE_PAYLOAD = {
         {"subject_id": "user-alice", "relation": "owner", "vault_id": "vault-01"}
     ],
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "rotated", "audit_note": "rotated"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "revoked", "audit_note": "revoked"}
 
 
 @pytest.mark.asyncio
@@ -154,6 +154,13 @@ async def test_f18_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert "text/event-stream" in sse.headers.get("Content-Type", "")
         assert "com.atelier.r17." in await sse.text()
 
+        unsupported_rotation = await client.patch(
+            f"{ROADMAP_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "rotated"},
+            headers={"X-API-Key": token_a},
+        )
+        assert unsupported_rotation.status == 409
+
         patched = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",
             json=PATCH_PAYLOAD,
@@ -216,3 +223,16 @@ async def test_f18_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_f18_local_envelope_is_metadata_only_without_provider():
+    from core.e2ee_vault import E2EEVaultCreateRequest, ZeroKnowledgeE2EEVaultAdapter
+
+    request = E2EEVaultCreateRequest.model_validate(CREATE_PAYLOAD)
+    result, _, _ = ZeroKnowledgeE2EEVaultAdapter(
+        signing_secret=TEST_SECRET.encode()
+    ).seal_vault_envelope(tenant_id="tenant-a", req=request)
+    assert result["status"] == "locked"
+    assert result["vault_mode"] == "metadata_only"
+    assert result["rebac_allowed"] is False
+    assert "ciphertext_b64" not in result

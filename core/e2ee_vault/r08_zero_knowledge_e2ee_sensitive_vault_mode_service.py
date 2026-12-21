@@ -12,6 +12,7 @@ from core.e2ee_vault.r08_zero_knowledge_e2ee_sensitive_vault_mode_schema import 
     E2EEVaultUpdateRequest,
 )
 from core.r17_platform.db import (
+    ConflictError,
     NotFoundError,
     R17Batch1Database,
     R17FeatureRepository,
@@ -137,6 +138,16 @@ class ZeroKnowledgeE2EEVaultService:
     ) -> dict[str, Any]:
         self.limiter.consume(tenant_id)
         req = E2EEVaultUpdateRequest.model_validate(raw_payload)
+        if req.status in ("sealed", "rotated"):
+            if (
+                self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+                is None
+            ):
+                raise NotFoundError()
+            raise ConflictError(
+                "OWN19_VAULT_OPERATION_UNVERIFIED",
+                "A verified vault provider must confirm this operation.",
+            )
         updates: dict[str, Any] = {}
         if req.audit_note is not None:
             updates["audit_note"] = req.audit_note
