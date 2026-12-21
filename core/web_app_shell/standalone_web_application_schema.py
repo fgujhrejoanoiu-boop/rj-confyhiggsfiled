@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+PreferenceName = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=2, max_length=64)
+]
 
 
 class WebWorkspaceSessionCreateRequest(BaseModel):
@@ -13,8 +17,8 @@ class WebWorkspaceSessionCreateRequest(BaseModel):
     workspace_route: Literal["/canvas", "/workflows", "/models", "/queue", "/api"] = (
         "/canvas"
     )
-    theme_token_set: str = Field(default="dtcg-dark-v1", min_length=2, max_length=64)
-    feature_flags: list[str] = Field(
+    theme_token_set: PreferenceName = "dtcg-dark-v1"
+    feature_flags: list[PreferenceName] = Field(
         default_factory=lambda: ["cmd_palette", "crdt_presence"],
         max_length=32,
     )
@@ -27,5 +31,4 @@ class WebWorkspaceSessionUpdateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(ge=1)
-    theme_token_set: str | None = Field(default=None, min_length=2, max_length=64)
-    status: Literal["bootstrapped", "hydrating", "degraded", "expired"] | None = None
+    status: Literal["archived"]
