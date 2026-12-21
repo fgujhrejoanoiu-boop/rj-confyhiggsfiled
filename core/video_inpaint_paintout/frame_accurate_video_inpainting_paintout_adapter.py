@@ -44,8 +44,6 @@ class VideoInpaintPaintoutAdapter:
             (total_frames / 120.0) * 11.4 * res_mult * (1.05 if bidirectional else 1.0),
             3,
         )
-        mask_drift_px = 0.65 if bidirectional else 2.8
-        meets_15s_kpi = estimated_render_sec < 15.0
 
         mask_track_sha256 = sha256_hex(
             canonical_json(
@@ -81,8 +79,6 @@ class VideoInpaintPaintoutAdapter:
             "inpaint_target": req.inpaint_target,
             "keyframe_indices": sorted_kf,
             "estimated_render_sec": estimated_render_sec,
-            "meets_15s_kpi": meets_15s_kpi,
-            "mask_drift_px": mask_drift_px,
             "mask_track_sha256": mask_track_sha256,
             "frame_attestation_hmac": frame_attestation_hmac,
             "status": "planned",

@@ -49,6 +49,10 @@ class VideoInpaintPaintoutService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        payload = dict(rec.payload)
+        payload["production_verified"] = False
+        payload.pop("mask_drift_px", None)
+        payload.pop("meets_15s_kpi", None)
         return {
             "id": rec.id,
             "feature_id": "R17-F56",
@@ -57,7 +61,7 @@ class VideoInpaintPaintoutService:
             "status": rec.status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -144,7 +148,7 @@ class VideoInpaintPaintoutService:
             )
         if req.metadata is not None:
             new_payload["metadata"] = dict(req.metadata)
-        new_status = req.status or current.status
+        new_status = current.status
         new_payload["status"] = new_status
         updated = self.repo.update_optimistic(
             tenant_id=tenant_id,

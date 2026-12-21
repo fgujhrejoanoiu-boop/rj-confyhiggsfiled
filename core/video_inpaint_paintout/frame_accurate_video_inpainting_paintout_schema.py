@@ -38,8 +38,5 @@ class VideoInpaintPaintoutPatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(ge=1)
-    status: (
-        Literal["planned", "tracking", "inpainting", "degraded", "completed"] | None
-    ) = None
     mask_track_mode: Literal["bidirectional_sam2", "forward_sam2"] | None = None
     metadata: dict[str, str] | None = None
