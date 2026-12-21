@@ -12,6 +12,7 @@ from core.auth.rebac.r22_authzed_rebac_tenant_isolation_schema import (
     ReBACCheckUpdateRequest,
 )
 from core.r17_platform.db import (
+    ConflictError,
     NotFoundError,
     R17Batch1Database,
     R17FeatureRepository,
@@ -210,6 +211,14 @@ class ReBACTenantIsolationService:
         """Apply an optimistic-locked status/resolution update to a ReBAC record."""
         self.limiter.consume(tenant_id)
         request = ReBACCheckUpdateRequest.model_validate(raw_payload)
+        if request.status == "allowed":
+            current = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+            if current is None:
+                raise NotFoundError()
+            raise ConflictError(
+                "OWN12_PROVIDER_DECISION_REQUIRED",
+                "An authorization provider check is required; status edits cannot grant access.",
+            )
         payload_updates: dict[str, Any] = {
             "status_override": request.status,
         }

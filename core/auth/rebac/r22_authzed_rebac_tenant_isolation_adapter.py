@@ -72,34 +72,9 @@ class ReBACTenantIsolationAdapter:
         execution_mode: str,
     ) -> dict[str, Any]:
         started = time.perf_counter()
-        if not request.tuples:
-            decision = "denied"
-            matched_relations: list[str] = []
-            reason = "fail_closed_empty_tuples"
-        else:
-            matched_relations = []
-            for item in request.tuples:
-                object_matches = (
-                    item.object_type == request.resource_type
-                    and item.object_id == request.resource_id
-                )
-                subject_matches = (
-                    item.subject_id == request.subject_id
-                    or f"{item.subject_type}:{item.subject_id}" == request.subject_id
-                )
-                if not (object_matches and subject_matches):
-                    continue
-                granted = RELATION_PERMISSIONS.get(item.relation, frozenset())
-                if request.permission in granted:
-                    matched_relations.append(item.relation)
-
-            matched_relations = sorted(set(matched_relations))
-            if matched_relations:
-                decision = "allowed"
-                reason = "relation_tuple_matched"
-            else:
-                decision = "denied"
-                reason = "fail_closed_no_matching_tuple"
+        decision = "denied"
+        matched_relations: list[str] = []
+        reason = "fail_closed_authorization_provider_unavailable"
 
         outbox_checksum = compute_outbox_checksum(
             tenant_id=tenant_id,
@@ -114,7 +89,7 @@ class ReBACTenantIsolationAdapter:
             "fail_closed": True,
             "reason": reason,
             "matched_relations": matched_relations,
-            "evaluated_tuples": len(request.tuples),
+            "evaluated_tuples": 0,
             "consistency_zed_token": request.consistency_zed_token,
             "outbox_checksum": outbox_checksum,
             "execution_mode": execution_mode,
@@ -128,7 +103,12 @@ class ReBACTenantIsolationAdapter:
         request: ReBACCheckCreateRequest,
         raw_result: dict[str, Any],
     ) -> dict[str, Any]:
-        allowed = bool(raw_result.get("allowed", False))
+        if (
+            not isinstance(raw_result, dict)
+            or type(raw_result.get("allowed")) is not bool
+        ):
+            raise RuntimeError("Authorization provider returned an invalid decision.")
+        allowed = raw_result["allowed"]
         decision = "allowed" if allowed else "denied"
         matched_relations = sorted(
             {str(rel) for rel in raw_result.get("matched_relations", [])}
@@ -160,7 +140,8 @@ class ReBACTenantIsolationAdapter:
                 "consistency_zed_token", request.consistency_zed_token
             ),
             "outbox_checksum": outbox_checksum,
-            "execution_mode": str(raw_result.get("execution_mode", "pool_primary")),
+            "execution_mode": "pool_primary",
+            "decision_source": "configured_provider",
             "latency_ms": float(raw_result.get("latency_ms", 0.0)),
         }
 
@@ -174,7 +155,9 @@ class ReBACTenantIsolationAdapter:
 
         def _primary() -> dict[str, Any]:
             if self.pool_fn is not None:
-                raw_result = self.pool_fn(tenant_id, request)
+                # Client-supplied tuples are context for the record, not authorization evidence.
+                check = request.model_copy(update={"tuples": []}, deep=True)
+                raw_result = self.pool_fn(tenant_id, check)
                 return self._normalize_pool_result(
                     tenant_id=tenant_id,
                     request=request,
@@ -183,7 +166,7 @@ class ReBACTenantIsolationAdapter:
             return self._evaluate_fail_closed(
                 tenant_id=tenant_id,
                 request=request,
-                execution_mode="deterministic_primary",
+                execution_mode="deterministic_provider_unconfigured",
             )
 
         def _fallback() -> dict[str, Any]:

@@ -154,6 +154,13 @@ async def test_f09_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert "text/event-stream" in sse.headers.get("Content-Type", "")
         assert "com.atelier.r17." in await sse.text()
 
+        denied_update = await client.patch(
+            f"{ROADMAP_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "allowed"},
+            headers={"X-API-Key": token_a},
+        )
+        assert denied_update.status == 409
+
         patched = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",
             json=PATCH_PAYLOAD,
@@ -216,3 +223,27 @@ async def test_f09_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+@pytest.mark.parametrize(
+    "provider_mode", ["unconfigured", "unavailable", "malformed", "confirmed"]
+)
+def test_f09_authorization_requires_a_provider_decision(provider_mode):
+    from core.auth.rebac import ReBACCheckCreateRequest, ReBACTenantIsolationAdapter
+
+    request = ReBACCheckCreateRequest.model_validate(CREATE_PAYLOAD)
+
+    def provider(tenant_id, checked_request):
+        assert tenant_id == "tenant-a"
+        assert checked_request.subject_id == request.subject_id
+        if provider_mode == "unavailable":
+            raise TimeoutError
+        assert checked_request.tuples == []
+        return {"allowed": None if provider_mode == "malformed" else True}
+
+    adapter = ReBACTenantIsolationAdapter(
+        pool_fn=None if provider_mode == "unconfigured" else provider
+    )
+    result, degraded, _ = adapter.evaluate(tenant_id="tenant-a", request=request)
+    assert result["allowed"] is (provider_mode == "confirmed")
+    assert degraded is (provider_mode in {"malformed", "unavailable"})
