@@ -28,8 +28,9 @@ def _quantize_int8(vector: list[float]) -> list[int]:
     max_abs = max((abs(value) for value in vector), default=0.0)
     if max_abs == 0.0:
         return [0] * len(vector)
-    scale = max_abs / 127.0
-    return [max(-127, min(127, int(round(value / scale)))) for value in vector]
+    return [
+        max(-127, min(127, int(round((value / max_abs) * 127)))) for value in vector
+    ]
 
 
 def bm25_rank(

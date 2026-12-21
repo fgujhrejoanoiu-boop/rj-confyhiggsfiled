@@ -223,3 +223,27 @@ async def test_f14_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+@pytest.mark.parametrize("case", ["duplicate_doc_id", "bad_dimension", "non_finite"])
+def test_f14_requires_a_well_formed_vector_corpus(case):
+    from copy import deepcopy
+    from pydantic import ValidationError
+    from core.hybrid_search import HybridSearchCreateRequest
+
+    payload = deepcopy(CREATE_PAYLOAD)
+    if case == "duplicate_doc_id":
+        payload["documents"][1]["doc_id"] = payload["documents"][0]["doc_id"]
+    elif case == "bad_dimension":
+        payload["documents"][1]["embedding"] = [0.1, 0.2]
+    else:
+        payload["query_embedding"][0] = float("inf")
+    with pytest.raises(ValidationError):
+        HybridSearchCreateRequest.model_validate(payload)
+
+
+def test_f14_quantization_handles_tiny_finite_vectors():
+    from core.hybrid_search import SearchCorpusDoc, quantized_ann_rank
+
+    doc = SearchCorpusDoc(doc_id="tiny", text="fixture", embedding=[5e-324, 0.0])
+    assert quantized_ann_rank([5e-324, 0.0], [doc]) == [("tiny", 1.0)]
