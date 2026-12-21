@@ -22,7 +22,7 @@ CREATE_PAYLOAD = {
     "icu_messages": {"welcome": "مرحبا"},
     "gzip_bytes": 8200,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "region_profile": "CCPA", "status": "archived"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "archived"}
 
 
 @pytest.mark.asyncio
@@ -99,6 +99,9 @@ async def test_f33_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F33"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "draft"
+        assert created_data["payload"]["delivery_mode"] == "local_catalog_preview"
+        assert created_data["payload"]["publication_verified"] is False
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -144,6 +147,12 @@ async def test_f33_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert "text/event-stream" in sse.headers.get("Content-Type", "")
         assert "com.atelier.r17." in await sse.text()
 
+        fake_success = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "published"},
+            headers={"X-API-Key": token_a},
+        )
+        assert fake_success.status == 400
         patched = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",
             json=PATCH_PAYLOAD,
@@ -206,3 +215,33 @@ async def test_f33_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_catalog_size_uses_actual_gzip_and_explicit_script_direction():
+    import gzip
+    from core.r17_platform.resilience import canonical_json
+    from core.ux_i18n import I18nBundleCreateRequest, I18nComplianceAdapter
+
+    def publisher(_input):
+        pytest.fail("local catalog preview must not call a publisher")
+
+    adapter = I18nComplianceAdapter(
+        signing_secret=TEST_SECRET.encode(), pool_fn=publisher
+    )
+    for locale, direction in [
+        ("ar-SA", "rtl"),
+        ("ar-Latn", "ltr"),
+        ("en-Arab", "rtl"),
+        ("en-x-arab", "ltr"),
+    ]:
+        req = I18nBundleCreateRequest(
+            **{**CREATE_PAYLOAD, "locale_code": locale, "gzip_bytes": 65000}
+        )
+        out, _, _ = adapter.build_bundle(tenant_id="example", req=req)
+        assert out["direction"] == direction
+        assert out["gzip_bytes"] == len(
+            gzip.compress(canonical_json(req.icu_messages).encode(), mtime=0)
+        )
+        assert out["within_local_catalog_budget"] is True
+        assert out["compliance_verified"] is False
+        assert out["publication_verified"] is False
