@@ -13,7 +13,7 @@ class PDFExportCreateRequest(BaseModel):
     template_id: str = Field(min_length=1, max_length=128)
     title: str = Field(min_length=1, max_length=256)
     pdf_profile: Literal["PDF/A-1b", "PDF/A-2b", "PDF/A-3b"] = "PDF/A-2b"
-    brand_color_hex: str = Field(default="#0f172a", min_length=7, max_length=7)
+    brand_color_hex: str = Field(default="#0f172a", pattern=r"^#[0-9a-fA-F]{6}$")
     sections: list[str] = Field(min_length=1, max_length=64)
     observed_p95_render_ms: float = Field(default=410.0, gt=0.0, le=30000.0)
 
@@ -22,5 +22,5 @@ class PDFExportUpdateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(ge=1)
-    status: Literal["rendered", "queued", "degraded", "archived"]
+    status: Literal["degraded", "archived"]
     export_note: str | None = Field(default=None, max_length=512)

@@ -57,7 +57,7 @@ def serialize_report_html_ast(req: PDFExportCreateRequest) -> dict[str, Any]:
 
 
 class DeterministicPDFExportAdapter:
-    """Renders deterministic branded PDF/A reports with HMAC-SHA256 digests."""
+    """Prepares a deterministic, branded HTML AST for a renderer."""
 
     def __init__(
         self,
@@ -80,7 +80,6 @@ class DeterministicPDFExportAdapter:
 
         serialized = serialize_report_html_ast(req)
         pdfa_sla_within_900ms = req.observed_p95_render_ms < 900.0
-        status = "rendered" if pdfa_sla_within_900ms else "degraded"
 
         digest_material = {
             "tenant_id": tenant_id,
@@ -98,13 +97,14 @@ class DeterministicPDFExportAdapter:
         base_payload: dict[str, Any] = {
             "contract": "contracts.pdf.render.http.v1",
             "owner": "OWN-01",
-            "status": status,
+            "status": "degraded",
             "template_id": req.template_id,
             "pdf_profile": req.pdf_profile,
             "brand_color_hex": req.brand_color_hex.lower(),
             "section_count": len(req.sections),
             "observed_p95_render_ms": req.observed_p95_render_ms,
-            "pdfa_sla_within_900ms": pdfa_sla_within_900ms,
+            "pdfa_sla_within_900ms": False,
+            "reported_render_within_900ms": pdfa_sla_within_900ms,
             "html_sha256": serialized["html_sha256"],
             "export_digest": export_digest,
             "html_ast": serialized["ast"],
@@ -112,7 +112,7 @@ class DeterministicPDFExportAdapter:
 
         def _primary() -> dict[str, Any]:
             result = dict(base_payload)
-            result["render_mode"] = "deterministic_pdfa"
+            result["render_mode"] = "html_ast_preview"
             if self.pool_fn is not None:
                 result["renderer_ack"] = self.pool_fn(
                     {
@@ -125,8 +125,7 @@ class DeterministicPDFExportAdapter:
 
         def _fallback() -> dict[str, Any]:
             result = dict(base_payload)
-            result["render_mode"] = "html_print_fallback"
-            result["status"] = "queued"
+            result["render_mode"] = "html_ast_preview_fallback"
             return result
 
         return self.circuit_breaker.execute_with_fallback(
