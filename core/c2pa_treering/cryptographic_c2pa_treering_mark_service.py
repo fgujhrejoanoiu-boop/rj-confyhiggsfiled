@@ -50,15 +50,25 @@ class C2paTreeringService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        payload = dict(rec.payload)
+        for field in ("manifest_sha256", "c2pa_signature_hmac", "provider_result"):
+            payload.pop(field, None)
+        payload["verified"] = False
+        status = rec.status
+        if payload.get("evidence_scope") != "local_metadata_draft":
+            payload["evidence_scope"] = "legacy_unverified"
+            if status not in {"archived", "deleted"}:
+                status = "legacy_unverified"
+                payload["status"] = status
         return {
             "id": rec.id,
             "feature_id": "R17-F50",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -138,11 +148,7 @@ class C2paTreeringService:
         if existing is None:
             raise NotFoundError(f"C2PA manifest '{resource_id}' not found.")
         updated_payload = dict(existing.payload)
-        if req.watermark_mode is not None:
-            updated_payload["watermark_mode"] = req.watermark_mode
-        if req.eu_ai_act_disclosure is not None:
-            updated_payload["eu_ai_act_disclosure"] = req.eu_ai_act_disclosure
-        new_status = req.status or existing.status
+        new_status = req.status
         updated_payload["status"] = new_status
         rec = self.repo.update_optimistic(
             tenant_id=tenant_id,
@@ -156,6 +162,20 @@ class C2paTreeringService:
         return self._serialize(rec)
 
     update_optimistic = update
+
+    def healthz(self, *, tenant_id: str) -> dict[str, Any]:
+        return {"status": "ok", "scope": "local_metadata_draft"}
+
+    def verify(self, *, tenant_id: str, resource_id: str) -> dict[str, Any]:
+        if self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id) is None:
+            raise NotFoundError("Provenance draft not found.")
+        return {
+            **self.repo.verify_audit_chain(
+                tenant_id=tenant_id, resource_id=resource_id
+            ),
+            "scope": "local_audit_only",
+            "asset_verified": False,
+        }
 
     def delete(
         self, *, tenant_id: str, actor_id: str, resource_id: str

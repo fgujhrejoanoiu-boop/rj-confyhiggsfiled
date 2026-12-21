@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import pytest
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
-import pytest
 
 from api_server.routes.r17_f50_routes import (
     build_f50_runtime,
@@ -22,13 +22,21 @@ CREATE_PAYLOAD = {
     "watermark_mode": "tree_ring_frequency",
     "eu_ai_act_disclosure": True,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "verified"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "archived"}
 
 
 @pytest.mark.asyncio
 async def test_f50_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
     env = {R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
-    runtime = build_f50_runtime(db_path=tmp_path / "f50_api.db", env=env)
+    calls = []
+
+    def fake_signer(payload):
+        calls.append(payload)
+        return {}
+
+    runtime = build_f50_runtime(
+        db_path=tmp_path / "f50_api.db", env=env, pool_fn=fake_signer
+    )
 
     token_a, _ = runtime.auth_store.issue_api_key(
         tenant_id="tenant-a", actor_id="actor-a", roles=["operator"]
@@ -99,10 +107,21 @@ async def test_f50_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F50"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "draft"
+        assert created_data["payload"]["verified"] is False
+        assert created_data["payload"]["watermark_applied"] is False
+        assert "c2pa_signature_hmac" not in created_data["payload"]
+        assert not calls
+        unsupported = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "verified"},
+            headers={"X-API-Key": token_a},
+        )
+        assert unsupported.status == 400
 
         replayed = await client.post(
             SHORT_PREFIX,
-            json=create_body,
+            json={**create_body, "asset_sha256": create_body["asset_sha256"].upper()},
             headers={
                 "X-API-Key": token_a,
                 "Idempotency-Key": "idem-create-f50",
@@ -136,6 +155,14 @@ async def test_f50_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_a}
         )
         assert verified.status == 200
+        check = await verified.json()
+        assert check["scope"] == "local_audit_only"
+        assert check["asset_verified"] is False
+        denied_verify = await client.post(
+            f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_b}
+        )
+        assert denied_verify.status == 404
+        assert not calls
 
         sse = await client.get(
             f"{ROADMAP_PREFIX}/{rid}/stream", headers={"X-API-Key": token_a}

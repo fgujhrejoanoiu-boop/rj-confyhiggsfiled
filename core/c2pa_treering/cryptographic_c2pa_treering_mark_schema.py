@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 FEATURE_CODE = "R17-F50"
 ID_PREFIX = "c2patr"
@@ -20,11 +20,20 @@ class C2paTreeringCreateRequest(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    asset_sha256: str = Field(min_length=64, max_length=64)
-    claim_generator: str = "atelier-r17-c2pa-2.1"
+    asset_sha256: str = Field(
+        pattern=r"^[0-9A-Fa-f]{64}$", min_length=64, max_length=64
+    )
+    claim_generator: str = Field(
+        default="atelier-r17-c2pa-2.1", min_length=1, max_length=128
+    )
     watermark_mode: WatermarkMode = "tree_ring_frequency"
     eu_ai_act_disclosure: bool = True
-    metadata: dict[str, Any] = Field(default_factory=dict)
+    metadata: dict[str, Any] = Field(default_factory=dict, max_length=32)
+
+    @field_validator("asset_sha256")
+    @classmethod
+    def normalize_asset_digest(cls, value: str) -> str:
+        return value.lower()
 
 
 class C2paTreeringUpdateRequest(BaseModel):
@@ -33,6 +42,4 @@ class C2paTreeringUpdateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(ge=1)
-    status: str | None = None
-    watermark_mode: WatermarkMode | None = None
-    eu_ai_act_disclosure: bool | None = None
+    status: Literal["archived"]
