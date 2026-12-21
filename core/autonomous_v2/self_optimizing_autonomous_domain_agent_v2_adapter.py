@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
-import hmac
 from collections import deque
 from typing import Any, Callable
 
@@ -16,7 +14,6 @@ from core.r17_platform.resilience import (
     sha256_hex,
 )
 
-SLA_SPIN_UP_MS = 1500.0
 CONTRACT_REF_F35 = "Core-Unique:internal.core.v1"
 
 
@@ -53,7 +50,7 @@ def validate_agent_plan_dag(
 
 
 class AutonomousAgentV2Adapter:
-    """DAG-verified autonomous agent v2 planner with HMAC signing and fallback."""
+    """Validate local plan previews without executing or signing them."""
 
     def __init__(
         self,
@@ -62,15 +59,12 @@ class AutonomousAgentV2Adapter:
         pool_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
         circuit_breaker: TenantCircuitBreaker | None = None,
     ) -> None:
-        self.signing_secret = signing_secret
-        self.pool_fn = pool_fn
-        self.circuit_breaker = circuit_breaker or TenantCircuitBreaker()
+        """Accept legacy constructor arguments without granting dispatch authority."""
 
     def evaluate_plan(
         self, *, tenant_id: str, req: AutonomousAgentRunCreateRequest
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
         topological_order = validate_agent_plan_dag(req.plan_steps, req.step_edges)
-        sla_met = req.spin_up_ms < SLA_SPIN_UP_MS
 
         plan_canonical = canonical_json(
             {
@@ -83,12 +77,6 @@ class AutonomousAgentV2Adapter:
             }
         )
         plan_digest = sha256_hex(plan_canonical)
-        execution_signature = hmac.new(
-            self.signing_secret,
-            plan_canonical.encode("utf-8"),
-            hashlib.sha256,
-        ).hexdigest()
-
         base_payload: dict[str, Any] = {
             "contract_ref": CONTRACT_REF_F35,
             "owner": "R17",
@@ -97,33 +85,12 @@ class AutonomousAgentV2Adapter:
             "step_edges": [list(edge) for edge in req.step_edges],
             "topological_order": topological_order,
             "max_iterations": req.max_iterations,
-            "spin_up_ms": req.spin_up_ms,
-            "sla_met": sla_met,
+            "reported_spin_up_ms": req.spin_up_ms,
+            "sla_met": None,
             "plan_digest": plan_digest,
-            "execution_signature": execution_signature,
-            "status": "running",
+            "execution_mode": "local_preview",
+            "execution_started": False,
+            "status": "preview",
         }
 
-        def _primary() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["execution_mode"] = "autonomous_domain_pool"
-            if self.pool_fn is not None:
-                result["pool_ack"] = self.pool_fn(
-                    {
-                        "tenant_id": tenant_id,
-                        "goal_id": req.goal_id,
-                        "step_count": len(topological_order),
-                        "plan_digest": plan_digest,
-                    }
-                )
-            return result
-
-        def _fallback() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["execution_mode"] = "deterministic_fallback"
-            result["status"] = "degraded"
-            return result
-
-        return self.circuit_breaker.execute_with_fallback(
-            tenant_id=tenant_id, primary_fn=_primary, fallback_fn=_fallback
-        )
+        return base_payload, False, None

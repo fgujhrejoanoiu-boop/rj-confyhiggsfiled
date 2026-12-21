@@ -21,5 +21,4 @@ class AutonomousAgentRunUpdateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(ge=1)
-    max_iterations: int | None = Field(default=None, ge=1, le=20)
-    status: Literal["running", "completed", "degraded", "halted"] | None = None
+    status: Literal["halted"]
