@@ -26,7 +26,7 @@ CREATE_PAYLOAD = {
     "frame_count": 24,
     "channels": ["R", "G", "B", "A"],
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "delivered"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "archived", "compression": "ZIP"}
 
 
 @pytest.mark.asyncio
@@ -103,6 +103,19 @@ async def test_f62_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F62"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        duplicate_channels = await client.post(
+            SHORT_PREFIX,
+            json={**create_body, "channels": ["R", "G", "B", "B"]},
+            headers={"X-API-Key": token_a, "Idempotency-Key": "duplicate-channels"},
+        )
+        assert duplicate_channels.status == 400
+        payload = created_data["payload"]
+        assert created_data["status"] == "planned"
+        assert payload["raw_bytes_per_frame"] == 3840 * 2160 * 4 * 2
+        assert payload["raw_bytes_total"] == payload["raw_bytes_per_frame"] * 24
+        assert "cinema_attestation_hmac" not in payload
+        assert "color_banding_delta" not in payload
+        assert payload["compression_is_lossless"] is False
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -154,7 +167,9 @@ async def test_f62_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             headers={"X-API-Key": token_a},
         )
         assert patched.status == 200
-        assert (await patched.json())["version"] == 2
+        patched_body = await patched.json()
+        assert patched_body["version"] == 2
+        assert patched_body["payload"]["compression_is_lossless"] is True
 
         stale = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",

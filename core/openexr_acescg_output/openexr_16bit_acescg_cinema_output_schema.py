@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -19,12 +19,24 @@ class OpenexrAcescgOutputCreateRequest(BaseModel):
     color_space: str = Field(default="ACEScg")
     compression: Literal["DWAA", "PIZ", "ZIP"] = "DWAA"
     frame_count: int = Field(default=24, ge=1, le=2400)
-    channels: list[str] = Field(
+    channels: list[
+        Annotated[
+            str, Field(min_length=1, max_length=64, pattern=r"^[A-Za-z][A-Za-z0-9_.]*$")
+        ]
+    ] = Field(
         default_factory=lambda: ["R", "G", "B", "A"],
         min_length=3,
         max_length=16,
     )
     metadata: dict[str, str] = Field(default_factory=dict)
+
+    @field_validator("channels")
+    @classmethod
+    def _validate_channels(cls, value: list[str]) -> list[str]:
+        names = set(value)
+        if len(names) != len(value) or not {"R", "G", "B"} <= names:
+            raise ValueError("Channels must be unique and include R, G and B.")
+        return value
 
     @field_validator("bit_depth")
     @classmethod
@@ -49,6 +61,6 @@ class OpenexrAcescgOutputPatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(ge=1)
-    status: Literal["encoded", "verifying", "degraded", "delivered"] | None = None
+    status: Literal["archived"] | None = None
     compression: Literal["DWAA", "PIZ", "ZIP"] | None = None
     metadata: dict[str, str] | None = None

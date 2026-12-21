@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from core.openexr_acescg_output.openexr_16bit_acescg_cinema_output_adapter import (
-    _COMPRESSION_RATIO,
     OpenexrAcescgOutputAdapter,
 )
 from core.openexr_acescg_output.openexr_16bit_acescg_cinema_output_schema import (
@@ -50,15 +49,39 @@ class OpenexrAcescgOutputService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        status = (
+            rec.status
+            if rec.status in {"archived", "revoked", "deleted"}
+            else "planned"
+        )
+        keys = (
+            "shot_id",
+            "width",
+            "height",
+            "bit_depth",
+            "color_space",
+            "compression",
+            "frame_count",
+            "channels",
+            "raw_bytes_per_frame",
+            "raw_bytes_total",
+        )
+        payload = {k: rec.payload[k] for k in keys if k in rec.payload}
+        payload["status"] = status
+        # OpenEXR Technical Introduction: ZIP/PIZ are lossless, DWAA is not.
+        payload["compression_is_lossless"] = payload.get("compression") in {
+            "ZIP",
+            "PIZ",
+        }
         return {
             "id": rec.id,
             "feature_id": "R17-F62",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -90,8 +113,8 @@ class OpenexrAcescgOutputService:
             status=evaluated["status"],
             payload=evaluated,
             event_type=EVENT_TYPE_F62,
-            usage_units=int(req.frame_count),
-            usage_unit_kind="exr_acescg_frames",
+            usage_units=1,
+            usage_unit_kind="exr_output_plans",
         )
         if not is_replay:
             self.observability.record(
@@ -139,15 +162,7 @@ class OpenexrAcescgOutputService:
             raise NotFoundError(f"OpenEXR output job '{resource_id}' not found.")
         new_payload = dict(current.payload)
         if req.compression is not None:
-            ratio = _COMPRESSION_RATIO[req.compression]
             new_payload["compression"] = req.compression
-            new_payload["compression_ratio"] = ratio
-            raw_bytes = new_payload.get("raw_bytes_per_frame")
-            frame_count = new_payload.get("frame_count")
-            if isinstance(raw_bytes, int) and isinstance(frame_count, int):
-                new_payload["estimated_compressed_mb"] = round(
-                    (raw_bytes * ratio * frame_count) / (1024.0 * 1024.0), 3
-                )
         if req.metadata is not None:
             new_payload["metadata"] = dict(req.metadata)
         new_status = req.status or current.status
