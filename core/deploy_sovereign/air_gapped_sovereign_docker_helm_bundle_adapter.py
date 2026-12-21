@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
-import hmac
 import re
 from typing import Any, Callable
 
@@ -26,7 +24,7 @@ def validate_image_digests(digests: list[str]) -> list[str]:
     normalized: list[str] = []
     for raw in digests:
         val = raw.strip().lower()
-        if not _SHA256_DIGEST_RE.match(val):
+        if not _SHA256_DIGEST_RE.fullmatch(val):
             raise ValueError(
                 f"Invalid immutable OCI image digest '{raw}'; expected sha256:<64-hex>."
             )
@@ -35,7 +33,7 @@ def validate_image_digests(digests: list[str]) -> list[str]:
 
 
 class SovereignBundleAdapter:
-    """Declarative GitOps reconciliation and signed air-gapped OCI/Helm manifest builder."""
+    """Prepares immutable local manifest metadata without reaching a cluster."""
 
     def __init__(
         self,
@@ -65,12 +63,6 @@ class SovereignBundleAdapter:
             }
         )
         manifest_digest = sha256_hex(manifest_canonical)
-        provenance_signature = hmac.new(
-            self.signing_secret,
-            manifest_canonical.encode("utf-8"),
-            hashlib.sha256,
-        ).hexdigest()
-
         base_payload: dict[str, Any] = {
             "contract_ref": CONTRACT_REF_F31,
             "owner": "R17",
@@ -80,35 +72,12 @@ class SovereignBundleAdapter:
             "image_digests": pinned_digests,
             "gitops_revision": req.gitops_revision,
             "manifest_digest": manifest_digest,
-            "provenance_signature": provenance_signature,
-            "cold_boot_seconds": req.cold_boot_seconds,
-            "sla_met": sla_met,
-            "status": "reconciled",
+            "reported_cold_boot_seconds": req.cold_boot_seconds,
+            "reported_within_target": sla_met,
+            "status": "pending",
         }
 
-        def _primary() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["reconcile_mode"] = (
-                "air_gapped_offline_mirror"
-                if req.air_gapped_mode
-                else "connected_gitops"
-            )
-            if self.pool_fn is not None:
-                result["cluster_ack"] = self.pool_fn(
-                    {
-                        "tenant_id": tenant_id,
-                        "release_tag": req.release_tag,
-                        "manifest_digest": manifest_digest,
-                    }
-                )
-            return result
-
-        def _fallback() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["reconcile_mode"] = "cached_helm_snapshot_fallback"
-            result["status"] = "degraded"
-            return result
-
-        return self.circuit_breaker.execute_with_fallback(
-            tenant_id=tenant_id, primary_fn=_primary, fallback_fn=_fallback
-        )
+        base_payload["reconcile_mode"] = "manifest_preview"
+        base_payload["cluster_verified"] = False
+        # Preview input is not a dispatch or deployment request.
+        return base_payload, False, None

@@ -22,5 +22,4 @@ class SovereignBundleUpdateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(ge=1)
-    air_gapped_mode: bool | None = None
-    status: Literal["reconciled", "staged", "degraded", "rolled_back"] | None = None
+    status: Literal["archived"]

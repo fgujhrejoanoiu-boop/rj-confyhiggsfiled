@@ -47,6 +47,10 @@ class SovereignBundleService:
         self.limiter = limiter or TenantTokenBucketLimiter()
         self.observability = ObservabilityRingBuffer(maxlen=1000)
 
+    @staticmethod
+    def _public_status(status: str) -> str:
+        return status if status in {"pending", "archived", "deleted"} else "unverified"
+
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
@@ -55,10 +59,25 @@ class SovereignBundleService:
             "feature_id": "R17-F31",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": self._public_status(rec.status),
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": {
+                **{
+                    key: value
+                    for key, value in rec.payload.items()
+                    if key
+                    not in [
+                        "cluster_ack",
+                        "fallback_envelope",
+                        "provenance_signature",
+                        "sla_met",
+                    ]
+                },
+                "status": self._public_status(rec.status),
+                "reconcile_mode": "manifest_preview",
+                "cluster_verified": False,
+            },
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -91,7 +110,7 @@ class SovereignBundleService:
             payload=evaluated,
             event_type=EVENT_TYPE_F31,
             usage_units=len(evaluated["image_digests"]),
-            usage_unit_kind="sovereign_images",
+            usage_unit_kind="sovereign_manifest_digests",
         )
         if not is_replay:
             self.observability.record(
@@ -134,21 +153,13 @@ class SovereignBundleService:
     ) -> dict[str, Any]:
         self.limiter.consume(tenant_id)
         req = SovereignBundleUpdateRequest.model_validate(raw_payload)
-        existing = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
-        if existing is None:
-            raise NotFoundError(f"Sovereign release '{resource_id}' not found.")
-        updated_payload = dict(existing.payload)
-        if req.air_gapped_mode is not None:
-            updated_payload["air_gapped_mode"] = req.air_gapped_mode
-        new_status = req.status or existing.status
-        updated_payload["status"] = new_status
         rec = self.repo.update_optimistic(
             tenant_id=tenant_id,
             actor_id=actor_id,
             resource_id=resource_id,
             expected_version=req.expected_version,
-            new_status=new_status,
-            payload_updates=updated_payload,
+            new_status=req.status,
+            payload_updates={"status": req.status},
             event_type=EVENT_TYPE_F31,
         )
         return self._serialize(rec)
@@ -165,3 +176,26 @@ class SovereignBundleService:
             event_type=EVENT_TYPE_F31,
         )
         return self._serialize(rec)
+
+    def healthz(self, *, tenant_id: str) -> dict[str, Any]:
+        return {
+            "feature_id": "R17-F31",
+            "status": "degraded",
+            "reconcile_mode": "manifest_preview",
+            "cluster_verified": False,
+        }
+
+    def verify(self, *, tenant_id: str, resource_id: str) -> dict[str, Any]:
+        record = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if record is None:
+            raise NotFoundError("Preview record not found.")
+        return {
+            "id": record.id,
+            "feature_id": "R17-F31",
+            "status": self._public_status(record.status),
+            "verification_scope": "local_audit_chain",
+            "cluster_verified": False,
+            **self.repo.verify_audit_chain(
+                tenant_id=tenant_id, resource_id=resource_id
+            ),
+        }

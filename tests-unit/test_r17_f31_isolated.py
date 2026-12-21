@@ -26,7 +26,7 @@ CREATE_PAYLOAD = {
     "gitops_revision": "rev-9001",
     "cold_boot_seconds": 42.0,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "air_gapped_mode": True, "status": "staged"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "archived"}
 
 
 @pytest.mark.asyncio
@@ -103,6 +103,10 @@ async def test_f31_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F31"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "pending"
+        assert created_data["payload"]["reconcile_mode"] == "manifest_preview"
+        assert created_data["payload"]["cluster_verified"] is False
+        assert "provenance_signature" not in created_data["payload"]
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -140,6 +144,11 @@ async def test_f31_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_a}
         )
         assert verified.status == 200
+        assert (await verified.json())["verification_scope"] == "local_audit_chain"
+        cross_tenant_verify = await client.post(
+            f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_b}
+        )
+        assert cross_tenant_verify.status == 404
 
         sse = await client.get(
             f"{ROADMAP_PREFIX}/{rid}/stream", headers={"X-API-Key": token_a}
@@ -148,6 +157,12 @@ async def test_f31_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert "text/event-stream" in sse.headers.get("Content-Type", "")
         assert "com.atelier.r17." in await sse.text()
 
+        unsupported = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "reconciled"},
+            headers={"X-API-Key": token_a},
+        )
+        assert unsupported.status == 400
         patched = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",
             json=PATCH_PAYLOAD,
@@ -210,3 +225,35 @@ async def test_f31_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_manifest_digest_is_deterministic_without_cluster_calls():
+    from core.deploy_sovereign import (
+        SovereignBundleAdapter,
+        SovereignBundleCreateRequest,
+    )
+
+    def cluster(_payload):
+        pytest.fail("manifest previews must not call a cluster")
+
+    adapter = SovereignBundleAdapter(
+        signing_secret=TEST_SECRET.encode(), pool_fn=cluster
+    )
+    a = "sha256:" + "a" * 64
+    b = "sha256:" + "b" * 64
+
+    def preview(digests):
+        return adapter.reconcile_bundle(
+            tenant_id="test-tenant",
+            req=SovereignBundleCreateRequest(
+                **{**CREATE_PAYLOAD, "image_digests": digests}
+            ),
+        )[0]
+
+    one = preview([a, b])
+    two = preview([b, a, a])
+    assert one["manifest_digest"] == two["manifest_digest"]
+    assert one["image_digests"] == [a, b]
+    assert one["cluster_verified"] is False
+    with pytest.raises(ValueError):
+        preview(["latest"])
