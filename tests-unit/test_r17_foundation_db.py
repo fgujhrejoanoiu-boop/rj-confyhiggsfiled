@@ -147,3 +147,40 @@ def test_foundation_schema_compiles_for_postgresql():
     dialect = postgresql.dialect()
     for table in R17Base.metadata.sorted_tables:
         assert str(CreateTable(table).compile(dialect=dialect)).strip()
+
+
+def test_list_has_stable_order_for_equal_timestamps(repository, monkeypatch):
+    monkeypatch.setattr(
+        "core.r17_platform.db._utc_iso", lambda: "2026-01-01T00:00:00+00:00"
+    )
+    identifiers = iter(
+        [
+            "001",
+            "chk-a",
+            "usage-a",
+            "003",
+            "chk-b",
+            "usage-b",
+            "002",
+            "chk-c",
+            "usage-c",
+        ]
+    )
+    monkeypatch.setattr(
+        "core.r17_platform.db.secrets.token_hex", lambda _: next(identifiers)
+    )
+    for key in ("alpha", "beta", "gamma"):
+        repository.create_idempotent(
+            tenant_id="a",
+            actor_id="actor",
+            idempotency_key=key,
+            request_fingerprint=key,
+            status="created",
+            payload={},
+            event_type="created",
+        )
+    pages = [
+        repository.list_for_tenant(tenant_id="a", limit=1, offset=offset)[0].id
+        for offset in range(3)
+    ]
+    assert pages == ["rec_003", "rec_002", "rec_001"]

@@ -647,7 +647,7 @@ class R17FeatureRepository:
                         self.model.tenant_id == tenant_id,
                         self.model.deleted_at.is_(None),
                     )
-                    .order_by(self.model.created_at.desc())
+                    .order_by(self.model.created_at.desc(), self.model.id.desc())
                     .limit(max(1, min(limit, 200)))
                     .offset(max(0, offset))
                 )
