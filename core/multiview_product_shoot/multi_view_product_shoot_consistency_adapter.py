@@ -68,7 +68,7 @@ class MultiviewProductShootAdapter:
         )
 
         base_payload: dict[str, Any] = {
-            "status": "locked",
+            "status": "planned",
             "sku_id": req.sku_id,
             "brand_vault_id": req.brand_vault_id,
             "camera_views": views,

@@ -40,8 +40,6 @@ class MultiviewProductShootPatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(ge=1)
-    status: (
-        Literal["locked", "rendering", "verified", "degraded", "archived"] | None
-    ) = None
+    status: Literal["archived"] | None = None
     ic_light_preset: IcLightPreset | None = None
     metadata: dict[str, Any] | None = None

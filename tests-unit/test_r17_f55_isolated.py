@@ -24,7 +24,7 @@ CREATE_PAYLOAD = {
     "inpaint_mask_lock": True,
     "logo_ocr_target": 0.99,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "verified"}
+PATCH_PAYLOAD = {"expected_version": 1, "metadata": {"note": "reviewed locally"}}
 
 
 @pytest.mark.asyncio
@@ -145,6 +145,15 @@ async def test_f55_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert sse.status == 200
         assert "text/event-stream" in sse.headers.get("Content-Type", "")
         assert "com.atelier.r17." in await sse.text()
+
+        invalid_status = await client.patch(
+            f"{ROADMAP_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "verified"},
+            headers={"X-API-Key": token_a},
+        )
+        assert invalid_status.status == 400
+        assert created_data["status"] == "planned"
+        assert created_data["payload"]["production_verified"] is False
 
         patched = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",
