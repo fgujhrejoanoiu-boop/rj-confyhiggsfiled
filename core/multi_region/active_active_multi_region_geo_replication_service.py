@@ -6,7 +6,6 @@ from typing import Any, Callable
 
 from core.multi_region.active_active_multi_region_geo_replication_adapter import (
     MultiRegionGeoAdapter,
-    validate_region_topology,
 )
 from core.multi_region.active_active_multi_region_geo_replication_schema import (
     MultiRegionShardCreateRequest,
@@ -51,15 +50,25 @@ class MultiRegionGeoService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        payload = dict(rec.payload)
+        payload.pop("geo_dns_signature", None)
+        payload.pop("geo_ack", None)
+        status = rec.status
+        if payload.get("replication_mode") != "local_preview":
+            payload["sla_met"] = None
+            payload["evidence_scope"] = "legacy_unverified"
+            if status in {"active", "failover", "degraded"}:
+                status = "legacy_unverified"
+                payload["status"] = status
         return {
             "id": rec.id,
             "feature_id": "R17-F36",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -139,11 +148,7 @@ class MultiRegionGeoService:
         if existing is None:
             raise NotFoundError(f"Regional shard directory '{resource_id}' not found.")
         updated_payload = dict(existing.payload)
-        if req.replica_regions is not None:
-            updated_payload["replica_regions"] = validate_region_topology(
-                updated_payload["home_region"], req.replica_regions
-            )
-        new_status = req.status or existing.status
+        new_status = req.status
         updated_payload["status"] = new_status
         rec = self.repo.update_optimistic(
             tenant_id=tenant_id,
@@ -157,6 +162,19 @@ class MultiRegionGeoService:
         return self._serialize(rec)
 
     update_optimistic = update
+
+    def healthz(self, *, tenant_id: str) -> dict[str, Any]:
+        return {"status": "ok", "scope": "local_preview_only"}
+
+    def verify(self, *, tenant_id: str, resource_id: str) -> dict[str, Any]:
+        if self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id) is None:
+            raise NotFoundError("Preview not found.")
+        return {
+            **self.repo.verify_audit_chain(
+                tenant_id=tenant_id, resource_id=resource_id
+            ),
+            "scope": "local_audit_only",
+        }
 
     def delete(
         self, *, tenant_id: str, actor_id: str, resource_id: str

@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import pytest
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
-import pytest
 
 from api_server.routes.r17_f36_routes import (
     build_f36_runtime,
@@ -29,7 +29,15 @@ PATCH_PAYLOAD = {"expected_version": 1, "status": "draining"}
 @pytest.mark.asyncio
 async def test_f36_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
     env = {R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
-    runtime = build_f36_runtime(db_path=tmp_path / "f36_api.db", env=env)
+    calls = []
+
+    def fake_provider(value):
+        calls.append(value)
+        return {}
+
+    runtime = build_f36_runtime(
+        db_path=tmp_path / "f36_api.db", env=env, pool_fn=fake_provider
+    )
 
     token_a, _ = runtime.auth_store.issue_api_key(
         tenant_id="tenant-a", actor_id="actor-a", roles=["operator"]
@@ -100,6 +108,15 @@ async def test_f36_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F36"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "preview"
+        assert created_data["payload"]["sla_met"] is None
+        assert "geo_dns_signature" not in created_data["payload"]
+        denied = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "active"},
+            headers={"X-API-Key": token_a},
+        )
+        assert denied.status == 400
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -137,6 +154,12 @@ async def test_f36_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_a}
         )
         assert verified.status == 200
+        assert (await verified.json())["scope"] == "local_audit_only"
+        other_verify = await client.post(
+            f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_b}
+        )
+        assert other_verify.status == 404
+        assert not calls
 
         sse = await client.get(
             f"{ROADMAP_PREFIX}/{rid}/stream", headers={"X-API-Key": token_a}
@@ -207,3 +230,30 @@ async def test_f36_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_legacy_record_is_unverified_and_credentials_are_not_returned(tmp_path) -> None:
+    runtime = build_f36_runtime(
+        db_path=tmp_path / "legacy.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    )
+    rec, _ = runtime.service.repo.create_idempotent(
+        tenant_id="tenant-a",
+        actor_id="actor-a",
+        idempotency_key="legacy",
+        request_fingerprint="legacy-request",
+        status="active",
+        payload={
+            "status": "active",
+            "geo_dns_signature": "dummy",
+            "geo_ack": {"debug": "dummy"},
+            "sla_met": True,
+        },
+        event_type="local.test",
+        usage_units=1,
+        usage_unit_kind="test",
+    )
+    result = runtime.service.get(tenant_id="tenant-a", resource_id=rec.id)
+    assert result["status"] == "legacy_unverified"
+    assert result["payload"]["sla_met"] is None
+    assert "geo_dns_signature" not in result["payload"]
+    assert "geo_ack" not in result["payload"]

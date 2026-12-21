@@ -2,16 +2,27 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+Region = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True,
+        to_lower=True,
+        min_length=2,
+        max_length=64,
+        pattern=r"^[a-z0-9][a-z0-9-]*$",
+    ),
+]
 
 
 class MultiRegionShardCreateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    home_region: str = Field(min_length=2, max_length=64)
-    replica_regions: list[str] = Field(min_length=1, max_length=16)
+    home_region: Region
+    replica_regions: list[Region] = Field(min_length=1, max_length=16)
     consistency_mode: Literal["bounded_staleness", "strong_home", "session"] = (
         "bounded_staleness"
     )
@@ -23,5 +34,4 @@ class MultiRegionShardUpdateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(ge=1)
-    replica_regions: list[str] | None = Field(default=None, min_length=1, max_length=16)
-    status: Literal["active", "draining", "degraded", "failover"] | None = None
+    status: Literal["draining"]
