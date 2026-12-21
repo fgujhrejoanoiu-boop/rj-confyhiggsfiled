@@ -208,3 +208,38 @@ async def test_f02_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+@pytest.mark.parametrize("mode", ["metadata", "conflict", "malformed"])
+def test_f02_worker_result_preserves_backpressure_plan(mode):
+    from core.headless import HeadlessWorkerAdapter, HeadlessWorkerCreateRequest
+
+    req = HeadlessWorkerCreateRequest.model_validate(CREATE_PAYLOAD)
+    baseline, _, _ = HeadlessWorkerAdapter().dispatch_worker_job(
+        tenant_id="tenant-a", req=req
+    )
+    seen = []
+
+    def pool(plan):
+        seen.append(plan["effective_batch_window"])
+        plan["effective_batch_window"] = 99
+        if mode == "malformed":
+            return None
+        if mode == "conflict":
+            return {"effective_batch_window": 99}
+        return {"worker_job": "test-job"}
+
+    result, degraded, error = HeadlessWorkerAdapter(pool_fn=pool).dispatch_worker_job(
+        tenant_id="tenant-a", req=req
+    )
+    assert all(window == 3 for window in seen)
+    if mode == "metadata":
+        assert seen == [3] and not degraded and error is None
+        assert result == {
+            **baseline,
+            "worker_job": "test-job",
+            "execution_mode": "serverless_gpu_pool",
+        }
+    else:
+        assert seen and degraded and error["code"] == "OWN12_PROVIDER_UNAVAILABLE"
+        assert result == baseline

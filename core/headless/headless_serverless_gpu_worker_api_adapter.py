@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from typing import Any, Callable
 
 from core.headless.headless_serverless_gpu_worker_api_schema import (
@@ -51,13 +52,19 @@ class HeadlessWorkerAdapter:
         self, *, tenant_id: str, req: HeadlessWorkerCreateRequest
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
         baseline = self._plan_offline(req)
-        if self._pool_fn is None:
+        pool_fn = self._pool_fn
+        if pool_fn is None:
             return baseline, False, None
 
         def _primary() -> dict[str, Any]:
-            extra = self._pool_fn(baseline)
-            merged = dict(baseline)
-            merged.update(extra)
+            extra = pool_fn(deepcopy(baseline))
+            if not isinstance(extra, dict) or any(
+                key in extra and extra[key] != value
+                for key, value in baseline.items()
+                if key != "execution_mode"
+            ):
+                raise RuntimeError("GPU pool returned an inconsistent dispatch plan.")
+            merged = {**extra, **baseline}
             merged["execution_mode"] = "serverless_gpu_pool"
             return merged
 
