@@ -26,7 +26,7 @@ CREATE_PAYLOAD = {
     "rebac_bitmap_tags": ["tenant_a", "color"],
     "query_terms": ["color"],
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "approved"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "retired"}
 
 
 @pytest.mark.asyncio
@@ -210,3 +210,38 @@ async def test_f06_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+@pytest.mark.parametrize("use_provider", [False, True])
+@pytest.mark.asyncio
+async def test_f06_static_review_does_not_grant_runtime_admission(
+    tmp_path, use_provider
+):
+    def scanner(_manifest):
+        return {"scanner_status": "complete"}
+
+    runtime = build_f06_runtime(
+        db_path=tmp_path / "review.db",
+        env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET},
+        pool_fn=scanner if use_provider else None,
+    )
+    token, _ = runtime.auth_store.issue_api_key(
+        tenant_id="tenant-a", actor_id="actor-a", roles=["operator"]
+    )
+    headers = {"X-API-Key": token, "Idempotency-Key": "runtime-review"}
+    app = web.Application()
+    register_r17_f06_routes(app, runtime)
+    async with TestClient(TestServer(app)) as client:
+        created = await client.post(SHORT_PREFIX, json=CREATE_PAYLOAD, headers=headers)
+        assert created.status == 201
+        record = await created.json()
+        assert record["status"] == "quarantined"
+        assert record["payload"]["ast_safe"] is True
+        url = f"{SHORT_PREFIX}/{record['id']}"
+        approval = await client.patch(
+            url, json={"expected_version": 1, "status": "approved"}, headers=headers
+        )
+        assert approval.status == 409
+        review = await client.post(f"{url}/verify", headers=headers)
+        assert review.status == 200
+        assert (await review.json())["admission_verified"] is False

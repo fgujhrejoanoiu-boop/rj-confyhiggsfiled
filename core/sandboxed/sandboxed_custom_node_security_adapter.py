@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+from copy import deepcopy
 from typing import Any, Callable
 
 from core.r17_platform.resilience import (
@@ -73,7 +74,6 @@ class SandboxedCustomNodeAdapter:
             findings.append("policy_warning:network_requested")
         code_sha256 = sha256_hex(req.source_code)
         rrf_score = _reciprocal_rank_fusion(req.query_terms, req.rebac_bitmap_tags)
-        decision = "approved" if is_safe and not req.allow_network else "quarantined"
         manifest_digest = sha256_hex(
             canonical_json(
                 {
@@ -95,7 +95,8 @@ class SandboxedCustomNodeAdapter:
             "ast_findings": findings,
             "ast_safe": is_safe,
             "rrf_rank_score": rrf_score,
-            "policy_decision": decision,
+            "policy_decision": "quarantined",
+            "runtime_isolation_verified": False,
             "manifest_digest": manifest_digest,
             "execution_mode": "deterministic_offline_ast_gate",
         }
@@ -104,15 +105,20 @@ class SandboxedCustomNodeAdapter:
         self, *, tenant_id: str, req: SandboxedNodeCreateRequest
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
         baseline = self._evaluate_offline(req)
-        if self._pool_fn is None:
+        pool_fn = self._pool_fn
+        if pool_fn is None:
             return baseline, False, None
 
         def _primary() -> dict[str, Any]:
-            extra = self._pool_fn(baseline)
-            merged = dict(baseline)
-            merged.update(extra)
-            merged["execution_mode"] = "sandbox_admission_pool"
-            return merged
+            result = pool_fn(deepcopy(baseline))
+            if not isinstance(result, dict):
+                raise RuntimeError("Static scanner returned an invalid response.")
+            # A scanner can supply diagnostics, not runtime-isolation evidence.
+            updated = {**baseline, "execution_mode": "static_scan_pool"}
+            scanner_status = result.get("scanner_status")
+            if isinstance(scanner_status, str):
+                updated["scanner_status"] = scanner_status[:128]
+            return updated
 
         return self.circuit_breaker.execute_with_fallback(
             tenant_id=tenant_id,

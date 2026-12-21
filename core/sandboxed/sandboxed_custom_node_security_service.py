@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from core.r17_platform.db import (
+    ConflictError,
     NotFoundError,
     R17Batch1Database,
     R17FeatureRepository,
@@ -131,6 +132,14 @@ class SandboxedCustomNodeSecurityService:
     ) -> dict[str, Any]:
         self.limiter.consume(tenant_id)
         req = SandboxedNodeUpdateRequest.model_validate(raw_payload)
+        if req.status == "approved":
+            current = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+            if current is None:
+                raise NotFoundError()
+            raise ConflictError(
+                "OWN12_SANDBOX_ADMISSION_UNVERIFIED",
+                "Static review does not establish runtime isolation.",
+            )
         updates: dict[str, Any] = {}
         if req.reviewer_note is not None:
             updates["reviewer_note"] = req.reviewer_note
@@ -170,6 +179,7 @@ class SandboxedCustomNodeSecurityService:
             "feature_id": "R17-F06",
             "status": rec.status,
             "manifest_digest": rec.payload.get("manifest_digest"),
+            "admission_verified": False,
             **self.repo.verify_audit_chain(
                 tenant_id=tenant_id, resource_id=resource_id
             ),
