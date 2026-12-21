@@ -207,3 +207,85 @@ async def test_f07_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        [{"name": "mode", "field_type": "enum"}],
+        [
+            {
+                "name": "mode",
+                "field_type": "enum",
+                "choices": ["preview"],
+                "default_value": "full",
+            }
+        ],
+        [{"name": "count", "field_type": "integer", "default_value": True}],
+        [
+            {"name": "count", "field_type": "integer"},
+            {"name": "count", "field_type": "integer"},
+        ],
+    ],
+)
+def test_f07_rejects_invalid_field_contracts(fields):
+    from pydantic import ValidationError
+    from core.simplified import SimplifiedFormAppCreateRequest
+
+    with pytest.raises(ValidationError):
+        SimplifiedFormAppCreateRequest.model_validate(
+            {**CREATE_PAYLOAD, "fields": fields}
+        )
+
+
+def test_f07_compiles_standard_json_schema_types():
+    from core.simplified import SimplifiedFormAppAdapter, SimplifiedFormAppCreateRequest
+
+    req = SimplifiedFormAppCreateRequest.model_validate(
+        {
+            **CREATE_PAYLOAD,
+            "fields": [
+                {"name": "ratio", "field_type": "float", "default_value": 1.5},
+                {
+                    "name": "preset",
+                    "field_type": "enum",
+                    "choices": ["preview", "final"],
+                },
+                {
+                    "name": "asset",
+                    "field_type": "image_ref",
+                    "default_value": "asset-1",
+                },
+            ],
+        }
+    )
+    result, _, _ = SimplifiedFormAppAdapter().compile_form_app(
+        tenant_id="tenant-a", req=req
+    )
+    schema = result["form_schema"]
+    assert schema["properties"] == {
+        "ratio": {"type": "number", "default": 1.5},
+        "preset": {"type": "string", "enum": ["preview", "final"]},
+        "asset": {"type": "string", "default": "asset-1"},
+    }
+
+
+@pytest.mark.parametrize("returns_conflict", [False, True])
+def test_f07_delivery_cannot_replace_compiled_schema(returns_conflict):
+    from core.simplified import SimplifiedFormAppAdapter, SimplifiedFormAppCreateRequest
+
+    request = SimplifiedFormAppCreateRequest.model_validate(CREATE_PAYLOAD)
+
+    def pool(value):
+        value["form_schema"]["properties"].clear()
+        if returns_conflict:
+            return {"form_schema": value["form_schema"]}
+        return {"delivery_job": "local-fixture"}
+
+    result, degraded, _ = SimplifiedFormAppAdapter(pool_fn=pool).compile_form_app(
+        tenant_id="tenant-a", req=request
+    )
+    assert result["form_schema"]["properties"] == {"prompt": {"type": "string"}}
+    assert degraded is returns_conflict
+    if not degraded:
+        assert result["delivery_job"] == "local-fixture"

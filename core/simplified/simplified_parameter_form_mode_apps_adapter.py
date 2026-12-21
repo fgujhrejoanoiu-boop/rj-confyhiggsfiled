@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from typing import Any, Callable
 
 from core.r17_platform.resilience import (
@@ -29,7 +30,12 @@ class SimplifiedFormAppAdapter:
         properties: dict[str, Any] = {}
         required_fields: list[str] = []
         for f in req.fields:
-            spec: dict[str, Any] = {"type": f.field_type}
+            json_type = {
+                "float": "number",
+                "enum": "string",
+                "image_ref": "string",
+            }.get(f.field_type, f.field_type)
+            spec: dict[str, Any] = {"type": json_type}
             if f.default_value is not None:
                 spec["default"] = f.default_value
             if f.choices:
@@ -63,13 +69,21 @@ class SimplifiedFormAppAdapter:
         self, *, tenant_id: str, req: SimplifiedFormAppCreateRequest
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
         baseline = self._build_schema_offline(req)
-        if self._pool_fn is None:
+        pool_fn = self._pool_fn
+        if pool_fn is None:
             return baseline, False, None
 
         def _primary() -> dict[str, Any]:
-            extra = self._pool_fn(baseline)
-            merged = dict(baseline)
-            merged.update(extra)
+            extra = pool_fn(deepcopy(baseline))
+            if not isinstance(extra, dict) or any(
+                key in extra and extra[key] != value
+                for key, value in baseline.items()
+                if key != "execution_mode"
+            ):
+                raise RuntimeError(
+                    "Delivery pool returned an inconsistent form schema."
+                )
+            merged = {**extra, **baseline}
             merged["execution_mode"] = "form_app_delivery_pool"
             return merged
 
