@@ -24,7 +24,7 @@ CREATE_PAYLOAD = {
     "dependency_edges": [["core", "plg-watermark"]],
     "cold_start_ms": 11.5,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "quarantined"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "disabled"}
 
 
 @pytest.mark.asyncio
@@ -101,6 +101,9 @@ async def test_f32_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F32"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "quarantined"
+        assert created_data["payload"]["sandbox_mode"] == "manifest_review"
+        assert created_data["payload"]["runtime_verified"] is False
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -146,6 +149,12 @@ async def test_f32_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert "text/event-stream" in sse.headers.get("Content-Type", "")
         assert "com.atelier.r17." in await sse.text()
 
+        fake_success = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "active"},
+            headers={"X-API-Key": token_a},
+        )
+        assert fake_success.status == 400
         patched = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",
             json=PATCH_PAYLOAD,
@@ -208,3 +217,26 @@ async def test_f32_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_manifest_review_does_not_run_plugins_and_fingerprints_edges():
+    from core.plugins_runtime import PluginHookCreateRequest, PluginHookRuntimeAdapter
+
+    def runtime(_input):
+        pytest.fail("manifest review must not call a plugin runtime")
+
+    adapter = PluginHookRuntimeAdapter(
+        signing_secret=TEST_SECRET.encode(), pool_fn=runtime
+    )
+
+    def preview(edges):
+        req = PluginHookCreateRequest(**{**CREATE_PAYLOAD, "dependency_edges": edges})
+        return adapter.register_plugin(tenant_id="example", req=req)[0]
+
+    a = preview([("base", "layer"), ("layer", "plg-watermark")])
+    b = preview(
+        [("base", "layer"), ("layer", "plg-watermark"), ("base", "plg-watermark")]
+    )
+    assert a["topological_order"] == b["topological_order"]
+    assert a["capability_manifest_hash"] != b["capability_manifest_hash"]
+    assert a["status"] == "quarantined" and not a["runtime_verified"]

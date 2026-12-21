@@ -6,7 +6,6 @@ from typing import Any, Callable
 
 from core.plugins_runtime.sandboxed_plugin_marketplace_hook_runtime_adapter import (
     PluginHookRuntimeAdapter,
-    validate_capabilities,
 )
 from core.plugins_runtime.sandboxed_plugin_marketplace_hook_runtime_schema import (
     PluginHookCreateRequest,
@@ -48,6 +47,14 @@ class PluginHookRuntimeService:
         self.limiter = limiter or TenantTokenBucketLimiter()
         self.observability = ObservabilityRingBuffer(maxlen=1000)
 
+    @staticmethod
+    def _public_status(status: str) -> str:
+        return (
+            status
+            if status in {"quarantined", "archived", "disabled", "deleted"}
+            else "unverified"
+        )
+
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
@@ -56,10 +63,27 @@ class PluginHookRuntimeService:
             "feature_id": "R17-F32",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": self._public_status(rec.status),
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": {
+                **{
+                    key: value
+                    for key, value in rec.payload.items()
+                    if key
+                    not in [
+                        "manifest_signature",
+                        "runtime_ack",
+                        "sla_met",
+                        "fallback_envelope",
+                    ]
+                },
+                "status": self._public_status(rec.status),
+                "sandbox_mode": "manifest_review"
+                if rec.payload.get("runtime_verified") is False
+                else "legacy_unverified",
+                "runtime_verified": False,
+            },
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -92,7 +116,7 @@ class PluginHookRuntimeService:
             payload=evaluated,
             event_type=EVENT_TYPE_F32,
             usage_units=len(evaluated["hook_events"]),
-            usage_unit_kind="plugin_hooks",
+            usage_unit_kind="plugin_manifest_reviews",
         )
         if not is_replay:
             self.observability.record(
@@ -135,21 +159,13 @@ class PluginHookRuntimeService:
     ) -> dict[str, Any]:
         self.limiter.consume(tenant_id)
         req = PluginHookUpdateRequest.model_validate(raw_payload)
-        existing = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
-        if existing is None:
-            raise NotFoundError(f"Plugin extension '{resource_id}' not found.")
-        updated_payload = dict(existing.payload)
-        if req.capabilities is not None:
-            updated_payload["capabilities"] = validate_capabilities(req.capabilities)
-        new_status = req.status or existing.status
-        updated_payload["status"] = new_status
         rec = self.repo.update_optimistic(
             tenant_id=tenant_id,
             actor_id=actor_id,
             resource_id=resource_id,
             expected_version=req.expected_version,
-            new_status=new_status,
-            payload_updates=updated_payload,
+            new_status=req.status,
+            payload_updates={"status": req.status},
             event_type=EVENT_TYPE_F32,
         )
         return self._serialize(rec)
@@ -166,3 +182,25 @@ class PluginHookRuntimeService:
             event_type=EVENT_TYPE_F32,
         )
         return self._serialize(rec)
+
+    def healthz(self, *, tenant_id: str) -> dict[str, Any]:
+        return {
+            "feature_id": "R17-F32",
+            "status": "degraded",
+            "sandbox_mode": "manifest_review",
+        }
+
+    def verify(self, *, tenant_id: str, resource_id: str) -> dict[str, Any]:
+        record = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if record is None:
+            raise NotFoundError("Preview record not found.")
+        return {
+            "id": record.id,
+            "feature_id": "R17-F32",
+            "status": self._public_status(record.status),
+            "verification_scope": "local_audit_chain",
+            "runtime_verified": False,
+            **self.repo.verify_audit_chain(
+                tenant_id=tenant_id, resource_id=resource_id
+            ),
+        }
