@@ -49,6 +49,10 @@ class LightRagGraphService:
         self.limiter = limiter or TenantTokenBucketLimiter()
         self.observability = ObservabilityRingBuffer(maxlen=1000)
 
+    @staticmethod
+    def _public_status(status: str) -> str:
+        return status if status in {"pending", "archived", "deleted"} else "unverified"
+
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
@@ -57,10 +61,29 @@ class LightRagGraphService:
             "feature_id": "R17-F28",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": self._public_status(rec.status),
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": {
+                **{
+                    key: value
+                    for key, value in rec.payload.items()
+                    if key
+                    not in {
+                        "graph_signature",
+                        "graph_pool_ack",
+                        "sla_met",
+                        "fallback_envelope",
+                    }
+                },
+                "status": self._public_status(rec.status),
+                "retrieval_mode": (
+                    "local_graph_preview"
+                    if "seed_entities" in rec.payload
+                    else "legacy_unverified"
+                ),
+                "retrieval_verified": False,
+            },
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -76,7 +99,7 @@ class LightRagGraphService:
     ) -> tuple[dict[str, Any], bool]:
         self.limiter.consume(tenant_id)
         req = GraphRagEnrichCreateRequest.model_validate(raw_payload)
-        fingerprint = sha256_hex(canonical_json(req.model_dump()))
+        fingerprint = sha256_hex(canonical_json(req.model_dump(exclude_none=True)))
         evaluated, degraded, fallback_err = self.adapter.enrich_context(
             tenant_id=tenant_id,
             req=req,
@@ -94,7 +117,7 @@ class LightRagGraphService:
             payload=evaluated,
             event_type=EVENT_TYPE_F28,
             usage_units=1,
-            usage_unit_kind="graph_hops",
+            usage_unit_kind="graph_previews",
         )
         if not is_replay:
             self.observability.record(
@@ -139,22 +162,13 @@ class LightRagGraphService:
     ) -> dict[str, Any]:
         self.limiter.consume(tenant_id)
         req = GraphRagEnrichUpdateRequest.model_validate(raw_payload)
-        existing = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
-        if existing is None:
-            raise NotFoundError(
-                f"LightRAG enrichment record '{resource_id}' not found."
-            )
-        updates: dict[str, Any] = {}
-        if req.max_hops is not None:
-            updates["max_hops"] = req.max_hops
-        new_status = req.status if req.status is not None else existing.status
         rec = self.repo.update_optimistic(
             tenant_id=tenant_id,
             actor_id=actor_id,
             resource_id=resource_id,
             expected_version=req.expected_version,
-            new_status=new_status,
-            payload_updates=updates,
+            new_status=req.status,
+            payload_updates={"status": req.status},
             event_type=EVENT_TYPE_F28,
         )
         return self._serialize(rec)
@@ -175,4 +189,27 @@ class LightRagGraphService:
             "status": rec.status,
             "deleted_at": rec.deleted_at,
             "audit_checksum": rec.audit_checksum,
+        }
+
+    def healthz(self, *, tenant_id: str) -> dict[str, Any]:
+        return {
+            "feature_id": "R17-F28",
+            "status": "degraded",
+            "retrieval_mode": "local_graph_preview",
+            "retrieval_verified": False,
+        }
+
+    def verify(self, *, tenant_id: str, resource_id: str) -> dict[str, Any]:
+        record = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if record is None:
+            raise NotFoundError("LightRAG preview record not found.")
+        return {
+            "id": record.id,
+            "feature_id": "R17-F28",
+            "status": self._public_status(record.status),
+            "verification_scope": "local_audit_chain",
+            "retrieval_verified": False,
+            **self.repo.verify_audit_chain(
+                tenant_id=tenant_id, resource_id=resource_id
+            ),
         }

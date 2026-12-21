@@ -3,8 +3,7 @@
 from __future__ import annotations
 
 import collections
-import hashlib
-import hmac
+import heapq
 from typing import Any, Callable
 
 from core.graph_rag.r42_lightrag_multi_hop_context_enrichment_schema import (
@@ -38,17 +37,17 @@ def _kahn_topological_sort(
         adjacency[src].append(dst)
         in_degree[dst] += 1
 
-    ready = sorted(node for node, degree in in_degree.items() if degree == 0)
+    ready = [node for node, degree in in_degree.items() if degree == 0]
+    heapq.heapify(ready)
     ordered: list[str] = []
 
     while ready:
-        current = ready.pop(0)
+        current = heapq.heappop(ready)
         ordered.append(current)
         for neighbor in adjacency[current]:
             in_degree[neighbor] -= 1
             if in_degree[neighbor] == 0:
-                ready.append(neighbor)
-                ready.sort()
+                heapq.heappush(ready, neighbor)
 
     if len(ordered) != len(nodes):
         raise ValueError("Cycle detected in LightRAG entity relation graph.")
@@ -61,7 +60,7 @@ def _expand_multi_hop_context(
     adjacency: dict[str, list[str]],
     max_hops: int,
 ) -> list[dict[str, Any]]:
-    """Compute deterministic multi-hop hybrid graph context nodes up to max_hops."""
+    """Compute the shortest directed hop from selected seeds in a local graph."""
     seeds = sorted(set(seed_entities))
     visited: dict[str, int] = {entity: 0 for entity in seeds}
     queue: collections.deque[tuple[str, int]] = collections.deque(
@@ -84,7 +83,7 @@ def _expand_multi_hop_context(
 
 
 class LightRagGraphAdapter:
-    """Enriches RAG queries with HMAC-signed multi-hop graph context and fallback."""
+    """Traverses caller-supplied graphs without retrieving or indexing a corpus."""
 
     def __init__(
         self,
@@ -104,78 +103,47 @@ class LightRagGraphAdapter:
         req: GraphRagEnrichCreateRequest,
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
         topo_order, adjacency = _kahn_topological_sort(req.entities, req.relations)
-        sorted_entities = sorted(set(req.entities))
-        sorted_relations = [[src, dst] for src, dst in sorted(set(req.relations))]
-        context_nodes = _expand_multi_hop_context(
-            sorted_entities, adjacency, req.max_hops
-        )
+        sorted_entities = sorted(adjacency)
+        sorted_relations = sorted(set(req.relations))
+        if req.seed_entities is None:
+            incoming = {dst for _, dst in sorted_relations}
+            seeds = [entity for entity in sorted_entities if entity not in incoming]
+        else:
+            seeds = sorted(set(req.seed_entities))
+            if any(seed not in adjacency for seed in seeds):
+                raise ValueError("Seed entities must exist in the supplied graph.")
 
+        context_nodes = _expand_multi_hop_context(seeds, adjacency, req.max_hops)
         entity_fingerprint = sha256_hex(
             canonical_json(
                 {
+                    "tenant_id": tenant_id,
                     "corpus_id": req.corpus_id,
                     "entities": sorted_entities,
                     "relations": sorted_relations,
                 }
             )
         )
-        sla_met = req.query_latency_ms < 200.0
-
-        signature_material = {
-            "contract_ref": CONTRACT_REF_F28,
-            "tenant_id": tenant_id,
-            "corpus_id": req.corpus_id,
-            "query_text": req.query_text,
-            "entity_fingerprint": entity_fingerprint,
-            "max_hops": req.max_hops,
-            "context_nodes": context_nodes,
-        }
-        graph_signature = hmac.new(
-            self.signing_secret,
-            canonical_json(signature_material).encode("utf-8"),
-            hashlib.sha256,
-        ).hexdigest()
-
-        base_payload: dict[str, Any] = {
-            "contract_ref": CONTRACT_REF_F28,
-            "owner": "OWN-08",
-            "status": "enriched",
-            "corpus_id": req.corpus_id,
-            "query_text": req.query_text,
-            "entities": sorted_entities,
-            "relations": sorted_relations,
-            "max_hops": req.max_hops,
-            "topo_order": topo_order,
-            "context_nodes": context_nodes,
-            "entity_fingerprint": entity_fingerprint,
-            "graph_signature": graph_signature,
-            "query_latency_ms": req.query_latency_ms,
-            "sla_met": sla_met,
-        }
-
-        def _primary() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["status"] = "enriched"
-            result["retrieval_mode"] = "hybrid_graph_live"
-            if self.pool_fn is not None:
-                result["graph_pool_ack"] = self.pool_fn(
-                    {
-                        "tenant_id": tenant_id,
-                        "corpus_id": req.corpus_id,
-                        "entity_fingerprint": entity_fingerprint,
-                        "graph_signature": graph_signature,
-                    }
-                )
-            return result
-
-        def _fallback() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["status"] = "degraded"
-            result["retrieval_mode"] = "vector_local_fallback"
-            return result
-
-        return self.circuit_breaker.execute_with_fallback(
-            tenant_id=tenant_id,
-            primary_fn=_primary,
-            fallback_fn=_fallback,
+        # Caller-provided data is not an authorized request to a corpus backend.
+        return (
+            {
+                "contract_ref": CONTRACT_REF_F28,
+                "owner": "OWN-08",
+                "status": "pending",
+                "corpus_id": req.corpus_id,
+                "query_text": req.query_text,
+                "entities": sorted_entities,
+                "relations": [list(edge) for edge in sorted_relations],
+                "seed_entities": seeds,
+                "max_hops": req.max_hops,
+                "topo_order": topo_order,
+                "context_nodes": context_nodes,
+                "entity_fingerprint": entity_fingerprint,
+                "reported_query_latency_ms": req.query_latency_ms,
+                "reported_query_within_target": req.query_latency_ms < 200.0,
+                "retrieval_mode": "local_graph_preview",
+                "retrieval_verified": False,
+            },
+            False,
+            None,
         )

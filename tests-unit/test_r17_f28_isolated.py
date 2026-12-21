@@ -24,7 +24,7 @@ CREATE_PAYLOAD = {
     "max_hops": 2,
     "query_latency_ms": 78.0,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "max_hops": 3, "status": "indexed"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "archived"}
 
 
 @pytest.mark.asyncio
@@ -101,6 +101,13 @@ async def test_f28_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F28"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "pending"
+        assert created_data["payload"]["retrieval_verified"] is False
+        assert created_data["payload"]["context_nodes"] == [
+            {"entity": "flux", "hop": 0},
+            {"entity": "lora", "hop": 1},
+            {"entity": "vae", "hop": 2},
+        ]
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -138,6 +145,11 @@ async def test_f28_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_a}
         )
         assert verified.status == 200
+        assert (await verified.json())["verification_scope"] == "local_audit_chain"
+        cross_tenant_verify = await client.post(
+            f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_b}
+        )
+        assert cross_tenant_verify.status == 404
 
         sse = await client.get(
             f"{ROADMAP_PREFIX}/{rid}/stream", headers={"X-API-Key": token_a}
@@ -146,6 +158,12 @@ async def test_f28_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert "text/event-stream" in sse.headers.get("Content-Type", "")
         assert "com.atelier.r17." in await sse.text()
 
+        unsupported = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "indexed", "max_hops": 3},
+            headers={"X-API-Key": token_a},
+        )
+        assert unsupported.status == 400
         patched = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",
             json=PATCH_PAYLOAD,
@@ -208,3 +226,35 @@ async def test_f28_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_explicit_seeds_respect_depth_and_no_backend_is_called():
+    from core.graph_rag import GraphRagEnrichCreateRequest, LightRagGraphAdapter
+
+    def index(_payload):
+        pytest.fail("caller-supplied graph must not call a corpus backend")
+
+    adapter = LightRagGraphAdapter(signing_secret=TEST_SECRET.encode(), pool_fn=index)
+    data = {
+        **CREATE_PAYLOAD,
+        "entities": ["z", "y", "x", "w"],
+        "relations": [("z", "y"), ("z", "w"), ("y", "x"), ("w", "x")],
+    }
+
+    def preview(**changes):
+        req = GraphRagEnrichCreateRequest(**{**data, **changes})
+        return adapter.enrich_context(tenant_id="example-tenant", req=req)[0]
+
+    one = preview(seed_entities=["z"], max_hops=1)
+    assert one["context_nodes"] == [
+        {"entity": "z", "hop": 0},
+        {"entity": "w", "hop": 1},
+        {"entity": "y", "hop": 1},
+    ]
+    two = preview(seed_entities=["z"], max_hops=2)
+    assert two["context_nodes"][-1] == {"entity": "x", "hop": 2}
+    assert two["retrieval_verified"] is False
+    with pytest.raises(ValueError, match="Seed"):
+        preview(seed_entities=["absent"])
+    with pytest.raises(ValueError, match="Cycle"):
+        preview(relations=[("z", "y"), ("y", "z")])
