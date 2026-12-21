@@ -12,6 +12,7 @@ from core.mcp_gateway.typed_mcp_server_tool_schema_contract_schema import (
     MCPInvocationUpdateRequest,
 )
 from core.r17_platform.db import (
+    ConflictError,
     NotFoundError,
     R17Batch1Database,
     R17FeatureRepository,
@@ -134,6 +135,14 @@ class TypedMCPGatewayService:
     ) -> dict[str, Any]:
         self.limiter.consume(tenant_id)
         req = MCPInvocationUpdateRequest.model_validate(raw_payload)
+        if req.status in ("approved", "executed"):
+            current = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+            if current is None:
+                raise NotFoundError()
+            raise ConflictError(
+                "OWN20_POLICY_DECISION_REQUIRED",
+                "An authoritative tool policy decision is required.",
+            )
         updates: dict[str, Any] = {"approval_state": req.status}
         if req.approver_note is not None:
             updates["approver_note"] = req.approver_note

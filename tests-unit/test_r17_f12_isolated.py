@@ -27,7 +27,11 @@ CREATE_PAYLOAD = {
     "arguments": {"prompt": "sunset", "steps": 20},
     "requires_human_approval": True,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "approved", "approver_note": "ok"}
+PATCH_PAYLOAD = {
+    "expected_version": 1,
+    "status": "rejected",
+    "approver_note": "not authorized",
+}
 
 
 @pytest.mark.asyncio
@@ -155,6 +159,13 @@ async def test_f12_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert "text/event-stream" in sse.headers.get("Content-Type", "")
         assert "com.atelier.r17." in await sse.text()
 
+        manual_execution = await client.patch(
+            f"{ROADMAP_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "executed"},
+            headers={"X-API-Key": token_a},
+        )
+        assert manual_execution.status == 409
+
         patched = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",
             json=PATCH_PAYLOAD,
@@ -223,3 +234,33 @@ async def test_f12_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+@pytest.mark.parametrize("requires_review", [True, False])
+@pytest.mark.parametrize("executor_configured", [False, True])
+def test_f12_validation_does_not_report_execution(requires_review, executor_configured):
+    from core.mcp_gateway import MCPInvocationCreateRequest, TypedMCPGatewayAdapter
+
+    payload = {
+        **CREATE_PAYLOAD,
+        "capability_token": sign_capability_token(
+            TEST_SECRET.encode(),
+            "tenant-a",
+            CREATE_PAYLOAD["tool_name"],
+            CREATE_PAYLOAD["required_scopes"],
+        ),
+        "requires_human_approval": requires_review,
+    }
+
+    def executor(_invocation):
+        pytest.fail("An invocation must not reach an executor during validation.")
+
+    adapter = TypedMCPGatewayAdapter(
+        signing_secret=TEST_SECRET.encode(),
+        pool_fn=executor if executor_configured else None,
+    )
+    request = MCPInvocationCreateRequest.model_validate(payload)
+    result, _, _ = adapter.evaluate_invocation(tenant_id="tenant-a", req=request)
+    assert result["status"] == "pending_approval"
+    assert result["gateway_mode"] == "validation_only"
+    assert "tool_output" not in result

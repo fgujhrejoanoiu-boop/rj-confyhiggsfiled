@@ -134,12 +134,9 @@ class TypedMCPGatewayAdapter:
         if not cap_ok:
             status = "denied"
             approval_state = "blocked_capability"
-        elif req.requires_human_approval:
-            status = "pending_approval"
-            approval_state = "awaiting_human_approval"
         else:
-            status = "executed"
-            approval_state = "auto_approved"
+            status = "pending_approval"
+            approval_state = "awaiting_authoritative_policy"
 
         base_payload: dict[str, Any] = {
             "contract": "contracts.mcp.gateway.v1",
@@ -149,7 +146,8 @@ class TypedMCPGatewayAdapter:
             "capability_verified": cap_ok,
             "capability_reason": cap_reason,
             "approval_state": approval_state,
-            "requires_human_approval": req.requires_human_approval,
+            "requires_human_approval": True,
+            "gateway_mode": "validation_only",
             "parameter_schema": req.parameter_schema,
             "validated_arguments": req.arguments,
             "policy_proxy_overhead_ms": proxy_overhead_ms,
@@ -157,27 +155,6 @@ class TypedMCPGatewayAdapter:
         }
         base_payload["invocation_digest"] = sha256_hex(canonical_json(base_payload))
 
-        def _primary() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["gateway_mode"] = "mcp_policy_proxy"
-            if self.pool_fn is not None and status == "executed":
-                result["tool_output"] = self.pool_fn(
-                    {
-                        "tenant_id": tenant_id,
-                        "tool_name": req.tool_name,
-                        "arguments": req.arguments,
-                    }
-                )
-            return result
-
-        def _fallback() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["gateway_mode"] = "safe_hitl_fallback"
-            if result["status"] == "executed":
-                result["status"] = "pending_approval"
-                result["approval_state"] = "fallback_requires_approval"
-            return result
-
-        return self.circuit_breaker.execute_with_fallback(
-            tenant_id=tenant_id, primary_fn=_primary, fallback_fn=_fallback
-        )
+        # This endpoint records validation only. Execution requires a separate
+        # trusted policy decision and an executor acting on the committed record.
+        return base_payload, False, None
