@@ -227,7 +227,7 @@ class C2PAProvenanceService:
         return self._serialize(record)
 
     def verify(self, tenant_id: str, resource_id: str) -> dict[str, Any]:
-        """Verify both audit checkpoint hash-chain and C2PA 2.1 HMAC-SHA256 signature."""
+        """Verify the stored audit chain and local manifest integrity."""
         self.limiter.consume(tenant_id)
         record = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
         if record is None:
@@ -262,6 +262,8 @@ class C2PAProvenanceService:
             "valid": valid,
             "audit_chain": audit_chain,
             "manifest_verification": manifest_verification,
+            "verification_scope": "local_manifest_integrity",
+            "c2pa_interoperability_verified": False,
             "alpha_composite_digest_sha256": manifest.get(
                 "alpha_composite_digest_sha256"
             ),

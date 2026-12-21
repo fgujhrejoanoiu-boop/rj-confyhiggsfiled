@@ -143,6 +143,10 @@ async def test_f08_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_a}
         )
         assert verified.status == 200
+        verification = await verified.json()
+        assert verification["valid"] is True
+        assert verification["verification_scope"] == "local_manifest_integrity"
+        assert verification["c2pa_interoperability_verified"] is False
 
         sse = await client.get(
             f"{ROADMAP_PREFIX}/{rid}/stream", headers={"X-API-Key": token_a}
@@ -213,3 +217,37 @@ async def test_f08_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_f08_workers_do_not_mutate_the_input_layer_plan():
+    from copy import deepcopy
+    from core.c2pa import C2PAProvenanceAdapter, C2PAProvenanceCreateRequest
+
+    request = C2PAProvenanceCreateRequest.model_validate(CREATE_PAYLOAD).model_dump(
+        mode="json"
+    )
+    original = deepcopy(request)
+
+    def pool(work):
+        work["alpha_layers"][0]["opacity"] = 0.0
+        return {"job_id": "local-fixture"}
+
+    adapter = C2PAProvenanceAdapter(signing_secret=TEST_SECRET.encode(), pool_fn=pool)
+    result, degraded, _ = adapter.sign_and_layer(
+        tenant_id="tenant-a", request_data=request
+    )
+    assert request == original
+    assert not degraded and result["pool_metadata"] == {"job_id": "local-fixture"}
+
+
+def test_f08_local_record_does_not_claim_isolate_execution():
+    from core.c2pa import C2PAProvenanceAdapter, C2PAProvenanceCreateRequest
+
+    request = C2PAProvenanceCreateRequest.model_validate(CREATE_PAYLOAD).model_dump(
+        mode="json"
+    )
+    result, _, _ = C2PAProvenanceAdapter(
+        signing_secret=TEST_SECRET.encode()
+    ).sign_and_layer(tenant_id="tenant-a", request_data=request)
+    assert result["execution_mode"] == "local_manifest"
+    assert result["c2pa_interoperability_verified"] is False

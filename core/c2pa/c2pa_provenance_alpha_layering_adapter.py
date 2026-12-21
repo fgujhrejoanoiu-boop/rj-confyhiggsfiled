@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hmac
+from copy import deepcopy
 from typing import Any, Callable
 
 from core.r17_platform.resilience import (
@@ -142,6 +143,7 @@ class C2PAProvenanceAdapter:
             "alpha_composite_digest_sha256": alpha_composite_digest,
             "isolate_quota": isolate_quota,
             "execution_mode": execution_mode,
+            "c2pa_interoperability_verified": False,
         }
         if pool_metadata is not None:
             result["pool_metadata"] = pool_metadata
@@ -166,10 +168,10 @@ class C2PAProvenanceAdapter:
                     tenant_id=tenant_id,
                     request_data=request_data,
                     isolate_quota=isolate_quota,
-                    execution_mode="primary_isolate",
+                    execution_mode="local_manifest",
                 )
             try:
-                pool_output = self.pool_fn(dict(request_data))
+                pool_output = self.pool_fn(deepcopy(request_data))
             except Exception as exc:
                 raise RuntimeError(
                     f"Isolate fault contained ({type(exc).__name__}): {exc}"
