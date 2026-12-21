@@ -25,7 +25,11 @@ CREATE_PAYLOAD = {
     ],
     "stripe_customer_ref": "cus_atelier_001",
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "invoiced", "billing_note": "settled"}
+PATCH_PAYLOAD = {
+    "expected_version": 1,
+    "status": "archived",
+    "billing_note": "reviewed",
+}
 
 
 @pytest.mark.asyncio
@@ -147,6 +151,13 @@ async def test_f20_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert "text/event-stream" in sse.headers.get("Content-Type", "")
         assert "com.atelier.r17." in await sse.text()
 
+        unconfirmed_invoice = await client.patch(
+            f"{ROADMAP_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "invoiced"},
+            headers={"X-API-Key": token_a},
+        )
+        assert unconfirmed_invoice.status == 409
+
         patched = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",
             json=PATCH_PAYLOAD,
@@ -209,3 +220,24 @@ async def test_f20_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_f20_local_estimate_is_not_an_entitlement_or_stripe_submission():
+    from core.billing_metering import (
+        BillingMeteringCreateRequest,
+        StripeBillingMeteringAdapter,
+    )
+
+    def submit(_estimate):
+        pytest.fail("An estimate does not submit usage or create an invoice.")
+
+    req = BillingMeteringCreateRequest.model_validate(CREATE_PAYLOAD)
+    adapter = StripeBillingMeteringAdapter(
+        signing_secret=TEST_SECRET.encode(), pool_fn=submit
+    )
+    result, _, _ = adapter.evaluate_billing_window(tenant_id="tenant-a", req=req)
+    assert result["billing_mode"] == "local_estimate"
+    assert result["entitlement_allowed"] is False
+    assert result["estimated_within_quota"] is True
+    assert result["total_cents"] >= 0
+    assert "stripe_ack" not in result

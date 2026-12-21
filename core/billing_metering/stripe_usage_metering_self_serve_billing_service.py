@@ -12,6 +12,7 @@ from core.billing_metering.stripe_usage_metering_self_serve_billing_schema impor
     BillingMeteringUpdateRequest,
 )
 from core.r17_platform.db import (
+    ConflictError,
     NotFoundError,
     R17Batch1Database,
     R17FeatureRepository,
@@ -135,6 +136,16 @@ class StripeUsageBillingService:
     ) -> dict[str, Any]:
         self.limiter.consume(tenant_id)
         req = BillingMeteringUpdateRequest.model_validate(raw_payload)
+        if req.status == "invoiced":
+            if (
+                self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+                is None
+            ):
+                raise NotFoundError()
+            raise ConflictError(
+                "OWN14_INVOICE_RECEIPT_REQUIRED",
+                "Invoice status requires a verified billing provider receipt.",
+            )
         updates: dict[str, Any] = {}
         if req.billing_note is not None:
             updates["billing_note"] = req.billing_note

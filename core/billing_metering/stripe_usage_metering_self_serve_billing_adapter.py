@@ -160,7 +160,8 @@ class StripeBillingMeteringAdapter:
             "stripe_customer_ref": req.stripe_customer_ref,
             "event_count": len(req.usage_events),
             "entitlement_check_ms": entitlement_check_ms,
-            "entitlement_allowed": aggregated["status"] != "quota_exceeded",
+            "entitlement_allowed": False,
+            "estimated_within_quota": aggregated["total_overage_units"] == 0,
             **aggregated,
         }
         billing_digest = hmac.new(
@@ -170,19 +171,5 @@ class StripeBillingMeteringAdapter:
         ).hexdigest()
         base_payload["billing_digest"] = billing_digest
 
-        def _primary() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["billing_mode"] = "stripe_live_metered"
-            if self.pool_fn is not None:
-                remote = self.pool_fn({"tenant_id": tenant_id, "billing": result})
-                result["stripe_ack"] = remote
-            return result
-
-        def _fallback() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["billing_mode"] = "cached_grace_entitlement"
-            return result
-
-        return self.circuit_breaker.execute_with_fallback(
-            tenant_id=tenant_id, primary_fn=_primary, fallback_fn=_fallback
-        )
+        # Estimates use caller-reported inputs. No entitlement or invoice is issued here.
+        return {**base_payload, "billing_mode": "local_estimate"}, False, None
