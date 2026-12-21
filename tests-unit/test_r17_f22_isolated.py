@@ -24,7 +24,7 @@ CREATE_PAYLOAD = {
     "remote_vector": {"alice": 4, "carol": 7},
     "observed_p95_prop_ms": 22.0,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "synced", "collab_note": "clean"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "archived", "collab_note": "clean"}
 
 
 @pytest.mark.asyncio
@@ -101,6 +101,10 @@ async def test_f22_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F22"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "degraded"
+        assert created_data["payload"]["sync_mode"] == "local_preview"
+        assert created_data["payload"]["prop_sla_within_40ms"] is False
+        assert created_data["payload"]["reported_prop_within_40ms"] is True
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -145,6 +149,13 @@ async def test_f22_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert sse.status == 200
         assert "text/event-stream" in sse.headers.get("Content-Type", "")
         assert "com.atelier.r17." in await sse.text()
+
+        unsupported = await client.patch(
+            f"{ROADMAP_PREFIX}/{rid}",
+            json={**PATCH_PAYLOAD, "status": "synced"},
+            headers={"X-API-Key": token_a},
+        )
+        assert unsupported.status == 400
 
         patched = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",

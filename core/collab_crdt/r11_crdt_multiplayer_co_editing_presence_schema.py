@@ -22,5 +22,5 @@ class CollabCRDTUpdateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(ge=1)
-    status: Literal["active", "synced", "degraded", "archived"]
+    status: Literal["degraded", "archived"]
     collab_note: str | None = Field(default=None, max_length=512)

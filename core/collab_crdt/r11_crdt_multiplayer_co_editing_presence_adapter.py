@@ -30,7 +30,7 @@ def merge_state_vectors(
 
 
 class CollabCRDTMultiplayerAdapter:
-    """Computes Yjs-style CRDT state-vector delta merges with <40ms P95 SLA checks."""
+    """Join supplied state vectors without claiming Yjs document synchronization."""
 
     def __init__(
         self,
@@ -53,7 +53,6 @@ class CollabCRDTMultiplayerAdapter:
             if val > int(req.state_vector.get(peer, 0))
         ]
         sla_ok = req.observed_p95_prop_ms < P95_PROPAGATION_SLA_MS
-        status = "synced" if sla_ok else "degraded"
 
         base_payload: dict[str, Any] = {
             "contract": "contracts.collab.yjs.ws.v1",
@@ -64,8 +63,9 @@ class CollabCRDTMultiplayerAdapter:
             "merged_state_vector": merged,
             "delta_peers": delta_peers,
             "observed_p95_prop_ms": req.observed_p95_prop_ms,
-            "prop_sla_within_40ms": sla_ok,
-            "status": status,
+            "prop_sla_within_40ms": False,
+            "reported_prop_within_40ms": sla_ok,
+            "status": "degraded",
         }
         base_payload["crdt_digest"] = hmac.new(
             self.signing_secret,
@@ -75,7 +75,8 @@ class CollabCRDTMultiplayerAdapter:
 
         def _primary() -> dict[str, Any]:
             result = dict(base_payload)
-            result["sync_mode"] = "yjs_ws_delta_sync"
+            result["sync_mode"] = "local_preview"
+            # An availability probe is not evidence of workload execution.
             if self.pool_fn is not None:
                 result["ws_ack"] = self.pool_fn(
                     {"tenant_id": tenant_id, "room_id": req.room_id}
@@ -84,7 +85,7 @@ class CollabCRDTMultiplayerAdapter:
 
         def _fallback() -> dict[str, Any]:
             result = dict(base_payload)
-            result["sync_mode"] = "local_snapshot_queue_fallback"
+            result["sync_mode"] = "local_vector_fallback"
             result["status"] = "degraded"
             return result
 
