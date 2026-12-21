@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
-import hmac
 from collections.abc import Callable
 from typing import Any
 
@@ -28,24 +26,13 @@ def select_ocr_engine(confidence_score: float) -> tuple[str, str]:
     return "minicpm_v_fallback", "escalated_vlm"
 
 
-def build_word_bounding_boxes(sample_text: str) -> list[dict[str, Any]]:
-    """Build deterministic normalized word bounding boxes in [0.0, 1.0]."""
-    words = sample_text.split()
-    if not words:
-        return []
-    count = len(words)
-    step = 0.90 / count
-    boxes: list[dict[str, Any]] = []
-    for idx, word in enumerate(words):
-        x0 = round(0.05 + idx * step, 4)
-        x1 = round(min(1.0, x0 + step * 0.85), 4)
-        boxes.append(
-            {
-                "word": word,
-                "bbox": [x0, 0.1, x1, 0.16],
-            }
-        )
-    return boxes
+def _table_text(value: str) -> str:
+    # Encode Markdown punctuation so fields render as literal cell text.
+    special = "&<>|[]()!_*`~#\\"
+    return "".join(
+        f"&#{ord(char)};" if char in special else char
+        for char in " ".join(value.split())
+    )
 
 
 def build_markdown_table(
@@ -54,14 +41,14 @@ def build_markdown_table(
     """Build a deterministic markdown table summarizing extracted tokens."""
     header = "| index | document | engine | token |\n| --- | --- | --- | --- |"
     rows = [
-        f"| {idx} | {document_name} | {routed_engine} | {word} |"
+        f"| {idx} | {_table_text(document_name)} | {_table_text(routed_engine)} | {_table_text(word)} |"
         for idx, word in enumerate(words)
     ]
     return "\n".join([header, *rows])
 
 
 class NeuralOcrIngestAdapter:
-    """Routes OCR extraction by confidence with HMAC-SHA256 signing and CB fallback."""
+    """Previews a route and caller-provided draft text without running OCR."""
 
     def __init__(
         self,
@@ -77,9 +64,8 @@ class NeuralOcrIngestAdapter:
     def extract(
         self, *, tenant_id: str, req: OcrExtractionCreateRequest
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
-        routed_engine, default_status = select_ocr_engine(req.confidence_score)
-        word_boxes = build_word_bounding_boxes(req.sample_text)
-        words = [entry["word"] for entry in word_boxes]
+        routed_engine, _ = select_ocr_engine(req.confidence_score)
+        words = req.sample_text.split()
         markdown_table = build_markdown_table(req.document_name, routed_engine, words)
 
         canonical = canonical_json(
@@ -90,17 +76,12 @@ class NeuralOcrIngestAdapter:
                 "page_count": req.page_count,
                 "confidence_score": req.confidence_score,
                 "sample_text": req.sample_text,
-                "ms_per_page": req.ms_per_page,
+                "reported_ms_per_page": req.ms_per_page,
                 "routed_engine": routed_engine,
-                "word_boxes": word_boxes,
                 "markdown_table": markdown_table,
             }
         )
         content_digest = sha256_hex(canonical)
-        extraction_signature = hmac.new(
-            self.signing_secret, canonical.encode("utf-8"), hashlib.sha256
-        ).hexdigest()
-
         base_payload: dict[str, Any] = {
             "contract_ref": CONTRACT_REF,
             "owner": "OWN-02",
@@ -109,35 +90,15 @@ class NeuralOcrIngestAdapter:
             "page_count": req.page_count,
             "confidence_score": req.confidence_score,
             "routed_engine": routed_engine,
-            "status": default_status,
-            "ms_per_page": req.ms_per_page,
-            "sla_met": req.ms_per_page < 180.0,
-            "word_boxes": word_boxes,
+            "status": "pending",
+            "reported_ms_per_page": req.ms_per_page,
+            "reported_within_target": req.ms_per_page < 180.0,
             "markdown_table": markdown_table,
+            "source": "caller_supplied_text",
             "content_digest": content_digest,
-            "extraction_signature": extraction_signature,
         }
 
-        def _primary() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["eval_mode"] = "ocr_routed_primary"
-            if self.pool_fn is not None:
-                result["pool_ack"] = self.pool_fn(
-                    {
-                        "tenant_id": tenant_id,
-                        "document_name": req.document_name,
-                        "routed_engine": routed_engine,
-                        "content_digest": content_digest,
-                    }
-                )
-            return result
-
-        def _fallback() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["status"] = "degraded"
-            result["eval_mode"] = "ocr_degraded_fallback"
-            return result
-
-        return self.circuit_breaker.execute_with_fallback(
-            tenant_id=tenant_id, primary_fn=_primary, fallback_fn=_fallback
-        )
+        base_payload["eval_mode"] = "text_preview"
+        base_payload["extraction_verified"] = False
+        # Preview input is not a dispatch or deployment request.
+        return base_payload, False, None

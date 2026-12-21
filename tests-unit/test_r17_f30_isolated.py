@@ -24,7 +24,7 @@ CREATE_PAYLOAD = {
     "sample_text": "Invoice Total 42.00",
     "ms_per_page": 95.0,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "confidence_score": 0.82, "status": "extracted"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "archived"}
 
 
 @pytest.mark.asyncio
@@ -101,6 +101,10 @@ async def test_f30_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F30"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "pending"
+        assert created_data["payload"]["eval_mode"] == "text_preview"
+        assert created_data["payload"]["extraction_verified"] is False
+        assert "word_boxes" not in created_data["payload"]
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -138,6 +142,11 @@ async def test_f30_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_a}
         )
         assert verified.status == 200
+        assert (await verified.json())["verification_scope"] == "local_audit_chain"
+        cross_tenant_verify = await client.post(
+            f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_b}
+        )
+        assert cross_tenant_verify.status == 404
 
         sse = await client.get(
             f"{ROADMAP_PREFIX}/{rid}/stream", headers={"X-API-Key": token_a}
@@ -146,6 +155,12 @@ async def test_f30_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert "text/event-stream" in sse.headers.get("Content-Type", "")
         assert "com.atelier.r17." in await sse.text()
 
+        unsupported = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "extracted"},
+            headers={"X-API-Key": token_a},
+        )
+        assert unsupported.status == 400
         patched = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",
             json=PATCH_PAYLOAD,
@@ -208,3 +223,21 @@ async def test_f30_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_caller_text_is_a_literal_preview_and_engine_is_not_invoked():
+    from core.ingest_ocr import NeuralOcrIngestAdapter, OcrExtractionCreateRequest
+
+    def engine(_payload):
+        pytest.fail("preview inputs must not run an OCR engine")
+
+    req = OcrExtractionCreateRequest(
+        **{**CREATE_PAYLOAD, "document_name": "A|B", "sample_text": "<sample>"}
+    )
+    result, _, _ = NeuralOcrIngestAdapter(
+        signing_secret=TEST_SECRET.encode(), pool_fn=engine
+    ).extract(tenant_id="test-tenant", req=req)
+    assert result["source"] == "caller_supplied_text"
+    assert "A&#124;B" in result["markdown_table"]
+    assert "&#60;sample&#62;" in result["markdown_table"]
+    assert "word_boxes" not in result

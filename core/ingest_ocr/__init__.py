@@ -4,7 +4,6 @@ from core.ingest_ocr.r34_neural_ocr_r43_attachment_ingestion_adapter import (
     CONTRACT_REF,
     NeuralOcrIngestAdapter,
     build_markdown_table,
-    build_word_bounding_boxes,
     select_ocr_engine,
 )
 from core.ingest_ocr.r34_neural_ocr_r43_attachment_ingestion_schema import (
@@ -24,6 +23,5 @@ __all__ = [
     "OcrExtractionCreateRequest",
     "OcrExtractionUpdateRequest",
     "build_markdown_table",
-    "build_word_bounding_boxes",
     "select_ocr_engine",
 ]

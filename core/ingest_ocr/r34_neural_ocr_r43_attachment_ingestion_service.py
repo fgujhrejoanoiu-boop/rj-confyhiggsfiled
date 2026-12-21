@@ -7,7 +7,6 @@ from typing import Any
 
 from core.ingest_ocr.r34_neural_ocr_r43_attachment_ingestion_adapter import (
     NeuralOcrIngestAdapter,
-    select_ocr_engine,
 )
 from core.ingest_ocr.r34_neural_ocr_r43_attachment_ingestion_schema import (
     OcrExtractionCreateRequest,
@@ -49,6 +48,10 @@ class NeuralOcrIngestService:
         self.limiter = limiter or TenantTokenBucketLimiter()
         self.observability = ObservabilityRingBuffer(maxlen=1000)
 
+    @staticmethod
+    def _public_status(status: str) -> str:
+        return status if status in {"pending", "archived", "deleted"} else "unverified"
+
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
@@ -57,10 +60,33 @@ class NeuralOcrIngestService:
             "feature_id": "R17-F30",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": self._public_status(rec.status),
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": {
+                **{
+                    key: value
+                    for key, value in rec.payload.items()
+                    if key
+                    not in [
+                        "extraction_signature",
+                        "fallback_envelope",
+                        "markdown_table",
+                        "pool_ack",
+                        "sla_met",
+                        "word_boxes",
+                    ]
+                },
+                **(
+                    {"markdown_table": rec.payload["markdown_table"]}
+                    if rec.payload.get("source") == "caller_supplied_text"
+                    and "markdown_table" in rec.payload
+                    else {}
+                ),
+                "status": self._public_status(rec.status),
+                "eval_mode": "text_preview",
+                "extraction_verified": False,
+            },
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -92,8 +118,8 @@ class NeuralOcrIngestService:
             status=evaluated["status"],
             payload=evaluated,
             event_type=EVENT_TYPE_F30,
-            usage_units=req.page_count,
-            usage_unit_kind="ocr_pages",
+            usage_units=1,
+            usage_unit_kind="ocr_text_previews",
         )
         if not is_replay:
             self.observability.record(
@@ -137,22 +163,13 @@ class NeuralOcrIngestService:
     ) -> dict[str, Any]:
         self.limiter.consume(tenant_id)
         req = OcrExtractionUpdateRequest.model_validate(raw_payload)
-        existing = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
-        if existing is None:
-            raise NotFoundError(f"OCR extraction '{resource_id}' not found.")
-        updates: dict[str, Any] = {}
-        new_status = req.status if req.status is not None else existing.status
-        if req.confidence_score is not None:
-            routed_engine, _ = select_ocr_engine(req.confidence_score)
-            updates["confidence_score"] = req.confidence_score
-            updates["routed_engine"] = routed_engine
         rec = self.repo.update_optimistic(
             tenant_id=tenant_id,
             actor_id=actor_id,
             resource_id=resource_id,
             expected_version=req.expected_version,
-            new_status=new_status,
-            payload_updates=updates,
+            new_status=req.status,
+            payload_updates={"status": req.status},
             event_type=EVENT_TYPE_F30,
         )
         return self._serialize(rec)
@@ -173,4 +190,27 @@ class NeuralOcrIngestService:
             "status": rec.status,
             "deleted_at": rec.deleted_at,
             "audit_checksum": rec.audit_checksum,
+        }
+
+    def healthz(self, *, tenant_id: str) -> dict[str, Any]:
+        return {
+            "feature_id": "R17-F30",
+            "status": "degraded",
+            "eval_mode": "text_preview",
+            "extraction_verified": False,
+        }
+
+    def verify(self, *, tenant_id: str, resource_id: str) -> dict[str, Any]:
+        record = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if record is None:
+            raise NotFoundError("Preview record not found.")
+        return {
+            "id": record.id,
+            "feature_id": "R17-F30",
+            "status": self._public_status(record.status),
+            "verification_scope": "local_audit_chain",
+            "extraction_verified": False,
+            **self.repo.verify_audit_chain(
+                tenant_id=tenant_id, resource_id=resource_id
+            ),
         }
