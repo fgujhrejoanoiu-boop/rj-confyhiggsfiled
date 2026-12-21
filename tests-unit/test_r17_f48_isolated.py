@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import pytest
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
-import pytest
 
 from api_server.routes.r17_f48_routes import (
     build_f48_runtime,
@@ -23,13 +23,21 @@ CREATE_PAYLOAD = {
     "quad_remesh": True,
     "target_polycount": 50000,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "exported"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "archived"}
 
 
 @pytest.mark.asyncio
 async def test_f48_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
     env = {R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
-    runtime = build_f48_runtime(db_path=tmp_path / "f48_api.db", env=env)
+    calls = []
+
+    def fake_pipeline(payload):
+        calls.append(payload)
+        return {}
+
+    runtime = build_f48_runtime(
+        db_path=tmp_path / "f48_api.db", env=env, pool_fn=fake_pipeline
+    )
 
     token_a, _ = runtime.auth_store.issue_api_key(
         tenant_id="tenant-a", actor_id="actor-a", roles=["operator"]
@@ -100,6 +108,29 @@ async def test_f48_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F48"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "preview"
+        assert created_data["payload"]["artifacts_generated"] is False
+        assert created_data["payload"]["estimate_basis"] == "configuration_heuristic"
+        assert "provenance_hmac" not in created_data["payload"]
+        assert "provenance_sha256" not in created_data["payload"]
+        assert not calls
+        for change in ({"status": "exported"}, {"quad_remesh": False}):
+            rejected = await client.patch(
+                f"{SHORT_PREFIX}/{rid}",
+                json={"expected_version": 1, **change},
+                headers={"X-API-Key": token_a},
+            )
+            assert rejected.status == 400
+        for request_change in (
+            {"asset_name": "   "},
+            {"metadata": {"extra": "x" * 9000}},
+        ):
+            denied = await client.post(
+                SHORT_PREFIX,
+                json={**create_body, **request_change},
+                headers={"X-API-Key": token_a, "Idempotency-Key": "invalid-plan"},
+            )
+            assert denied.status == 400
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -137,6 +168,12 @@ async def test_f48_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_a}
         )
         assert verified.status == 200
+        assert (await verified.json())["scope"] == "local_audit_only"
+        other_verify = await client.post(
+            f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_b}
+        )
+        assert other_verify.status == 404
+        assert not calls
 
         sse = await client.get(
             f"{ROADMAP_PREFIX}/{rid}/stream", headers={"X-API-Key": token_a}

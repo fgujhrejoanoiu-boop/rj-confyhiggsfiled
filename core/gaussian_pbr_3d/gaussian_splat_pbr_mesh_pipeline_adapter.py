@@ -10,7 +10,6 @@ from core.gaussian_pbr_3d.gaussian_splat_pbr_mesh_pipeline_schema import (
 from core.r17_platform.resilience import (
     TenantCircuitBreaker,
     canonical_json,
-    hmac_sha256_hex,
     sha256_hex,
 )
 
@@ -41,7 +40,7 @@ def estimate_generation_seconds(
 
 
 class GaussianPbr3dAdapter:
-    """3D Gaussian-Splat & PBR mesh evaluator with SHA-256 provenance and HMAC signing."""
+    """Prepare a local 3D asset plan without generating or signing artifacts."""
 
     def __init__(
         self,
@@ -50,14 +49,12 @@ class GaussianPbr3dAdapter:
         pool_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
         circuit_breaker: TenantCircuitBreaker | None = None,
     ) -> None:
-        self.signing_secret = signing_secret
-        self.pool_fn = pool_fn
-        self.circuit_breaker = circuit_breaker or TenantCircuitBreaker()
+        """Accept legacy constructor arguments without dispatching a preview."""
 
     def evaluate(
         self, *, tenant_id: str, req: GaussianPbrCreateRequest
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
-        """Compute canonical provenance digest, HMAC signature, and run via circuit breaker."""
+        """Describe the request and estimate latency without dispatching a worker."""
         asset_name = req.asset_name.strip()
         estimated_gen_sec = estimate_generation_seconds(
             req.backbone,
@@ -66,7 +63,7 @@ class GaussianPbr3dAdapter:
             req.target_polycount,
         )
 
-        provenance_doc = {
+        plan_document = {
             "tenant_id": tenant_id,
             "asset_name": asset_name,
             "backbone": req.backbone,
@@ -76,43 +73,23 @@ class GaussianPbr3dAdapter:
             "estimated_gen_sec": estimated_gen_sec,
             "metadata": req.metadata,
         }
-        provenance_canonical = canonical_json(provenance_doc)
-        provenance_sha256 = sha256_hex(provenance_canonical)
-        provenance_hmac = hmac_sha256_hex(self.signing_secret, provenance_canonical)
+        canonical_plan = canonical_json(plan_document)
+        plan_digest = sha256_hex(canonical_plan)
 
         base_payload: dict[str, Any] = {
-            "status": "ready",
+            "status": "preview",
+            "evidence_scope": "local_preview",
+            "artifacts_generated": False,
             "asset_name": asset_name,
             "backbone": req.backbone,
             "output_format": req.output_format,
             "quad_remesh": req.quad_remesh,
             "target_polycount": req.target_polycount,
             "estimated_gen_sec": estimated_gen_sec,
-            "provenance_sha256": provenance_sha256,
-            "provenance_hmac": provenance_hmac,
+            "plan_digest": plan_digest,
+            "estimate_basis": "configuration_heuristic",
             "kpi_target": KPI_TARGET_F48,
             "metadata": req.metadata,
         }
 
-        def _primary() -> dict[str, Any]:
-            result = dict(base_payload)
-            if self.pool_fn is not None:
-                result["pipeline_ack"] = self.pool_fn(
-                    {
-                        "tenant_id": tenant_id,
-                        "asset_name": asset_name,
-                        "backbone": req.backbone,
-                        "output_format": req.output_format,
-                        "provenance_hmac": provenance_hmac,
-                    }
-                )
-            return result
-
-        def _fallback() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["status"] = "degraded"
-            return result
-
-        return self.circuit_breaker.execute_with_fallback(
-            tenant_id=tenant_id, primary_fn=_primary, fallback_fn=_fallback
-        )
+        return base_payload, False, None
