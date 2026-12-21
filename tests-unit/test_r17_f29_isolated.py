@@ -27,7 +27,7 @@ CREATE_PAYLOAD = {
     "command_mode": True,
     "ttfa_ms": 115.0,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "vad_threshold": 0.65, "status": "completed"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "archived"}
 
 
 @pytest.mark.asyncio
@@ -104,6 +104,15 @@ async def test_f29_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F29"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "pending"
+        assert created_data["payload"]["audio_generated"] is False
+        assert created_data["payload"]["command_hint"] is None
+        assert created_data["payload"]["command_executed"] is False
+        assert (
+            created_data["payload"]["frame_estimate"]["engine"]
+            == "text_length_estimate"
+        )
+        assert "stream_signature" not in created_data["payload"]
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -141,6 +150,11 @@ async def test_f29_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_a}
         )
         assert verified.status == 200
+        assert (await verified.json())["verification_scope"] == "local_audit_chain"
+        cross_tenant_verify = await client.post(
+            f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_b}
+        )
+        assert cross_tenant_verify.status == 404
 
         sse = await client.get(
             f"{ROADMAP_PREFIX}/{rid}/stream", headers={"X-API-Key": token_a}
@@ -149,6 +163,12 @@ async def test_f29_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert "text/event-stream" in sse.headers.get("Content-Type", "")
         assert "com.atelier.r17." in await sse.text()
 
+        unsupported = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "completed"},
+            headers={"X-API-Key": token_a},
+        )
+        assert unsupported.status == 400
         patched = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",
             json=PATCH_PAYLOAD,
@@ -211,3 +231,31 @@ async def test_f29_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_voice_preview_has_no_provider_side_effects_or_substring_commands():
+    from core.voice_multimodal import (
+        MultilingualVoiceAdapter,
+        VoiceSessionCreateRequest,
+    )
+    from core.voice_multimodal.r02_multilingual_tts_r10_voice_command_mode_adapter import (
+        detect_command_intent,
+    )
+
+    assert detect_command_intent("Pause!", command_mode=True) == "pause"
+    assert detect_command_intent("pause", command_mode=False) is None
+    for phrase in ("pause later", "do not cancel", "renderer", "পজ করুন"):
+        assert detect_command_intent(phrase, command_mode=True) is None
+
+    def speech(_payload):
+        pytest.fail("text preview must not call a speech provider")
+
+    adapter = MultilingualVoiceAdapter(
+        signing_secret=TEST_SECRET.encode(), pool_fn=speech
+    )
+    req = VoiceSessionCreateRequest(**{**CREATE_PAYLOAD, "transcript_text": "pause"})
+    result, _, _ = adapter.synthesize_session(tenant_id="example-tenant", req=req)
+    assert result["command_hint"] == "pause"
+    assert result["command_executed"] is False
+    assert result["audio_generated"] is False
+    assert result["synthesis_mode"] == "text_metadata_preview"

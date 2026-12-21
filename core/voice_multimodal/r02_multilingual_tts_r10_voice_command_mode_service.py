@@ -48,6 +48,10 @@ class MultilingualVoiceService:
         self.limiter = limiter or TenantTokenBucketLimiter()
         self.observability = ObservabilityRingBuffer(maxlen=1000)
 
+    @staticmethod
+    def _public_status(status: str) -> str:
+        return status if status in {"pending", "archived", "deleted"} else "unverified"
+
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
@@ -56,10 +60,30 @@ class MultilingualVoiceService:
             "feature_id": "R17-F29",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": self._public_status(rec.status),
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": {
+                **{
+                    key: value
+                    for key, value in rec.payload.items()
+                    if key
+                    not in {
+                        "stream_signature",
+                        "stream_digest",
+                        "command_intent",
+                        "chunk_count",
+                        "vad_schedule",
+                        "pool_ack",
+                        "sla_met",
+                        "fallback_envelope",
+                    }
+                },
+                "status": self._public_status(rec.status),
+                "synthesis_mode": "text_metadata_preview",
+                "audio_generated": False,
+                "command_executed": False,
+            },
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -91,7 +115,7 @@ class MultilingualVoiceService:
             payload=evaluated,
             event_type=EVENT_TYPE_F29,
             usage_units=1,
-            usage_unit_kind="voice_sessions",
+            usage_unit_kind="voice_text_previews",
         )
         if not is_replay:
             self.observability.record(
@@ -134,22 +158,13 @@ class MultilingualVoiceService:
     ) -> dict[str, Any]:
         self.limiter.consume(tenant_id)
         req = VoiceSessionUpdateRequest.model_validate(raw_payload)
-        existing = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
-        if existing is None:
-            raise NotFoundError(f"Voice session '{resource_id}' not found.")
-        updates: dict[str, Any] = {}
-        if req.vad_threshold is not None:
-            updates["vad_threshold"] = req.vad_threshold
-        if req.command_mode is not None:
-            updates["command_mode"] = req.command_mode
-        new_status = req.status if req.status is not None else existing.status
         rec = self.repo.update_optimistic(
             tenant_id=tenant_id,
             actor_id=actor_id,
             resource_id=resource_id,
             expected_version=req.expected_version,
-            new_status=new_status,
-            payload_updates=updates,
+            new_status=req.status,
+            payload_updates={"status": req.status},
             event_type=EVENT_TYPE_F29,
         )
         return self._serialize(rec)
@@ -177,9 +192,9 @@ class MultilingualVoiceService:
         return {
             "id": rec.id,
             "feature_id": "R17-F29",
-            "status": rec.status,
-            "stream_digest": rec.payload.get("stream_digest"),
-            "stream_signature": rec.payload.get("stream_signature"),
+            "status": self._public_status(rec.status),
+            "verification_scope": "local_audit_chain",
+            "audio_generated": False,
             **self.repo.verify_audit_chain(
                 tenant_id=tenant_id, resource_id=resource_id
             ),
@@ -189,6 +204,8 @@ class MultilingualVoiceService:
         return {
             "feature_id": "R17-F29",
             "owner": "OWN-09",
-            "circuit_state": self.adapter.circuit_breaker.state(tenant_id),
+            "status": "degraded",
+            "synthesis_mode": "text_metadata_preview",
+            "audio_generated": False,
             "recent_events": len(self.observability.recent(1000)),
         }

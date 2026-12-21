@@ -12,7 +12,7 @@ class VoiceSessionCreateRequest(BaseModel):
 
     locale: str = Field(default="en-US", min_length=2, max_length=16)
     voice_profile: str = Field(default="atelier_neutral", min_length=2, max_length=64)
-    transcript_text: str = Field(min_length=1, max_length=4000)
+    transcript_text: str = Field(min_length=1, max_length=4000, pattern=r"\S")
     codec: Literal["opus", "pcm16"] = "opus"
     vad_threshold: float = Field(default=0.5, ge=0.1, le=0.95)
     command_mode: bool = False
@@ -23,6 +23,4 @@ class VoiceSessionUpdateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(ge=1)
-    vad_threshold: float | None = Field(default=None, ge=0.1, le=0.95)
-    command_mode: bool | None = None
-    status: Literal["streaming", "completed", "degraded", "terminated"] | None = None
+    status: Literal["archived"]
