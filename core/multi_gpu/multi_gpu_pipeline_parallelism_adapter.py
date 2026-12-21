@@ -215,22 +215,20 @@ class MultiGPUPipelineAdapter:
                 pool_input = {
                     "tenant_id": tenant_id,
                     "request": request.model_dump(mode="json"),
-                    "execution_order": execution_order,
+                    "execution_order": execution_order.copy(),
                     "dag_depth": dag_depth,
                     "shard_plan_digest": baseline["shard_plan_digest"],
                 }
                 pool_result = pool_fn(pool_input)
-                if not isinstance(pool_result, dict):
-                    raise RuntimeError("Execution pool returned non-dict response.")
-                merged = dict(baseline)
-                merged.update(pool_result)
-                merged["execution_mode"] = "pool_primary"
-                merged["execution_order"] = execution_order
-                merged["dag_depth"] = dag_depth
-                merged["source_span_grounding_hashes"] = baseline[
-                    "source_span_grounding_hashes"
-                ]
-                merged["shard_plan_digest"] = baseline["shard_plan_digest"]
+                if not isinstance(pool_result, dict) or any(
+                    key in pool_result and pool_result[key] != value
+                    for key, value in baseline.items()
+                    if key not in ("execution_mode", "latency_ms")
+                ):
+                    raise RuntimeError(
+                        "Execution pool returned an inconsistent shard plan."
+                    )
+                merged = {**pool_result, **baseline}
                 merged["latency_ms"] = round(
                     (time.perf_counter() - started) * 1000.0, 3
                 )

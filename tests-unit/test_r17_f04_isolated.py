@@ -221,3 +221,30 @@ async def test_f04_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+@pytest.mark.parametrize("reject_result", [False, True])
+def test_f04_pool_cannot_change_shard_placement(reject_result):
+    from core.multi_gpu import MultiGPUPipelineAdapter, MultiGPUPipelineCreateRequest
+
+    request = MultiGPUPipelineCreateRequest.model_validate(CREATE_PAYLOAD)
+    attempts = []
+
+    def pool(plan):
+        attempts.append(list(plan["execution_order"]))
+        plan["execution_order"].reverse()
+        if reject_result:
+            return {"per_gpu_vram_mb": {"0": 1}}
+        return {"worker_job": "fixture"}
+
+    result, degraded, error = MultiGPUPipelineAdapter(pool_fn=pool).plan_pipeline(
+        tenant_id="tenant-a", request=request
+    )
+    assert attempts and all(order == ["s0", "s1"] for order in attempts)
+    assert result["execution_order"] == ["s0", "s1"]
+    assert result["per_gpu_vram_mb"]["0"] == 40960
+    assert degraded is reject_result
+    if reject_result:
+        assert error["code"] == "OWN12_PROVIDER_UNAVAILABLE"
+    else:
+        assert error is None and result["worker_job"] == "fixture"
