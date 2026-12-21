@@ -311,6 +311,11 @@ def register_feature_crud_routes(
             return _json_response(deleted, zed_token=principal.zed_token)
         except AuthError as err:
             return auth_error_response(err)
+        except ConflictError as exc:
+            return _json_response(
+                {"error": {"code": exc.code, "message": exc.message}},
+                status=409,
+            )
         except NotFoundError as exc:
             return _json_response(
                 {"error": {"code": "OWN12_NOT_FOUND", "message": exc.message}},

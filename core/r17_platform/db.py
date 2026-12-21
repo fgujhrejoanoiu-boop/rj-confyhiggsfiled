@@ -23,8 +23,10 @@ from sqlalchemy import (
     create_engine,
     func,
     select,
+    update,
 )
-from sqlalchemy.orm import declarative_base, sessionmaker
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session, declarative_base, sessionmaker
 
 from core.r17_platform.resilience import compute_chained_checksum
 
@@ -490,6 +492,53 @@ class R17FeatureRepository:
             updated_at=row.updated_at,
         )
 
+    def _find_replay(
+        self,
+        session: Session,
+        tenant_id: str,
+        idempotency_key: str,
+        request_fingerprint: str,
+    ) -> StoredRecord | None:
+        existing = session.execute(
+            select(self.model).where(
+                self.model.tenant_id == tenant_id,
+                self.model.idempotency_key == idempotency_key,
+            )
+        ).scalar_one_or_none()
+        if existing is None:
+            return None
+        if existing.deleted_at is not None:
+            raise ConflictError(
+                "OWN12_DELETED_RESOURCE_CONFLICT",
+                "Idempotency key belongs to a deleted resource and cannot be resurrected.",
+            )
+        if existing.request_fingerprint != request_fingerprint:
+            raise ConflictError(
+                "OWN12_IDEMPOTENCY_CONFLICT",
+                "Idempotency-Key was already used with a different request payload.",
+            )
+        return self._to_stored(existing)
+
+    def _write_if_current(
+        self, session: Session, row: Any, values: dict[str, Any]
+    ) -> None:
+        changed = session.execute(
+            update(self.model)
+            .where(
+                self.model.id == row.id,
+                self.model.tenant_id == row.tenant_id,
+                self.model.version == row.version,
+                self.model.deleted_at.is_(None),
+            )
+            .values(**values)
+            .execution_options(synchronize_session=False)
+        )
+        if changed.rowcount != 1:
+            raise ConflictError(
+                "OWN12_VERSION_CONFLICT",
+                "Resource changed before the write was applied.",
+            )
+
     def create_idempotent(
         self,
         *,
@@ -505,24 +554,11 @@ class R17FeatureRepository:
     ) -> tuple[StoredRecord, bool]:
         """Create a tenant-scoped record idempotently; returns (record, is_replay)."""
         with self.db.session_factory() as session:
-            existing = session.execute(
-                select(self.model).where(
-                    self.model.tenant_id == tenant_id,
-                    self.model.idempotency_key == idempotency_key,
-                )
-            ).scalar_one_or_none()
+            existing = self._find_replay(
+                session, tenant_id, idempotency_key, request_fingerprint
+            )
             if existing is not None:
-                if existing.deleted_at is not None:
-                    raise ConflictError(
-                        "OWN12_DELETED_RESOURCE_CONFLICT",
-                        "Idempotency key belongs to a deleted resource and cannot be resurrected.",
-                    )
-                if existing.request_fingerprint != request_fingerprint:
-                    raise ConflictError(
-                        "OWN12_IDEMPOTENCY_CONFLICT",
-                        "Idempotency-Key was already used with a different request payload.",
-                    )
-                return self._to_stored(existing), True
+                return existing, True
 
             now = _utc_iso()
             rec_id = f"{self.id_prefix}_{secrets.token_hex(10)}"
@@ -544,6 +580,16 @@ class R17FeatureRepository:
                 updated_at=now,
             )
             session.add(row)
+            try:
+                session.flush()
+            except IntegrityError:
+                session.rollback()
+                existing = self._find_replay(
+                    session, tenant_id, idempotency_key, request_fingerprint
+                )
+                if existing is None:
+                    raise
+                return existing, True
             session.add(
                 R17AuditCheckpointModel(
                     id=f"chk_{secrets.token_hex(10)}",
@@ -572,9 +618,9 @@ class R17FeatureRepository:
                     created_at=now,
                 )
             )
+            result = self._to_stored(row)
             session.commit()
-            session.refresh(row)
-            return self._to_stored(row), False
+            return result, False
 
     def get_by_id(self, *, tenant_id: str, resource_id: str) -> StoredRecord | None:
         with self.db.session_factory() as session:
@@ -650,13 +696,19 @@ class R17FeatureRepository:
                 },
             )
             now = _utc_iso()
-            row.status = new_status
-            row.version = new_version
-            row.payload_json = json.dumps(
-                merged_payload, sort_keys=True, separators=(",", ":")
+            self._write_if_current(
+                session,
+                row,
+                {
+                    "status": new_status,
+                    "version": new_version,
+                    "payload_json": json.dumps(
+                        merged_payload, sort_keys=True, separators=(",", ":")
+                    ),
+                    "audit_checksum": new_checksum,
+                    "updated_at": now,
+                },
             )
-            row.audit_checksum = new_checksum
-            row.updated_at = now
 
             last_seq = (
                 session.execute(
@@ -684,9 +736,10 @@ class R17FeatureRepository:
                     created_at=now,
                 )
             )
-            session.commit()
             session.refresh(row)
-            return self._to_stored(row)
+            result = self._to_stored(row)
+            session.commit()
+            return result
 
     def soft_delete(
         self,
@@ -716,11 +769,17 @@ class R17FeatureRepository:
                 prev_checksum,
                 {"id": row.id, "action": "soft_delete", "deleted_at": now},
             )
-            row.status = "deleted"
-            row.deleted_at = now
-            row.updated_at = now
-            row.audit_checksum = new_checksum
-            row.version = row.version + 1
+            self._write_if_current(
+                session,
+                row,
+                {
+                    "status": "deleted",
+                    "deleted_at": now,
+                    "updated_at": now,
+                    "audit_checksum": new_checksum,
+                    "version": row.version + 1,
+                },
+            )
 
             last_seq = (
                 session.execute(
@@ -748,9 +807,10 @@ class R17FeatureRepository:
                     created_at=now,
                 )
             )
-            session.commit()
             session.refresh(row)
-            return self._to_stored(row)
+            result = self._to_stored(row)
+            session.commit()
+            return result
 
     def list_checkpoints(
         self, *, tenant_id: str, resource_id: str
