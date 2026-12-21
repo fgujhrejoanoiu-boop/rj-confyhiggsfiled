@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Any, Literal
+from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -23,9 +24,23 @@ class AssetSlotBridgeCreateRequest(BaseModel):
     @field_validator("source_asset_uri")
     @classmethod
     def _validate_source_asset_uri(cls, value: str) -> str:
-        if not value.startswith(ALLOWED_ASSET_URI_SCHEMES):
-            allowed = ", ".join(ALLOWED_ASSET_URI_SCHEMES)
-            raise ValueError(f"source_asset_uri must start with one of: {allowed}")
+        if any(ch.isspace() or ord(ch) < 32 for ch in value):
+            raise ValueError(
+                "Asset URI must not contain whitespace or control characters."
+            )
+        parts = urlsplit(value)
+        if (
+            not value.startswith(ALLOWED_ASSET_URI_SCHEMES)
+            or not parts.hostname
+            or not parts.path.strip("/")
+            or parts.username is not None
+            or parts.password is not None
+            or "?" in value
+            or "#" in value
+        ):
+            raise ValueError(
+                "Use a credential-free HTTPS, R2, or S3 asset URI with an object path."
+            )
         return value
 
 
@@ -33,8 +48,4 @@ class AssetSlotBridgePatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(ge=1)
-    status: (
-        Literal["bridged", "transcoding", "delivered", "degraded", "archived"] | None
-    ) = None
-    r22_acl_scope: str | None = Field(default=None, min_length=3, max_length=120)
-    metadata: dict[str, Any] | None = None
+    status: Literal["archived"]
