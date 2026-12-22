@@ -51,15 +51,24 @@ class TypedMCPGatewayService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        payload = dict(rec.payload)
+        payload["authorization_current"] = False
+        payload["execution_verified"] = False
+        payload["authoritative_schema_verified"] = False
+        signed = self._verify_validation(rec)
+        if not signed:
+            payload["capability_verified"] = False
+            payload["approval_state"] = "legacy_or_unverified"
         return {
             "id": rec.id,
             "feature_id": "R17-F12",
+            "validation_record_valid": signed,
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
             "status": rec.status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -77,7 +86,7 @@ class TypedMCPGatewayService:
         req = MCPInvocationCreateRequest.model_validate(raw_payload)
         fingerprint = sha256_hex(canonical_json(req.model_dump()))
         evaluated, degraded, fallback_err = self.adapter.evaluate_invocation(
-            tenant_id=tenant_id, req=req
+            tenant_id=tenant_id, req=req, idempotency_key=idempotency_key
         )
         evaluated["degraded_fallback_used"] = degraded
         if degraded and fallback_err is not None:
@@ -143,6 +152,22 @@ class TypedMCPGatewayService:
                 "OWN20_POLICY_DECISION_REQUIRED",
                 "An authoritative tool policy decision is required.",
             )
+        current = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if current is None:
+            raise NotFoundError()
+        if current.version != req.expected_version:
+            raise ConflictError(
+                "OWN12_VERSION_CONFLICT",
+                "Expected version does not match current record.",
+            )
+
+        if req.status == "pending_approval" and (
+            current.status != "pending_approval" or not self._verify_validation(current)
+        ):
+            raise ConflictError(
+                "OWN20_POLICY_DECISION_REQUIRED",
+                "Rejected or invalid capability records require a new request.",
+            )
         updates: dict[str, Any] = {"approval_state": req.status}
         if req.approver_note is not None:
             updates["approver_note"] = req.approver_note
@@ -173,18 +198,32 @@ class TypedMCPGatewayService:
             "audit_checksum": rec.audit_checksum,
         }
 
+    def _verify_validation(self, rec: StoredRecord) -> bool:
+        return self.adapter.verify_validation_record(
+            tenant_id=rec.tenant_id,
+            idempotency_key=rec.idempotency_key,
+            fingerprint=rec.request_fingerprint,
+            payload=rec.payload,
+        )
+
     def verify(self, *, tenant_id: str, resource_id: str) -> dict[str, Any]:
         rec = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
         if rec is None:
             raise NotFoundError(f"MCP invocation '{resource_id}' not found.")
+        chain = self.repo.verify_audit_chain(
+            tenant_id=tenant_id, resource_id=resource_id
+        )
+        signed = self._verify_validation(rec)
         return {
+            **chain,
             "id": rec.id,
             "feature_id": "R17-F12",
             "status": rec.status,
             "invocation_digest": rec.payload.get("invocation_digest"),
-            **self.repo.verify_audit_chain(
-                tenant_id=tenant_id, resource_id=resource_id
-            ),
+            "validation_record_valid": signed,
+            "valid": bool(chain.get("valid") and signed),
+            "authorization_current": False,
+            "execution_verified": False,
         }
 
     def healthz(self, *, tenant_id: str = "system") -> dict[str, Any]:

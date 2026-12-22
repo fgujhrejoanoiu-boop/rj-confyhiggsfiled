@@ -6,6 +6,7 @@ import base64
 import hashlib
 import hmac
 import json
+import re
 import time
 from typing import Any, Callable
 
@@ -28,19 +29,40 @@ _TYPE_CHECKERS: dict[str, Callable[[Any], bool]] = {
 }
 
 
+def _token_mac(secret: bytes, encoded: str) -> str:
+    return hmac.new(
+        secret, ("r17-f12-capability-v2:" + encoded).encode("ascii"), hashlib.sha256
+    ).hexdigest()
+
+
 def sign_capability_token(
-    signing_secret: bytes, tenant_id: str, tool_name: str, scopes: list[str]
+    signing_secret: bytes,
+    tenant_id: str,
+    tool_name: str,
+    scopes: list[str],
+    *,
+    ttl_seconds: int = 300,
+    now: int | None = None,
 ) -> str:
-    """Issue a signed R22 capability token for MCP tool execution."""
+    """Issue a short-lived local validation token; not a live R22 capability grant."""
+    if type(ttl_seconds) is not int or not 1 <= ttl_seconds <= 900:
+        raise ValueError("Capability TTL must be 1-900 seconds.")
+    issued = int(time.time()) if now is None else now
     claims = {
+        "version": 2,
+        "audience": "r17-f12-validation",
+        "issued_at": issued,
+        "expires_at": issued + ttl_seconds,
         "tenant_id": tenant_id,
         "tool_name": tool_name,
         "scopes": sorted(set(scopes)),
     }
-    raw = canonical_json(claims).encode("utf-8")
-    b64 = base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
-    sig = hmac.new(signing_secret, b64.encode("ascii"), hashlib.sha256).hexdigest()
-    return f"{b64}.{sig}"
+    b64 = (
+        base64.urlsafe_b64encode(canonical_json(claims).encode())
+        .decode("ascii")
+        .rstrip("=")
+    )
+    return f"{b64}.{_token_mac(signing_secret, b64)}"
 
 
 def verify_capability_token(
@@ -50,30 +72,78 @@ def verify_capability_token(
     expected_tenant_id: str,
     expected_tool_name: str,
     required_scopes: list[str],
+    now: int | None = None,
 ) -> tuple[bool, str]:
-    """Verify HMAC-SHA256 capability token signature, tenant binding, tool name, and scopes."""
-    parts = token.split(".")
-    if len(parts) != 2:
+    if not isinstance(token, str) or len(token) > 1024 or token.count(".") != 1:
         return False, "malformed_capability_token"
-    b64, sig = parts
-    expected_sig = hmac.new(
-        signing_secret, b64.encode("ascii"), hashlib.sha256
-    ).hexdigest()
-    if not hmac.compare_digest(sig, expected_sig):
+    b64, sig = token.split(".")
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", b64) or not re.fullmatch(
+        r"[a-f0-9]{64}", sig
+    ):
+        return False, "malformed_capability_token"
+    if not hmac.compare_digest(sig, _token_mac(signing_secret, b64)):
         return False, "invalid_capability_signature"
-    pad = "=" * ((4 - len(b64) % 4) % 4)
     try:
-        claims = json.loads(base64.urlsafe_b64decode(b64 + pad).decode("utf-8"))
-    except Exception:
+        claims = json.loads(
+            base64.b64decode(
+                b64 + "=" * ((4 - len(b64) % 4) % 4), altchars=b"-_", validate=True
+            )
+        )
+        if (
+            not isinstance(claims, dict)
+            or claims.get("version") != 2
+            or claims.get("audience") != "r17-f12-validation"
+        ):
+            return False, "unsupported_capability"
+        issued, expires = claims["issued_at"], claims["expires_at"]
+        timestamp = int(time.time()) if now is None else now
+        if (
+            type(issued) is not int
+            or type(expires) is not int
+            or not 1 <= expires - issued <= 900
+            or not issued <= timestamp < expires
+        ):
+            return False, "expired_or_future_capability"
+        granted = claims["scopes"]
+        if (
+            not isinstance(granted, list)
+            or len(granted) > 32
+            or any(
+                not isinstance(x, str) or not re.fullmatch(r"[A-Za-z0-9:._-]{1,64}", x)
+                for x in granted
+            )
+        ):
+            return False, "invalid_capability_scopes"
+    except (ValueError, TypeError, KeyError, UnicodeError):
         return False, "corrupt_capability_payload"
     if claims.get("tenant_id") != expected_tenant_id:
         return False, "tenant_capability_mismatch"
     if claims.get("tool_name") != expected_tool_name:
         return False, "tool_capability_mismatch"
-    granted = set(claims.get("scopes") or [])
-    if not set(required_scopes).issubset(granted):
+    if not (set(required_scopes) | {"mcp:invoke"}).issubset(set(granted)):
         return False, "insufficient_capability_scopes"
     return True, "verified"
+
+
+def compile_parameter_schema(parameter_schema: dict[str, str]) -> dict[str, Any]:
+    types = {
+        "str": "string",
+        "int": "integer",
+        "float": "number",
+        "bool": "boolean",
+        "list": "array",
+        "dict": "object",
+    }
+    return {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+            key: {"type": types[value]}
+            for key, value in sorted(parameter_schema.items())
+        },
+        "required": sorted(parameter_schema),
+        "additionalProperties": False,
+    }
 
 
 def validate_typed_arguments(
@@ -112,8 +182,63 @@ class TypedMCPGatewayAdapter:
         self.pool_fn = pool_fn
         self.circuit_breaker = circuit_breaker or TenantCircuitBreaker()
 
+    def _digest(self, payload: dict[str, Any]) -> str:
+        fields = (
+            "digest_version",
+            "tenant_id",
+            "idempotency_key",
+            "request_fingerprint",
+            "contract",
+            "owner",
+            "tool_name",
+            "required_scopes",
+            "capability_verified",
+            "capability_reason",
+            "initial_approval_state",
+            "requires_human_approval",
+            "gateway_mode",
+            "parameter_schema",
+            "json_schema",
+            "validated_arguments",
+            "policy_proxy_overhead_ms",
+            "status",
+            "authoritative_schema_verified",
+            "authorization_current",
+            "execution_verified",
+        )
+        return hmac.new(
+            self.signing_secret,
+            canonical_json({k: payload[k] for k in fields}).encode(),
+            hashlib.sha256,
+        ).hexdigest()
+
+    def verify_validation_record(
+        self,
+        *,
+        tenant_id: str,
+        idempotency_key: str,
+        fingerprint: str,
+        payload: dict[str, Any],
+    ) -> bool:
+        try:
+            digest = payload["invocation_digest"]
+            return bool(
+                payload["digest_version"] == 2
+                and payload["tenant_id"] == tenant_id
+                and payload["idempotency_key"] == idempotency_key
+                and payload["request_fingerprint"] == fingerprint
+                and isinstance(digest, str)
+                and hmac.compare_digest(digest.encode(), self._digest(payload).encode())
+            )
+        except (KeyError, TypeError, ValueError, AttributeError):
+            return False
+
     def evaluate_invocation(
-        self, *, tenant_id: str, req: MCPInvocationCreateRequest
+        self,
+        *,
+        tenant_id: str,
+        req: MCPInvocationCreateRequest,
+        idempotency_key: str | None = None,
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
         t0 = time.perf_counter()
         arg_errors = validate_typed_arguments(req.parameter_schema, req.arguments)
@@ -139,12 +264,21 @@ class TypedMCPGatewayAdapter:
             approval_state = "awaiting_authoritative_policy"
 
         base_payload: dict[str, Any] = {
+            "digest_version": 2,
+            "tenant_id": tenant_id,
+            "idempotency_key": idempotency_key,
+            "request_fingerprint": sha256_hex(canonical_json(req.model_dump())),
             "contract": "contracts.mcp.gateway.v1",
+            "json_schema": compile_parameter_schema(req.parameter_schema),
+            "authoritative_schema_verified": False,
+            "authorization_current": False,
+            "execution_verified": False,
             "owner": "OWN-20",
             "tool_name": req.tool_name,
-            "required_scopes": sorted(set(req.required_scopes)),
+            "required_scopes": sorted(set(req.required_scopes) | {"mcp:invoke"}),
             "capability_verified": cap_ok,
             "capability_reason": cap_reason,
+            "initial_approval_state": approval_state,
             "approval_state": approval_state,
             "requires_human_approval": True,
             "gateway_mode": "validation_only",
@@ -153,7 +287,7 @@ class TypedMCPGatewayAdapter:
             "policy_proxy_overhead_ms": proxy_overhead_ms,
             "status": status,
         }
-        base_payload["invocation_digest"] = sha256_hex(canonical_json(base_payload))
+        base_payload["invocation_digest"] = self._digest(base_payload)
 
         # This endpoint records validation only. Execution requires a separate
         # trusted policy decision and an executor acting on the committed record.

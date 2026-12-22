@@ -264,3 +264,108 @@ def test_f12_validation_does_not_report_execution(requires_review, executor_conf
     assert result["status"] == "pending_approval"
     assert result["gateway_mode"] == "validation_only"
     assert "tool_output" not in result
+
+
+def test_f12_capability_expiry_scope_and_malformed_input():
+    from core.mcp_gateway import verify_capability_token
+
+    secret = TEST_SECRET.encode()
+    token = sign_capability_token(
+        secret, "a", "tool", ["mcp:invoke"], ttl_seconds=10, now=100
+    )
+    args = dict(
+        signing_secret=secret,
+        expected_tenant_id="a",
+        expected_tool_name="tool",
+        required_scopes=["mcp:invoke"],
+    )
+    assert verify_capability_token(**args, token=token, now=109)[0]
+    assert not verify_capability_token(**args, token=token, now=110)[0]
+    assert not verify_capability_token(**args, token=token, now=99)[0]
+    assert not verify_capability_token(
+        **{**args, "expected_tenant_id": "b"}, token=token, now=105
+    )[0]
+    assert not verify_capability_token(**args, token="é." + ("a" * 64), now=105)[0]
+    no_invoke = sign_capability_token(secret, "a", "tool", ["read"], now=100)
+    assert not verify_capability_token(
+        **{**args, "required_scopes": ["read"]}, token=no_invoke, now=102
+    )[0]
+
+
+def test_f12_compiled_schema_and_nested_json_bounds():
+    from pydantic import ValidationError
+    from core.mcp_gateway import MCPInvocationCreateRequest
+    from core.mcp_gateway.typed_mcp_server_tool_schema_contract_adapter import (
+        compile_parameter_schema,
+        validate_typed_arguments,
+    )
+
+    compiled = compile_parameter_schema({"x": "int", "y": "float", "z": "dict"})
+    assert compiled["additionalProperties"] is False
+    assert compiled["properties"] == {
+        "x": {"type": "integer"},
+        "y": {"type": "number"},
+        "z": {"type": "object"},
+    }
+    assert validate_typed_arguments({"x": "int"}, {"x": True})
+    nested = {"n": float("nan")}
+    with pytest.raises(ValidationError):
+        MCPInvocationCreateRequest.model_validate(
+            {**CREATE_PAYLOAD, "arguments": {"x": nested}}
+        )
+    deep = {}
+    for _ in range(18):
+        deep = {"next": deep}
+    with pytest.raises(ValidationError):
+        MCPInvocationCreateRequest.model_validate(
+            {**CREATE_PAYLOAD, "arguments": {"x": deep}}
+        )
+
+
+def test_f12_signed_record_binding_and_rejected_cannot_reopen(tmp_path):
+    from core.r17_platform.db import ConflictError
+
+    svc = build_f12_runtime(
+        db_path=tmp_path / "signed.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    ).service
+    body = {
+        **CREATE_PAYLOAD,
+        "capability_token": sign_capability_token(
+            TEST_SECRET.encode(),
+            "a",
+            CREATE_PAYLOAD["tool_name"],
+            CREATE_PAYLOAD["required_scopes"],
+        ),
+    }
+    first, _ = svc.create_or_replay(
+        tenant_id="a", actor_id="actor", idempotency_key="one", raw_payload=body
+    )
+    assert (
+        first["validation_record_valid"]
+        and not first["payload"]["authorization_current"]
+    )
+    assert svc.verify(tenant_id="a", resource_id=first["id"])["valid"]
+    svc.update_optimistic(
+        tenant_id="a",
+        actor_id="actor",
+        resource_id=first["id"],
+        raw_payload={"expected_version": 1, "status": "rejected"},
+    )
+    assert svc.verify(tenant_id="a", resource_id=first["id"])["valid"]
+    with pytest.raises(ConflictError):
+        svc.update_optimistic(
+            tenant_id="a",
+            actor_id="actor",
+            resource_id=first["id"],
+            raw_payload={"expected_version": 2, "status": "pending_approval"},
+        )
+    svc.repo.update_optimistic(
+        tenant_id="a",
+        actor_id="actor",
+        resource_id=first["id"],
+        expected_version=2,
+        new_status="rejected",
+        payload_updates={"validated_arguments": {"prompt": "changed", "steps": 20}},
+        event_type="test",
+    )
+    assert not svc.verify(tenant_id="a", resource_id=first["id"])["valid"]
