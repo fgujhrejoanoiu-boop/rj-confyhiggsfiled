@@ -69,14 +69,20 @@ class CharacterConsistencyService:
         return self.ring_buffer.record(envelope)
 
     def _serialize(self, record: StoredRecord) -> dict[str, Any]:
+        status = record.status
+        payload = dict(record.payload)
+        payload["consent_authority_verified"] = False
+        if status in ("locked", "verified") and not self._has_boundary_evidence(record):
+            status = "quarantined"
+            payload["boundary_passed"] = False
         return {
             "id": record.id,
             "tenant_id": record.tenant_id,
             "idempotency_key": record.idempotency_key,
             "request_fingerprint": record.request_fingerprint,
-            "status": record.status,
+            "status": status,
             "version": record.version,
-            "payload": record.payload,
+            "payload": payload,
             "audit_checksum": record.audit_checksum,
             "deleted_at": record.deleted_at,
             "created_at": record.created_at,
@@ -105,7 +111,8 @@ class CharacterConsistencyService:
             "dag_depth": evaluation["dag_depth"],
             "dag_digest_sha256": evaluation["dag_digest_sha256"],
             "consent_seal": evaluation["consent_seal"],
-            "boundary_evidence_version": 1,
+            "boundary_evidence_version": 2,
+            "consent_authority_verified": False,
             "boundary_passed": evaluation["boundary_passed"],
             "evaluation_mode": evaluation["evaluation_mode"],
             "node_evaluations": evaluation["node_evaluations"],
@@ -114,6 +121,9 @@ class CharacterConsistencyService:
             "latency_ms": evaluation["latency_ms"],
         }
 
+        stored_payload["evaluation_signature"] = self.adapter.seal_evaluation(
+            tenant_id=tenant_id, idempotency_key=idempotency_key, payload=stored_payload
+        )
         record, is_replay = self.repo.create_idempotent(
             tenant_id=tenant_id,
             actor_id=actor_id,
@@ -232,12 +242,15 @@ class CharacterConsistencyService:
         )
         return self._serialize(record)
 
-    @staticmethod
-    def _has_boundary_evidence(record: StoredRecord) -> bool:
+    def _has_boundary_evidence(self, record: StoredRecord) -> bool:
         return (
-            record.payload.get("boundary_evidence_version") == 1
-            and record.payload.get("evaluation_mode") == "pool_primary"
+            record.payload.get("evaluation_mode") == "pool_primary"
             and record.payload.get("boundary_passed") is True
+            and self.adapter.verify_evaluation(
+                tenant_id=record.tenant_id,
+                idempotency_key=record.idempotency_key,
+                payload=record.payload,
+            )
         )
 
     def verify(self, tenant_id: str, resource_id: str) -> dict[str, Any]:
@@ -251,10 +264,16 @@ class CharacterConsistencyService:
             tenant_id=tenant_id,
             resource_id=resource_id,
         )
-        seal_check = self.adapter.verify_stored_payload(
-            tenant_id=tenant_id,
-            payload=record.payload,
-        )
+        try:
+            seal_check = self.adapter.verify_stored_payload(
+                tenant_id=tenant_id, payload=record.payload
+            )
+        except (KeyError, TypeError, ValueError, AttributeError):
+            seal_check = {
+                "valid": False,
+                "dag_digest_valid": False,
+                "consent_seal_valid": False,
+            }
         status_active = record.status in ("locked", "verified")
         overall_valid = bool(
             audit_chain["valid"]
@@ -267,9 +286,15 @@ class CharacterConsistencyService:
         result = {
             "resource_id": record.id,
             "tenant_id": tenant_id,
-            "status": record.status,
+            "status": self._serialize(record)["status"],
             "version": record.version,
             "valid": overall_valid,
+            "consent_authority_verified": False,
+            "evaluation_signature_valid": self.adapter.verify_evaluation(
+                tenant_id=tenant_id,
+                idempotency_key=record.idempotency_key,
+                payload=record.payload,
+            ),
             "audit_chain": audit_chain,
             "dag_digest_valid": seal_check["dag_digest_valid"],
             "consent_seal_valid": seal_check["consent_seal_valid"],

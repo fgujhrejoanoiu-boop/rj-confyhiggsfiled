@@ -350,6 +350,62 @@ class CharacterConsistencyAdapter:
             "expected_dag_digest_sha256": expected_dag_digest,
         }
 
+    def seal_evaluation(
+        self, *, tenant_id: str, idempotency_key: str, payload: dict[str, Any]
+    ) -> str:
+        fields = (
+            "boundary_evidence_version",
+            "dag_digest_sha256",
+            "consent_seal",
+            "boundary_passed",
+            "evaluation_mode",
+            "node_evaluations",
+            "dag_depth",
+            "consent_authority_verified",
+        )
+        material = {
+            "domain": "r17-f05-evaluation-v2",
+            "tenant_id": tenant_id,
+            "idempotency_key": idempotency_key,
+            **{key: payload[key] for key in fields},
+        }
+        return hmac_sha256_hex(self._signing_secret, canonical_json(material))
+
+    def verify_evaluation(
+        self, *, tenant_id: str, idempotency_key: str, payload: dict[str, Any]
+    ) -> bool:
+        try:
+            signature = payload["evaluation_signature"]
+            if (
+                not isinstance(signature, str)
+                or not signature.isascii()
+                or payload.get("boundary_evidence_version") != 2
+            ):
+                return False
+            expected = self.seal_evaluation(
+                tenant_id=tenant_id, idempotency_key=idempotency_key, payload=payload
+            )
+            if not hmac.compare_digest(signature, expected):
+                return False
+            # Recompile validated rules rather than trusting stored order/depth.
+            request = CharacterConsistencyCreateRequest.model_validate(
+                {
+                    key: payload[key]
+                    for key in CharacterConsistencyCreateRequest.model_fields
+                    if key in payload
+                }
+            )
+            order, depth = self.compile_dag(request.rules, request.edges)
+            if order != payload["execution_order"] or depth != payload["dag_depth"]:
+                return False
+            return bool(
+                self.verify_stored_payload(tenant_id=tenant_id, payload=payload)[
+                    "valid"
+                ]
+            )
+        except (KeyError, TypeError, ValueError, AttributeError):
+            return False
+
     def healthz(self, tenant_id: str = "system") -> dict[str, Any]:
         """Return per-tenant circuit breaker and adapter readiness telemetry."""
         circuit_state = self.circuit_breaker.state(tenant_id)

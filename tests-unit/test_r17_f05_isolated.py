@@ -286,3 +286,26 @@ def test_f05_legacy_records_require_new_evidence(tmp_path):
         event_type="fixture.created",
     )
     assert service.verify("tenant-a", legacy.id)["valid"] is False
+
+
+def test_f05_evaluation_seal_binds_actual_scores_and_record(tmp_path):
+    from dataclasses import replace
+    from copy import deepcopy
+
+    runtime = build_f05_runtime(
+        db_path=tmp_path / "seal.db",
+        env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET},
+        pool_fn=lambda *_: {"boundary_passed": True, "similarity_scores": {"r1": 0.95}},
+    )
+    svc = runtime.service
+    rec, _ = svc.create_or_replay("tenant-a", "actor-a", "sealed", CREATE_PAYLOAD)
+    assert svc.verify("tenant-a", rec["id"])["valid"]
+    assert not rec["payload"]["consent_authority_verified"]
+    stored = svc.repo.get_by_id(tenant_id="tenant-a", resource_id=rec["id"])
+    changed = deepcopy(stored.payload)
+    changed["node_evaluations"][0]["observed_similarity"] = 0.01
+    svc.repo.get_by_id = lambda **kwargs: replace(stored, payload=changed)
+    assert svc.get("tenant-a", rec["id"])["status"] == "quarantined"
+    assert not svc.verify("tenant-a", rec["id"])["valid"]
+    svc.repo.get_by_id = lambda **kwargs: replace(stored, idempotency_key="different")
+    assert not svc.verify("tenant-a", rec["id"])["valid"]
