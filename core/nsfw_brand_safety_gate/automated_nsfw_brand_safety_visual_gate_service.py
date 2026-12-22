@@ -49,15 +49,36 @@ class NsfwBrandSafetyGateService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        payload = dict(rec.payload)
+        status = "blocked" if rec.status == "blocked" else "review_required"
+        payload.update(
+            status=status,
+            return_allowed=False,
+            classifier_verified=False,
+            allowlist_applied=False,
+            unsafe_escape_rate_pct=None,
+            escape_kpi_met=None,
+        )
+        if payload.get("signature_scope") != "untrusted_intake_v1":
+            payload.update(
+                status=status,
+                classifier_verified=False,
+                return_allowed=False,
+                allowlist_applied=False,
+                unsafe_escape_rate_pct=None,
+                escape_kpi_met=None,
+                policy_signature=None,
+                legacy_unverified=True,
+            )
         return {
             "id": rec.id,
             "feature_id": "R17-F76",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,

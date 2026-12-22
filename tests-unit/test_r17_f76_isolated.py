@@ -26,7 +26,7 @@ CREATE_PAYLOAD = {
     "studio_art_allowlist": [],
     "metadata": {"campaign": "launch-v1"},
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "approved"}
+PATCH_PAYLOAD = {"expected_version": 1, "metadata": {"reviewed": True}}
 
 
 @pytest.mark.asyncio
@@ -103,6 +103,34 @@ async def test_f76_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F76"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "review_required"
+        result = created_data["payload"]
+        assert result["return_allowed"] is False
+        assert result["classifier_verified"] is False
+        assert result["unsafe_escape_rate_pct"] is None
+        assert result["escape_kpi_met"] is None
+        flagged = await client.post(
+            SHORT_PREFIX,
+            json={
+                **create_body,
+                "nsfw_score": 0.8,
+                "safety_threshold": 0.95,
+                "detected_category": "artistic_anatomy",
+                "studio_art_allowlist": ["artistic_anatomy"],
+            },
+            headers={"X-API-Key": token_a, "Idempotency-Key": "untrusted-override"},
+        )
+        assert flagged.status == 201
+        flagged_data = await flagged.json()
+        assert flagged_data["status"] == "blocked"
+        assert flagged_data["payload"]["return_allowed"] is False
+        assert flagged_data["payload"]["allowlist_applied"] is False
+        false_status = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "approved"},
+            headers={"X-API-Key": token_a},
+        )
+        assert false_status.status == 400
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -210,3 +238,51 @@ async def test_f76_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_f76_hard_blocks_and_legacy_projection(tmp_path):
+    from core.nsfw_brand_safety_gate.automated_nsfw_brand_safety_visual_gate_schema import (
+        NsfwBrandSafetyGateCreateRequest,
+    )
+    from core.r17_platform.db import StoredRecord
+
+    runtime = build_f76_runtime(
+        db_path=tmp_path / "intake.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    )
+    calls = []
+    runtime.service.adapter._pool_fn = lambda payload: calls.append(payload)
+    req = NsfwBrandSafetyGateCreateRequest.model_validate(CREATE_PAYLOAD)
+    result, degraded, error = runtime.service.adapter.evaluate(
+        tenant_id="tenant-a", req=req
+    )
+    assert not calls and not degraded and error is None
+    assert result["signature_scope"] == "untrusted_intake_v1"
+    for category in ("csam", "ncii"):
+        req = NsfwBrandSafetyGateCreateRequest.model_validate(
+            {**CREATE_PAYLOAD, "detected_category": category}
+        )
+        with pytest.raises(ValueError, match="Hard safety block"):
+            runtime.service.adapter.evaluate(tenant_id="tenant-a", req=req)
+    legacy = StoredRecord(
+        "legacy",
+        "tenant-a",
+        "idem",
+        "fingerprint",
+        "approved",
+        1,
+        {
+            "status": "approved",
+            "return_allowed": True,
+            "escape_kpi_met": True,
+            "policy_signature": "old",
+        },
+        "checksum",
+        None,
+        "now",
+        "now",
+    )
+    projected = runtime.service._serialize(legacy)
+    assert projected["status"] == "review_required"
+    assert projected["payload"]["return_allowed"] is False
+    assert projected["payload"]["policy_signature"] is None
+    assert legacy.payload["return_allowed"] is True

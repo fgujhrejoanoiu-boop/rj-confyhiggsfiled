@@ -35,7 +35,5 @@ class NsfwBrandSafetyGatePatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(..., ge=1)
-    status: Literal["approved", "blocked", "allowlist_override", "degraded"] | None = (
-        None
-    )
+    status: None = None
     metadata: dict[str, Any] | None = None
