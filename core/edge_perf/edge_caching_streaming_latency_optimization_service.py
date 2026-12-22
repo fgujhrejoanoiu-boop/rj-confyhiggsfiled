@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+from core.edge_perf.local_cache import LocalSingleflightCache
 from core.edge_perf.edge_caching_streaming_latency_optimization_adapter import (
     EdgePerfOptimizationAdapter,
 )
@@ -12,6 +13,7 @@ from core.edge_perf.edge_caching_streaming_latency_optimization_schema import (
     EdgePerfUpdateRequest,
 )
 from core.r17_platform.db import (
+    ConflictError,
     NotFoundError,
     R17Batch1Database,
     R17FeatureRepository,
@@ -38,6 +40,7 @@ class EdgePerfOptimizationService:
         pool_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
         limiter: TenantTokenBucketLimiter | None = None,
     ) -> None:
+        self.local_cache = LocalSingleflightCache()
         self.repo = R17FeatureRepository(db, "R17-F21", "prf")
         self.adapter = EdgePerfOptimizationAdapter(
             signing_secret=signing_secret,
@@ -58,7 +61,12 @@ class EdgePerfOptimizationService:
             "status": rec.status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": {
+                **rec.payload,
+                "cache_execution_verified": False,
+                "sla_met": False,
+                "measurement_source": "caller_projection",
+            },
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -75,9 +83,9 @@ class EdgePerfOptimizationService:
         self.limiter.consume(tenant_id)
         req = EdgePerfCreateRequest.model_validate(raw_payload)
         fingerprint = sha256_hex(canonical_json(req.model_dump()))
-        evaluated, degraded, fallback_err = self.adapter.evaluate_benchmark(
-            tenant_id=tenant_id, req=req
-        )
+        evaluated, degraded, fallback_err = EdgePerfOptimizationAdapter(
+            signing_secret=self.adapter.signing_secret
+        ).evaluate_benchmark(tenant_id=tenant_id, req=req)
         evaluated["degraded_fallback_used"] = degraded
         if degraded and fallback_err is not None:
             evaluated["fallback_envelope"] = fallback_err
@@ -94,6 +102,22 @@ class EdgePerfOptimizationService:
             usage_unit_kind="perf_benchmarks",
         )
         if not is_replay:
+            if self.adapter.pool_fn is not None:
+                evaluated, degraded, fallback_err = self.adapter.evaluate_benchmark(
+                    tenant_id=tenant_id, req=req
+                )
+                evaluated["degraded_fallback_used"] = degraded
+                if degraded and fallback_err is not None:
+                    evaluated["fallback_envelope"] = fallback_err
+                rec = self.repo.update_optimistic(
+                    tenant_id=tenant_id,
+                    actor_id=actor_id,
+                    resource_id=rec.id,
+                    expected_version=rec.version,
+                    new_status=evaluated["status"],
+                    payload_updates=evaluated,
+                    event_type=EVENT_TYPE_F21,
+                )
             self.observability.record(
                 CloudEventEnvelope.build(
                     event_type=EVENT_TYPE_F21,
@@ -134,6 +158,11 @@ class EdgePerfOptimizationService:
     ) -> dict[str, Any]:
         self.limiter.consume(tenant_id)
         req = EdgePerfUpdateRequest.model_validate(raw_payload)
+        current = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if current is None:
+            raise NotFoundError("Benchmark not found.")
+        if current.status == "archived" and req.status != "archived":
+            raise ConflictError("F21_ARCHIVED", "Archived projections cannot reopen.")
         updates: dict[str, Any] = {}
         if req.perf_note is not None:
             updates["perf_note"] = req.perf_note

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+from decimal import Decimal
 from typing import Any, Callable
 
 from core.edge_perf.edge_caching_streaming_latency_optimization_schema import (
@@ -45,10 +46,10 @@ class EdgePerfOptimizationAdapter:
         reduction_pct = compute_latency_reduction_pct(
             req.baseline_p95_ms, req.cached_p95_ms
         )
-        projected_sla_met = req.cached_p95_ms <= req.baseline_p95_ms * (
-            1 - TARGET_REDUCTION_PCT / 100
-        )
-        cache_key_hash = sha256_hex(f"{tenant_id}:{req.cache_key}")
+        projected_sla_met = Decimal(str(req.cached_p95_ms)) <= Decimal(
+            str(req.baseline_p95_ms)
+        ) * Decimal("0.6")
+        cache_key_hash = sha256_hex(canonical_json([tenant_id, req.cache_key]))
 
         base_payload: dict[str, Any] = {
             "contract": "internal.core.v1",
@@ -62,12 +63,20 @@ class EdgePerfOptimizationAdapter:
             "cached_p95_ms": req.cached_p95_ms,
             "latency_reduction_pct": reduction_pct,
             "sla_met": False,
+            "cache_execution_verified": False,
+            "measurement_source": "caller_projection",
             "projected_sla_met": projected_sla_met,
             "status": "degraded",
         }
         base_payload["perf_digest"] = hmac.new(
             self.signing_secret,
-            canonical_json(base_payload).encode("utf-8"),
+            canonical_json(
+                {
+                    "domain": "r17-f21-projection-v2",
+                    "tenant_id": tenant_id,
+                    "projection": base_payload,
+                }
+            ).encode("utf-8"),
             hashlib.sha256,
         ).hexdigest()
 
@@ -76,9 +85,12 @@ class EdgePerfOptimizationAdapter:
             result["cache_mode"] = "local_preview"
             # An availability probe is not evidence of workload execution.
             if self.pool_fn is not None:
-                result["edge_ack"] = self.pool_fn(
+                ack = self.pool_fn(
                     {"tenant_id": tenant_id, "cache_key_hash": cache_key_hash}
                 )
+                if ack != {"cache_key_hash": cache_key_hash}:
+                    raise RuntimeError("Invalid edge acknowledgement.")
+                result["edge_ack"] = ack
             return result
 
         def _fallback() -> dict[str, Any]:
@@ -88,5 +100,8 @@ class EdgePerfOptimizationAdapter:
             return result
 
         return self.circuit_breaker.execute_with_fallback(
-            tenant_id=tenant_id, primary_fn=_primary, fallback_fn=_fallback
+            tenant_id=tenant_id,
+            primary_fn=_primary,
+            fallback_fn=_fallback,
+            max_retries=1,
         )

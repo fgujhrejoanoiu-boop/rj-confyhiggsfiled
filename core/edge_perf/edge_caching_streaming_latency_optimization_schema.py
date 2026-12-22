@@ -11,8 +11,8 @@ class EdgePerfCreateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     cache_key: str = Field(min_length=2, max_length=256)
-    baseline_p95_ms: float = Field(gt=0.0, le=60_000.0)
-    cached_p95_ms: float = Field(gt=0.0, le=60_000.0)
+    baseline_p95_ms: float = Field(ge=0.001, le=60_000.0)
+    cached_p95_ms: float = Field(ge=0.001, le=60_000.0)
     cache_tier: Literal["lru_local", "redis_edge", "lru_redis"] = "lru_redis"
     coalesce_requests: bool = True
     ttl_seconds: int = Field(default=300, ge=10, le=86_400)

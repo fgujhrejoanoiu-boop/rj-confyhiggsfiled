@@ -221,3 +221,150 @@ async def test_f21_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+@pytest.mark.asyncio
+async def test_f21_singleflight_and_canceled_waiter():
+    import asyncio
+    from core.edge_perf.local_cache import CacheKey, LocalSingleflightCache
+
+    cache = LocalSingleflightCache()
+    key = CacheKey("a", "role", "asset", "json")
+    calls = 0
+    entered = asyncio.Event()
+    release = asyncio.Event()
+
+    async def load():
+        nonlocal calls
+        calls += 1
+        entered.set()
+        await release.wait()
+        return b"data"
+
+    first = asyncio.create_task(cache.get_or_load(key, load))
+    await entered.wait()
+    others = [asyncio.create_task(cache.get_or_load(key, load)) for _ in range(8)]
+    await asyncio.sleep(0)
+    first.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await first
+    release.set()
+    assert await asyncio.gather(*others) == [b"data"] * 8 and calls == 1
+    assert await cache.get_or_load(key, load) == b"data" and calls == 1
+    await cache.close()
+
+
+@pytest.mark.asyncio
+async def test_f21_tenant_scope_ttl_and_lru_bounds():
+    from core.edge_perf.local_cache import CacheKey, LocalSingleflightCache
+
+    now = [0.0]
+    cache = LocalSingleflightCache(
+        max_entries=2,
+        max_bytes=4,
+        max_value_bytes=2,
+        ttl_seconds=1,
+        clock=lambda: now[0],
+    )
+    calls = []
+
+    async def load():
+        calls.append(1)
+        return b"ab"
+
+    keys = [
+        CacheKey("a", "role", "asset", "json"),
+        CacheKey("b", "role", "asset", "json"),
+        CacheKey("a", "other", "asset", "json"),
+    ]
+    for k in keys[:2]:
+        await cache.get_or_load(k, load)
+    await cache.get_or_load(keys[0], load)
+    await cache.get_or_load(keys[2], load)
+    await cache.get_or_load(keys[1], load)
+    assert len(calls) == 4
+    now[0] = 2
+    await cache.get_or_load(keys[1], load)
+    assert len(calls) == 5
+    await cache.close()
+
+
+@pytest.mark.asyncio
+async def test_f21_invalidation_cannot_repopulate_and_loader_bounds():
+    import asyncio
+    from core.edge_perf.local_cache import CacheKey, LocalSingleflightCache
+
+    cache = LocalSingleflightCache(max_inflight=1, max_value_bytes=4)
+    key = CacheKey("a", "role", "asset", "json")
+    entered = asyncio.Event()
+
+    async def resistant():
+        entered.set()
+        try:
+            await asyncio.sleep(30)
+        except asyncio.CancelledError:
+            return b"old"
+        return b"old"
+
+    task = asyncio.create_task(cache.get_or_load(key, resistant))
+    await entered.wait()
+    with pytest.raises(RuntimeError):
+        await cache.get_or_load(CacheKey("b", "role", "asset", "json"), resistant)
+    cache.invalidate(key)
+    with pytest.raises(asyncio.CancelledError):
+        await task
+
+    async def new():
+        return b"new"
+
+    assert await cache.get_or_load(key, new) == b"new"
+    cache.invalidate(key)
+
+    async def oversized():
+        return b"12345"
+
+    with pytest.raises(ValueError):
+        await cache.get_or_load(key, oversized)
+    assert await cache.get_or_load(key, new) == b"new"
+    await cache.close()
+
+
+@pytest.mark.asyncio
+async def test_f21_timeout_does_not_cache_failed_load():
+    import asyncio
+    from core.edge_perf.local_cache import CacheKey, LocalSingleflightCache
+
+    cache = LocalSingleflightCache(load_timeout=0.01)
+    key = CacheKey("a", "scope", "asset", "json")
+
+    async def slow():
+        await asyncio.sleep(1)
+        return b"late"
+
+    with pytest.raises(TimeoutError):
+        await cache.get_or_load(key, slow)
+
+    async def fast():
+        return b"fresh"
+
+    assert await cache.get_or_load(key, fast) == b"fresh"
+    await cache.close()
+
+
+def test_f21_projection_disambiguates_tenant_and_cache_key():
+    from core.edge_perf import EdgePerfCreateRequest, EdgePerfOptimizationAdapter
+    from pydantic import ValidationError
+
+    adapter = EdgePerfOptimizationAdapter(signing_secret=TEST_SECRET.encode())
+
+    def project(tenant, key):
+        req = EdgePerfCreateRequest.model_validate({**CREATE_PAYLOAD, "cache_key": key})
+        return adapter.evaluate_benchmark(tenant_id=tenant, req=req)[0]
+
+    assert (
+        project("a:b", "cc")["cache_key_hash"] != project("a", "b:cc")["cache_key_hash"]
+    )
+    with pytest.raises(ValidationError):
+        EdgePerfCreateRequest.model_validate(
+            {**CREATE_PAYLOAD, "baseline_p95_ms": 5e-324}
+        )
