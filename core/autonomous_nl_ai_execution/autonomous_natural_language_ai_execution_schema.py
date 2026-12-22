@@ -31,8 +31,8 @@ class AutonomousNlAiExecutionCreateRequest(BaseModel):
     mcp_tools: list[ALLOWED_MCP_TOOLS] = Field(..., min_length=1, max_length=16)
     dag_edges: list[AutonomousDagEdge] = Field(default_factory=list, max_length=64)
     shot_count: int = Field(default=4, ge=1, le=200)
-    estimated_gpu_usd: float = Field(..., ge=0.0, le=5000.0)
-    max_gpu_usd: float = Field(default=25.0, gt=0.0, le=5000.0)
+    estimated_gpu_usd: float = Field(..., ge=0.0, le=5000.0, allow_inf_nan=False)
+    max_gpu_usd: float = Field(default=25.0, gt=0.0, le=5000.0, allow_inf_nan=False)
     max_retries_per_shot: int = Field(default=3, ge=0, le=3)
     nsfw_safety_filter: bool = True
     hitl_approved: bool = False
@@ -43,14 +43,5 @@ class AutonomousNlAiExecutionPatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(..., ge=1)
-    status: (
-        Literal[
-            "dispatched",
-            "awaiting_hitl_approval",
-            "completed",
-            "rolled_back",
-            "degraded",
-        ]
-        | None
-    ) = None
+    status: Literal["awaiting_hitl_approval", "cancelled"] | None = None
     metadata: dict[str, Any] | None = None

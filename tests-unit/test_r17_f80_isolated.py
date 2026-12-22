@@ -42,7 +42,7 @@ CREATE_PAYLOAD = {
     "hitl_approved": True,
     "metadata": {"workflow": "mcp-auto"},
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "completed"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "cancelled"}
 
 
 @pytest.mark.asyncio
@@ -71,6 +71,7 @@ async def test_f80_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         html = await console_resp.text()
         assert "R17-F80" in html
         assert SHORT_PREFIX in html
+        assert "Draft only" in html
 
         unauth = await client.post(
             ROADMAP_PREFIX,
@@ -119,6 +120,15 @@ async def test_f80_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F80"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "awaiting_hitl_approval"
+        assert created_data["payload"]["hitl_approved"] is False
+        assert created_data["payload"]["execution_verified"] is False
+        escalation = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "completed"},
+            headers={"X-API-Key": token_a},
+        )
+        assert escalation.status == 400
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -156,6 +166,7 @@ async def test_f80_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_a}
         )
         assert verified.status == 200
+        assert (await verified.json())["plan_signature_valid"] is True
 
         sse = await client.get(
             f"{ROADMAP_PREFIX}/{rid}/stream", headers={"X-API-Key": token_a}
@@ -226,3 +237,90 @@ async def test_f80_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_f80_signed_draft_only_and_bounded_shots(tmp_path):
+    from copy import deepcopy
+    from pydantic import ValidationError
+    from core.autonomous_nl_ai_execution.autonomous_natural_language_ai_execution_schema import (
+        AutonomousNlAiExecutionCreateRequest,
+    )
+
+    calls = []
+    runtime = build_f80_runtime(
+        db_path=tmp_path / "draft.db",
+        env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET},
+        pool_fn=lambda p: calls.append(p) or {"status": "completed"},
+    )
+    svc = runtime.service
+    first, _ = svc.create_or_replay(
+        tenant_id="tenant-a",
+        actor_id="actor-a",
+        idempotency_key="a",
+        raw_payload=CREATE_PAYLOAD,
+    )
+    second, replay = svc.create_or_replay(
+        tenant_id="tenant-a",
+        actor_id="actor-a",
+        idempotency_key="a",
+        raw_payload=CREATE_PAYLOAD,
+    )
+    assert replay and first["id"] == second["id"] and calls == []
+    data = first["payload"]
+    assert first["status"] == "awaiting_hitl_approval"
+    assert data["hitl_gate_required"] and not data["hitl_approved"]
+    assert not data["execution_verified"] and not data["safety_screened"]
+    plan = data["signed_plan"]
+    assert len(plan["shot_schedule"]) == 6
+    assert len({s["seed"] for s in plan["shot_schedule"]}) == 6
+    assert all(s["state"] == "planned" for s in plan["shot_schedule"])
+    assert svc.adapter.verify_plan_signature(plan, data["plan_signature"])
+    tampered = deepcopy(plan)
+    tampered["max_retries_per_shot"] = 3
+    assert not svc.adapter.verify_plan_signature(tampered, data["plan_signature"])
+    for changes in [
+        {"nsfw_safety_filter": False},
+        {"estimated_gpu_usd": 26},
+        {"mcp_tools": ["compile_node_graph", "compile_node_graph"]},
+        {
+            "dag_edges": [
+                {"source_node": "arbitrary", "target_node": "compile_node_graph"}
+            ]
+        },
+        {
+            "dag_edges": [
+                {
+                    "source_node": "compile_node_graph",
+                    "target_node": "bind_lora_and_controlnet",
+                }
+            ]
+            * 2
+        },
+    ]:
+        with pytest.raises((ValueError, ValidationError)):
+            req = AutonomousNlAiExecutionCreateRequest.model_validate(
+                {**CREATE_PAYLOAD, **changes}
+            )
+            svc.adapter.evaluate(tenant_id="tenant-a", req=req)
+    assert calls == []
+
+
+def test_f80_legacy_dispatch_not_verified(tmp_path):
+    runtime = build_f80_runtime(
+        db_path=tmp_path / "legacy.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    )
+    svc = runtime.service
+    rec, _ = svc.repo.create_idempotent(
+        tenant_id="tenant-a",
+        actor_id="actor-a",
+        idempotency_key="legacy",
+        request_fingerprint="legacy",
+        status="completed",
+        payload={"status": "completed", "hitl_approved": True},
+        event_type="legacy",
+    )
+    projected = svc.get(tenant_id="tenant-a", resource_id=rec.id)
+    assert projected["status"] == "legacy_unverified"
+    assert projected["payload"]["execution_verified"] is False
+    assert projected["payload"]["hitl_approved"] is False
+    assert not svc.verify(tenant_id="tenant-a", resource_id=rec.id)["valid"]

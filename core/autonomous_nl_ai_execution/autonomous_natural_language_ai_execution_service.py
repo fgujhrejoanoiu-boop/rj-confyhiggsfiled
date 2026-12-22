@@ -13,6 +13,7 @@ from core.autonomous_nl_ai_execution.autonomous_natural_language_ai_execution_sc
     AutonomousNlAiExecutionPatchRequest,
 )
 from core.r17_platform.db import (
+    ConflictError,
     NotFoundError,
     R17Batch1Database,
     R17FeatureRepository,
@@ -49,15 +50,31 @@ class AutonomousNlAiExecutionService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        valid = self.adapter.verify_stored_plan(rec.payload, rec.tenant_id)
+        status = rec.status
+        payload = dict(rec.payload)
+        if not valid or status not in (
+            "awaiting_hitl_approval",
+            "cancelled",
+            "deleted",
+        ):
+            status = "legacy_unverified"
+            payload = {
+                "status": status,
+                "execution_verified": False,
+                "hitl_approved": False,
+                "safety_screened": False,
+                "cost_estimate_verified": False,
+            }
         return {
             "id": rec.id,
             "feature_id": "R17-F80",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -89,8 +106,8 @@ class AutonomousNlAiExecutionService:
             status=evaluated["status"],
             payload=evaluated,
             event_type=EVENT_TYPE_F80,
-            usage_units=max(1, req.shot_count),
-            usage_unit_kind="autonomous_nl_shots",
+            usage_units=1,
+            usage_unit_kind="autonomous_nl_plan_record",
         )
         if not is_replay:
             self.observability.record(
@@ -136,6 +153,14 @@ class AutonomousNlAiExecutionService:
         current = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
         if current is None:
             raise NotFoundError(f"Autonomous execution plan '{resource_id}' not found.")
+        if not self.adapter.verify_stored_plan(current.payload, tenant_id):
+            raise ConflictError(
+                "OWN12_UNVERIFIED_PLAN", "Legacy or invalid plans cannot be promoted."
+            )
+        if current.status == "cancelled" and req.status == "awaiting_hitl_approval":
+            raise ConflictError(
+                "OWN12_CANCELLED_PLAN", "Cancelled plans cannot be reopened."
+            )
         new_payload = dict(current.payload)
         if req.metadata is not None:
             new_payload["metadata"] = dict(req.metadata)
@@ -163,6 +188,25 @@ class AutonomousNlAiExecutionService:
             event_type=f"{EVENT_TYPE_F80}.deleted",
         )
         return self._serialize(deleted)
+
+    def verify(self, *, tenant_id: str, resource_id: str) -> dict[str, Any]:
+        record = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if record is None:
+            raise NotFoundError("Autonomous execution plan not found.")
+        chain = self.repo.verify_audit_chain(
+            tenant_id=tenant_id, resource_id=resource_id
+        )
+        plan_valid = self.adapter.verify_stored_plan(record.payload, tenant_id)
+        return {
+            "valid": bool(
+                chain.get("valid")
+                and plan_valid
+                and record.status in ("awaiting_hitl_approval", "cancelled")
+            ),
+            "audit_chain": chain,
+            "plan_signature_valid": plan_valid,
+            "execution_verified": False,
+        }
 
     def verify_audit_chain(self, *, tenant_id: str, resource_id: str) -> dict[str, Any]:
         return self.repo.verify_audit_chain(

@@ -41,7 +41,8 @@
   </header>
   <div class="grid">
     <section class="card">
-      <h3>Create Record</h3>
+      <h3>Create review proposal</h3>
+      <p style="color:var(--muted)">Draft only. Submission does not approve, screen, dispatch or render any GPU work.</p>
       <textarea id="payloadInput"></textarea>
       <div style="margin-top:10px; display:flex; gap:10px;">
         <button id="createBtn">POST Create (Idempotent)</button>
@@ -84,7 +85,7 @@
   "max_gpu_usd": 25.0,
   "max_retries_per_shot": 2,
   "nsfw_safety_filter": true,
-  "hitl_approved": true,
+  "hitl_approved": false,
   "metadata": {
     "workflow": "mcp-auto"
   }
