@@ -41,23 +41,17 @@ class StoragePartitionBackupAdapter:
         self, *, tenant_id: str, req: StoragePartitionCreateRequest
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
         shard_bucket = compute_tenant_hash_shard(tenant_id, req.shard_count)
-        ym_slug = req.partition_month.replace("-", "_")
-        partition_suffix = f"_p_{ym_slug}_s{shard_bucket:03d}"
-        partition_name = f"{req.table_name}{partition_suffix}"
-        if len(partition_name) > 63:
-            fingerprint = sha256_hex(req.table_name)[:12]
-            prefix_length = 63 - len(partition_suffix) - len(fingerprint) - 1
-            partition_name = (
-                f"{req.table_name[:prefix_length]}_{fingerprint}{partition_suffix}"
-            )
-        ddl_preview = (
-            f'CREATE TABLE IF NOT EXISTS "{partition_name}" '
-            f'PARTITION OF "{req.table_name}" '
-            f"FOR VALUES WITH (MODULUS {req.shard_count}, REMAINDER {shard_bucket});"
+        from core.storage_partition.partition_ddl import build_partition_layout
+
+        layout = build_partition_layout(
+            req.table_name, req.partition_month, shard_bucket
         )
+        partition_name = layout.leaf_name
+        ddl_preview = layout.preview()
+        tenant_prefix = sha256_hex(tenant_id)
         backup_prefix = (
             f"s3://{req.object_store_bucket}/r17/{req.table_name}/"
-            f"month={req.partition_month}/shard={shard_bucket:03d}/"
+            f"tenant={tenant_prefix}/month={req.partition_month}/shard={shard_bucket:03d}/"
         )
         p95_ok = req.observed_p95_read_ms < P95_INDEXED_READ_SLA_MS
         status = "planned" if p95_ok else "degraded"
@@ -70,6 +64,11 @@ class StoragePartitionBackupAdapter:
             "shard_count": req.shard_count,
             "shard_bucket": shard_bucket,
             "partition_name": partition_name,
+            "month_partition_name": layout.month_name,
+            "partition_strategy": "range_month_list_explicit_sha_bucket",
+            "partition_execution_verified": False,
+            "backup_execution_verified": False,
+            "performance_measurement_verified": False,
             "ddl_preview": ddl_preview,
             "backup_prefix": backup_prefix,
             "retention_days": req.retention_days,
@@ -79,7 +78,13 @@ class StoragePartitionBackupAdapter:
         }
         base_payload["partition_digest"] = hmac.new(
             self.signing_secret,
-            canonical_json(base_payload).encode("utf-8"),
+            canonical_json(
+                {
+                    "domain": "r17-f17-plan-v2",
+                    "tenant_id": tenant_id,
+                    "plan": base_payload,
+                }
+            ).encode("utf-8"),
             hashlib.sha256,
         ).hexdigest()
 

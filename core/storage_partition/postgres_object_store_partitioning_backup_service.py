@@ -59,7 +59,12 @@ class StoragePartitionBackupService:
             "status": rec.status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": {
+                **rec.payload,
+                "partition_execution_verified": False,
+                "backup_execution_verified": False,
+                "performance_measurement_verified": False,
+            },
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -135,7 +140,7 @@ class StoragePartitionBackupService:
     ) -> dict[str, Any]:
         self.limiter.consume(tenant_id)
         req = StoragePartitionUpdateRequest.model_validate(raw_payload)
-        if req.status == "backed_up":
+        if req.status in {"backed_up", "active"}:
             if (
                 self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
                 is None
@@ -143,7 +148,7 @@ class StoragePartitionBackupService:
                 raise NotFoundError()
             raise ConflictError(
                 "R17_BACKUP_RECEIPT_REQUIRED",
-                "A completed backup requires a verified storage receipt.",
+                "An active partition or completed backup requires independently verified execution.",
             )
         updates: dict[str, Any] = {}
         if req.backup_note is not None:

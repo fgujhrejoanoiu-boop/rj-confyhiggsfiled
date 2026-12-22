@@ -255,3 +255,53 @@ def test_f17_long_table_names_keep_distinct_partition_identifiers():
     assert name("x") != name("y")
     assert len(name("x").encode()) <= 63
     assert len(name("y").encode()) <= 63
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("object_store_bucket", "bucket/path"),
+        ("object_store_bucket", "127.0.0.1"),
+        ("table_name", "workflows\n"),
+        ("partition_month", "0000-01"),
+    ],
+)
+def test_f17_rejects_unsafe_storage_plan(field, value):
+    from pydantic import ValidationError
+    from core.storage_partition import StoragePartitionCreateRequest
+
+    with pytest.raises(ValidationError):
+        StoragePartitionCreateRequest.model_validate({**CREATE_PAYLOAD, field: value})
+
+
+def test_f17_partition_preview_month_bounds_and_tenant_prefix():
+    from core.storage_partition import (
+        StoragePartitionBackupAdapter,
+        StoragePartitionCreateRequest,
+    )
+
+    adapter = StoragePartitionBackupAdapter(signing_secret=TEST_SECRET.encode())
+    req = StoragePartitionCreateRequest.model_validate(CREATE_PAYLOAD)
+    a = adapter.plan_partition_and_backup(tenant_id="a", req=req)[0]
+    b = adapter.plan_partition_and_backup(tenant_id="b", req=req)[0]
+    assert "FROM ('2026-12-01') TO ('2027-01-01')" in a["ddl_preview"]
+    assert "PARTITION BY LIST (shard_bucket)" in a["ddl_preview"]
+    assert a["backup_prefix"] != b["backup_prefix"]
+    assert a["partition_digest"] != b["partition_digest"]
+    assert not a["partition_execution_verified"] and not a["backup_execution_verified"]
+
+
+def test_f17_operator_allowlist_denies_sqlite(tmp_path):
+    from sqlalchemy import create_engine
+    from core.storage_partition.partition_ddl import ensure_partition
+
+    with pytest.raises(ValueError, match="PostgreSQL"):
+        ensure_partition(
+            create_engine(f"sqlite:///{tmp_path / 'db'}"),
+            schema="public",
+            table="workflows",
+            tenant_id="a",
+            month="2026-12",
+            shard_count=16,
+            allowed=frozenset({("a", "public", "workflows", 16)}),
+        )
