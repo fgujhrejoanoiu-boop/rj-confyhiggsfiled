@@ -23,7 +23,7 @@ CREATE_PAYLOAD = {
     "resolution": "1080p",
     "ttl_days": 30,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "pinned"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "archived"}
 
 
 @pytest.mark.asyncio
@@ -100,6 +100,28 @@ async def test_f70_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F70"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        alternate_resolution = await client.post(
+            SHORT_PREFIX,
+            json={**create_body, "resolution": "4k"},
+            headers={"X-API-Key": token_a, "Idempotency-Key": "alternate-resolution"},
+        )
+        assert alternate_resolution.status == 201
+        assert (await alternate_resolution.json())["payload"][
+            "cache_content_key"
+        ] != created_data["payload"]["cache_content_key"]
+        other_tenant = await client.post(
+            SHORT_PREFIX,
+            json=create_body,
+            headers={"X-API-Key": token_b, "Idempotency-Key": "other-tenant-key"},
+        )
+        assert other_tenant.status == 201
+        assert (await other_tenant.json())["payload"][
+            "cache_content_key"
+        ] != created_data["payload"]["cache_content_key"]
+        assert created_data["status"] == "planned"
+        assert created_data["payload"]["cache_key_version"] == 2
+        assert "cache_attestation_hmac" not in created_data["payload"]
+        assert "estimated_hit_rate_pct" not in created_data["payload"]
 
         replayed = await client.post(
             SHORT_PREFIX,

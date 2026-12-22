@@ -49,15 +49,25 @@ class ControlnetMapPrecacheService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        status = (
+            rec.status if rec.status in {"archived", "halted", "deleted"} else "planned"
+        )
+        keys = ("map_kind", "preprocessor_version", "resolution", "ttl_days")
+        payload = {k: rec.payload[k] for k in keys if k in rec.payload}
+        payload["status"] = status
+        if rec.payload.get("cache_key_version") == 2:
+            payload["cache_key_version"] = 2
+            payload["cache_content_key"] = rec.payload["cache_content_key"]
+        payload["cache_populated"] = False
         return {
             "id": rec.id,
             "feature_id": "R17-F70",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -90,7 +100,7 @@ class ControlnetMapPrecacheService:
             payload=evaluated,
             event_type=EVENT_TYPE_F70,
             usage_units=1,
-            usage_unit_kind="controlnet_precache_entries",
+            usage_unit_kind="controlnet_cache_plans",
         )
         if not is_replay:
             self.observability.record(

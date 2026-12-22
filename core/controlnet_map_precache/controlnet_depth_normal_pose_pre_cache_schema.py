@@ -18,7 +18,12 @@ class ControlnetMapPrecacheCreateRequest(BaseModel):
         "depth_anything_v2"
     )
     source_frame_sha256: str = Field(min_length=64, max_length=64)
-    preprocessor_version: str = Field(default="v2.1.0", min_length=2, max_length=32)
+    preprocessor_version: str = Field(
+        default="v2.1.0",
+        min_length=2,
+        max_length=32,
+        pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]*$",
+    )
     resolution: Literal["720p", "1080p", "4k"] = "1080p"
     ttl_days: int = Field(default=30, ge=1, le=30)
     metadata: dict[str, str] = Field(default_factory=dict)
@@ -35,6 +40,6 @@ class ControlnetMapPrecachePatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(ge=1)
-    status: Literal["cached", "evicted", "degraded", "pinned"] | None = None
+    status: Literal["archived"] | None = None
     ttl_days: int | None = Field(default=None, ge=1, le=30)
     metadata: dict[str, str] | None = None
