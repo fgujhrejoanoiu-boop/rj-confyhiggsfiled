@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+from core.enterprise_sso.oidc_verifier import TenantOIDCVerifier
+from core.enterprise_sso.scim_users import ScimUserDirectory
 from core.enterprise_sso.sso_saml_oidc_scim_immutable_audit_log_adapter import (
     EnterpriseSsoScimAdapter,
 )
@@ -46,6 +48,12 @@ class EnterpriseSsoScimService:
         )
         self.limiter = limiter or TenantTokenBucketLimiter()
         self.observability = ObservabilityRingBuffer(maxlen=1000)
+
+    def open_oidc_verifier(self, **trusted_configuration) -> TenantOIDCVerifier:
+        return TenantOIDCVerifier(self.repo.db, **trusted_configuration)
+
+    def open_scim_users(self, *, authorize: Callable[..., bool]) -> ScimUserDirectory:
+        return ScimUserDirectory(self.repo.db, authorize=authorize)
 
     @staticmethod
     def _public_status(status: str) -> str:
@@ -112,7 +120,7 @@ class EnterpriseSsoScimService:
             status=evaluated["status"],
             payload=evaluated,
             event_type=EVENT_TYPE_F27,
-            usage_units=len(evaluated["proposed_group_members"]),
+            usage_units=1,
             usage_unit_kind="scim_mapping_previews",
         )
         if not is_replay:
@@ -192,13 +200,17 @@ class EnterpriseSsoScimService:
         record = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
         if record is None:
             raise NotFoundError(f"SCIM mapping record '{resource_id}' not found.")
+        evidence = self.repo.verify_audit_chain(
+            tenant_id=tenant_id, resource_id=resource_id
+        )
         return {
             "id": record.id,
             "feature_id": "R17-F27",
             "status": self._public_status(record.status),
-            "verification_scope": "local_audit_chain",
             "permissions_applied": False,
-            **self.repo.verify_audit_chain(
-                tenant_id=tenant_id, resource_id=resource_id
+            **evidence,
+            "verification_scope": "local_audit_chain",
+            "audit_verification_scope": evidence.get(
+                "verification_scope", "legacy_local_chain"
             ),
         }
