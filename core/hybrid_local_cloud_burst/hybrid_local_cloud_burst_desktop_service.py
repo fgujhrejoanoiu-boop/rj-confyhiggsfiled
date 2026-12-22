@@ -49,15 +49,27 @@ class HybridLocalCloudBurstService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        status = (
+            rec.status
+            if rec.status in {"archived", "deprecated", "deleted"}
+            else "plan"
+        )
+        keys = ("workspace_id", "target_resolution", "missing_nodes")
+        payload = {k: rec.payload[k] for k in keys if k in rec.payload}
+        payload["status"] = status
+        payload["route"] = (
+            rec.payload["route"] if "egress_authorized" in rec.payload else "unverified"
+        )
+        payload.update(egress_authorized=False, local_inventory_verified=False)
         return {
             "id": rec.id,
             "feature_id": "R17-F72",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -90,7 +102,7 @@ class HybridLocalCloudBurstService:
             payload=evaluated,
             event_type=EVENT_TYPE_F72,
             usage_units=1,
-            usage_unit_kind="hybrid_burst_sessions",
+            usage_unit_kind="hybrid_placement_previews",
         )
         if not is_replay:
             self.observability.record(

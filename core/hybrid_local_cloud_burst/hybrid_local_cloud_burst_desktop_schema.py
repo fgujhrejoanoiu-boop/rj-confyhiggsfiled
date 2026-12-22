@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -19,8 +19,12 @@ class HybridLocalCloudBurstCreateRequest(BaseModel):
         "hybrid_auto"
     )
     keep_local_drafts_local: bool = True
-    local_installed_nodes: list[str] = Field(default_factory=list, max_length=64)
-    required_workflow_nodes: list[str] = Field(..., min_length=1, max_length=64)
+    local_installed_nodes: list[Annotated[str, Field(min_length=1, max_length=128)]] = (
+        Field(default_factory=list, max_length=64)
+    )
+    required_workflow_nodes: list[
+        Annotated[str, Field(min_length=1, max_length=128)]
+    ] = Field(..., min_length=1, max_length=64)
     target_resolution: Literal["720p", "1080p", "4K", "8K"] = "4K"
     estimated_vram_gb: float = Field(default=32.0, gt=0.0, le=256.0)
     metadata: dict[str, Any] = Field(default_factory=dict)
@@ -30,14 +34,5 @@ class HybridLocalCloudBurstPatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(..., ge=1)
-    status: (
-        Literal[
-            "local_ready",
-            "burst_dispatched",
-            "manifest_synced",
-            "completed",
-            "degraded",
-        ]
-        | None
-    ) = None
+    status: Literal["archived"] | None = None
     metadata: dict[str, Any] | None = None

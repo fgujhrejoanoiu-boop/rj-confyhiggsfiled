@@ -28,13 +28,15 @@ CREATE_PAYLOAD = {
     "estimated_vram_gb": 48.0,
     "metadata": {"project": "cinema"},
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "completed"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "archived"}
 
 
 @pytest.mark.asyncio
 async def test_f72_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
     env = {R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
     runtime = build_f72_runtime(db_path=tmp_path / "f72_api.db", env=env)
+    calls = []
+    runtime.service.adapter._pool_fn = calls.append
 
     token_a, _ = runtime.auth_store.issue_api_key(
         tenant_id="tenant-a", actor_id="actor-a", roles=["operator"]
@@ -105,6 +107,28 @@ async def test_f72_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F72"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        payload = created_data["payload"]
+        assert payload["route"] == "local_only"
+        assert created_data["status"] == "plan"
+        assert payload["egress_authorized"] is False
+        assert payload["missing_nodes"] == ["SUPIR_Upscale"]
+        assert not calls
+        assert "handoff_signature" not in payload
+        assert "auto_sync_manifest" not in payload
+        cloud = await client.post(
+            SHORT_PREFIX,
+            json={
+                **create_body,
+                "execution_tier": "cloud_burst_4k",
+                "keep_local_drafts_local": False,
+            },
+            headers={"X-API-Key": token_a, "Idempotency-Key": "cloud-proposal"},
+        )
+        assert cloud.status == 201
+        cloud_payload = (await cloud.json())["payload"]
+        assert cloud_payload["route"] == "cloud_candidate"
+        assert cloud_payload["egress_authorized"] is False
+        assert not calls
 
         replayed = await client.post(
             SHORT_PREFIX,
