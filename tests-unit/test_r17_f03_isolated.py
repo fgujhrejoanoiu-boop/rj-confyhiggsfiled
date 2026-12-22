@@ -259,3 +259,42 @@ def test_f03_compile_retry_preserves_reconciled_snapshot(mode):
             **baseline,
             "execution_mode": "deterministic_offline_fallback",
         }
+
+
+def test_f03_stale_patch_does_not_dispatch_compile(tmp_path):
+    from core.r17_platform.db import ConflictError
+
+    calls = []
+    runtime = build_f03_runtime(
+        db_path=tmp_path / "stale.db",
+        env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET},
+        pool_fn=lambda payload: calls.append(payload) or {},
+    )
+    service = runtime.service
+    record, _ = service.create_or_replay("tenant-a", "actor-a", "new", CREATE_PAYLOAD)
+    service.update_optimistic("tenant-a", "actor-a", record["id"], PATCH_PAYLOAD)
+    assert len(calls) == 2
+    with pytest.raises(ConflictError):
+        service.update_optimistic("tenant-a", "actor-a", record["id"], PATCH_PAYLOAD)
+    assert len(calls) == 2
+
+
+def test_f03_verify_detects_tampered_snapshot_projection(tmp_path):
+    from dataclasses import replace
+
+    runtime = build_f03_runtime(
+        db_path=tmp_path / "verify.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    )
+    service = runtime.service
+    record, _ = service.create_or_replay("tenant-a", "actor-a", "new", CREATE_PAYLOAD)
+    assert service.verify("tenant-a", record["id"])["valid"]
+    original = service.repo.get_by_id(tenant_id="tenant-a", resource_id=record["id"])
+    for key, value in [
+        ("compacted_state", {"cfg": 999}),
+        ("kernel_profile", {}),
+        ("tombstones", ["cfg"]),
+    ]:
+        service.repo.get_by_id = lambda **kwargs: replace(
+            original, payload={**original.payload, key: value}
+        )
+        assert not service.verify("tenant-a", record["id"])["valid"]

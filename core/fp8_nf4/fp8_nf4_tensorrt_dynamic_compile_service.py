@@ -14,6 +14,7 @@ from core.fp8_nf4.fp8_nf4_tensorrt_dynamic_compile_schema import (
     FP8CompileUpdateRequest,
 )
 from core.r17_platform.db import (
+    ConflictError,
     NotFoundError,
     R17Batch1Database,
     R17FeatureRepository,
@@ -199,6 +200,12 @@ class FP8DynamicCompileService:
         if current is None:
             raise NotFoundError(f"{FEATURE_CODE} resource '{resource_id}' not found.")
 
+        if current.version != req.expected_version:
+            raise ConflictError(
+                "OWN12_VERSION_CONFLICT",
+                f"Optimistic lock conflict: expected version {req.expected_version}, actual version {current.version}.",
+            )
+
         compile_result, degraded, error_envelope = self.adapter.compile_and_reconcile(
             tenant_id=tenant_id,
             model_id=str(current.payload["model_id"]),
@@ -280,21 +287,31 @@ class FP8DynamicCompileService:
         )
         record = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
 
-        digest_valid = True
+        digest_valid = False
         if record is not None:
-            recomputed = compact_snapshot(
-                model_id=str(record.payload["model_id"]),
-                precision=str(record.payload["precision"]),
-                engine_target=str(record.payload["engine_target"]),
-                max_batch_size=int(record.payload.get("max_batch_size", 4)),
-                vector_clock=dict(record.payload.get("vector_clock", {})),
-                reconciled_ops=list(record.payload.get("delta_ops", [])),
-            )
-            digest_valid = recomputed["plan_digest"] == record.payload.get(
-                "plan_digest"
-            ) and recomputed["compacted_snapshot_digest"] == record.payload.get(
-                "compacted_snapshot_digest"
-            )
+            try:
+                recomputed = compact_snapshot(
+                    model_id=str(record.payload["model_id"]),
+                    precision=str(record.payload["precision"]),
+                    engine_target=str(record.payload["engine_target"]),
+                    max_batch_size=int(record.payload.get("max_batch_size", 4)),
+                    vector_clock=dict(record.payload["vector_clock"]),
+                    reconciled_ops=list(record.payload["delta_ops"]),
+                )
+                digest_valid = all(
+                    recomputed[key] == record.payload.get(key)
+                    for key in (
+                        "plan_digest",
+                        "compacted_snapshot_digest",
+                        "compacted_state",
+                        "tombstones",
+                        "kernel_profile",
+                        "lamport_watermark",
+                        "compacted_op_count",
+                    )
+                )
+            except (KeyError, TypeError, ValueError, AttributeError):
+                digest_valid = False
 
         return {
             "feature_code": FEATURE_CODE,
