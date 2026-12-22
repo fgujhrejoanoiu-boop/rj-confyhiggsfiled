@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import {generateKeyHex,encryptEnvelope,decryptEnvelope} from "../../api_server/web_console/r17_f18_local_crypto.mjs";
+const key=generateKeyHex(),ctx={tenantId:"tenant-a",vaultId:"vault-a",keyId:"key-a"};
+const plain="synthetic secret 🧪";
+const a=await encryptEnvelope(plain,key,ctx), b=await encryptEnvelope(plain,key,ctx);
+assert.notEqual(a.nonceHex,b.nonceHex);
+assert.equal(await decryptEnvelope(a,key,ctx),plain);
+for(const field of ["tenantId","vaultId","keyId"]) await assert.rejects(decryptEnvelope(a,key,{...ctx,[field]:"wrong"}));
+await assert.rejects(decryptEnvelope(a,generateKeyHex(),ctx));
+await assert.rejects(decryptEnvelope({...a,tagHex:(a.tagHex[0]==="0"?"1":"0")+a.tagHex.slice(1)},key,ctx));
+await assert.rejects(decryptEnvelope({...a,ciphertextB64:(a.ciphertextB64[0]==="A"?"B":"A")+a.ciphertextB64.slice(1)},key,ctx));
+assert.ok(!JSON.stringify(a).includes(plain));
+assert.ok(!JSON.stringify(a).includes(key));
+console.log("WebCrypto AES-256-GCM round-trip, distinct nonces, wrong key/context and tampering rejected.");

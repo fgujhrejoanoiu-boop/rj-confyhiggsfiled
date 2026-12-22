@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Local vault cryptography</title></head>
+<body><main><h1>Local AES-256-GCM encryption</h1><p>Encrypt and decrypt in this browser, without posting data to the vault API. This is not remote storage, access authorization, or production key management. Keep your key securely; lost keys cannot be recovered here. Use a trusted HTTPS origin or localhost.</p>
+<p><label>Tenant context <input id="tenant" autocomplete="off"></label> <label>Vault context <input id="vault" autocomplete="off"></label> <label>Key identifier <input id="keyId" autocomplete="off"></label></p>
+<p><label>32-byte key (hex) <input id="key" type="password" autocomplete="off" size="68"></label> <button id="generate" type="button">Generate random key</button></p>
+<p><label>Plaintext<br><textarea id="plain" rows="7" cols="65" autocomplete="off"></textarea></label></p>
+<p><button id="encrypt" type="button">Encrypt locally</button> <button id="decrypt" type="button">Decrypt locally</button> <button id="clear" type="button">Clear fields</button></p>
+<p><label>Encrypted envelope JSON<br><textarea id="envelope" rows="9" cols="65" autocomplete="off"></textarea></label></p>
+<p id="status" role="status">Ready.</p><p>All three context fields must match on decryption. The key and plaintext never belong in the server metadata form.</p></main><script type="module" src="/console/r17/f18/local-crypto.mjs"></script></body></html>
