@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 from typing import Any, Callable
 
 from core.deterministic.deterministic_workflow_lockfiles_adapter import (
@@ -12,6 +13,7 @@ from core.deterministic.deterministic_workflow_lockfiles_schema import (
     LockfileUpdateRequest,
 )
 from core.r17_platform.db import (
+    ConflictError,
     NotFoundError,
     R17Batch1Database,
     R17FeatureRepository,
@@ -23,6 +25,7 @@ from core.r17_platform.resilience import (
     TenantCircuitBreaker,
     TenantTokenBucketLimiter,
     canonical_json,
+    hmac_sha256_hex,
     sha256_hex,
 )
 
@@ -34,9 +37,11 @@ class DeterministicWorkflowLockfilesService:
         self,
         db: R17Batch1Database,
         *,
+        signing_secret: bytes,
         pool_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
         limiter: TenantTokenBucketLimiter | None = None,
     ) -> None:
+        self._signing_secret = signing_secret
         self.repo = R17FeatureRepository(db, "R17-F01", "lck")
         self.adapter = DeterministicLockfileAdapter(
             pool_fn=pool_fn, circuit_breaker=TenantCircuitBreaker()
@@ -44,18 +49,68 @@ class DeterministicWorkflowLockfilesService:
         self.limiter = limiter or TenantTokenBucketLimiter()
         self.observability = ObservabilityRingBuffer(maxlen=1000)
 
+    def _sign_manifest(
+        self, tenant_id: str, idempotency_key: str, payload: dict[str, Any]
+    ) -> str:
+        fields = (
+            "manifest_version",
+            "schema_version",
+            "workflow_name",
+            "global_seed",
+            "topological_order",
+            "dag_depth",
+            "node_count",
+            "edge_count",
+            "graph_edges",
+            "pinned_manifest",
+            "lockfile_digest",
+            "execution_verified",
+        )
+        body = {
+            "domain": "r17-f01-manifest-v2",
+            "tenant_id": tenant_id,
+            "idempotency_key": idempotency_key,
+            **{k: payload[k] for k in fields},
+        }
+        return hmac_sha256_hex(self._signing_secret, canonical_json(body))
+
+    def _verify_manifest(self, rec: StoredRecord) -> bool:
+        try:
+            sig = rec.payload["manifest_signature"]
+            return bool(
+                rec.payload.get("manifest_version") == 2
+                and isinstance(sig, str)
+                and sig.isascii()
+                and hmac.compare_digest(
+                    sig,
+                    self._sign_manifest(
+                        rec.tenant_id, rec.idempotency_key, rec.payload
+                    ),
+                )
+                and self.adapter.verify_manifest(rec.payload)
+            )
+        except (KeyError, TypeError, ValueError, AttributeError):
+            return False
+
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        payload = dict(rec.payload)
+        valid = self._verify_manifest(rec)
+        payload["manifest_signature_valid"] = valid
+        payload["execution_verified"] = False
+        status = rec.status
+        if not valid and status in ("compiled", "verified", "locked"):
+            status = "legacy_unverified"
         return {
             "id": rec.id,
             "feature_id": "R17-F01",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -72,14 +127,19 @@ class DeterministicWorkflowLockfilesService:
         self.limiter.consume(tenant_id)
         req = LockfileCreateRequest.model_validate(raw_payload)
         fingerprint = sha256_hex(canonical_json(req.model_dump()))
-        compiled, degraded, fallback_err = self.adapter.compile_lockfile(
-            tenant_id=tenant_id, req=req
+        # Reserve the durable canonical lock before invoking any provider hook.
+        compiled = self.adapter.compile_local(req)
+        compiled.update(
+            manifest_version=2,
+            execution_verified=False,
+            degraded_fallback_used=False,
+            worker_callback_state="reserved"
+            if self.adapter.has_pool
+            else "not_requested",
         )
-        if degraded and fallback_err is not None:
-            compiled["degraded_fallback_used"] = True
-            compiled["fallback_envelope"] = fallback_err
-        else:
-            compiled["degraded_fallback_used"] = False
+        compiled["manifest_signature"] = self._sign_manifest(
+            tenant_id, idempotency_key, compiled
+        )
 
         rec, is_replay = self.repo.create_idempotent(
             tenant_id=tenant_id,
@@ -92,6 +152,33 @@ class DeterministicWorkflowLockfilesService:
             usage_units=max(1, len(req.nodes)),
             usage_unit_kind="lockfile_nodes",
         )
+        if not is_replay and self.adapter.has_pool:
+            evaluated, degraded, fallback_err = self.adapter.compile_lockfile(
+                tenant_id=tenant_id, req=req
+            )
+            # Provider metadata is explicitly not signed execution evidence.
+            metadata = {k: v for k, v in evaluated.items() if k not in compiled}
+            updates = {
+                "worker_callback_state": "degraded" if degraded else "returned",
+                "degraded_fallback_used": degraded,
+                "execution_mode": evaluated["execution_mode"],
+            }
+            try:
+                if len(canonical_json(metadata)) <= 4096:
+                    updates["worker_metadata"] = metadata
+            except (ValueError, TypeError):
+                pass
+            if degraded and fallback_err is not None:
+                updates["fallback_envelope"] = fallback_err
+            rec = self.repo.update_optimistic(
+                tenant_id=tenant_id,
+                actor_id=actor_id,
+                resource_id=rec.id,
+                expected_version=rec.version,
+                new_status=rec.status,
+                payload_updates=updates,
+                event_type=EVENT_TYPE_F01,
+            )
         if not is_replay:
             self.observability.record(
                 CloudEventEnvelope.build(
@@ -133,6 +220,13 @@ class DeterministicWorkflowLockfilesService:
     ) -> dict[str, Any]:
         self.limiter.consume(tenant_id)
         req = LockfileUpdateRequest.model_validate(raw_payload)
+        current = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if current is None:
+            raise NotFoundError("Lockfile not found.")
+        if req.status in ("locked", "verified") and not self._verify_manifest(current):
+            raise ConflictError(
+                "OWN12_UNVERIFIED_MANIFEST", "Recreate the legacy or invalid lockfile."
+            )
         updates: dict[str, Any] = {}
         if req.notes is not None:
             updates["notes"] = req.notes
@@ -185,9 +279,12 @@ class DeterministicWorkflowLockfilesService:
         return {
             "id": rec.id,
             "feature_id": "R17-F01",
-            "status": rec.status,
+            "status": self._serialize(rec)["status"],
             "lockfile_digest": rec.payload.get("lockfile_digest"),
             **chain,
+            "valid": bool(chain.get("valid") and self._verify_manifest(rec)),
+            "manifest_signature_valid": self._verify_manifest(rec),
+            "execution_verified": False,
         }
 
     def healthz(self, *, tenant_id: str = "system") -> dict[str, Any]:

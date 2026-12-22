@@ -63,10 +63,51 @@ class DeterministicLockfileAdapter:
             "dag_depth": depth,
             "node_count": len(ordered_nodes),
             "edge_count": len(req.edges),
+            "graph_edges": [list(edge) for edge in sorted(req.edges)],
             "pinned_manifest": pinned_manifest,
             "lockfile_digest": graph_digest,
             "execution_mode": "deterministic_offline_compiler",
         }
+
+    @property
+    def has_pool(self) -> bool:
+        return self._pool_fn is not None
+
+    def compile_local(self, req: LockfileCreateRequest) -> dict[str, Any]:
+        return self._compile_offline(req)
+
+    @staticmethod
+    def verify_manifest(payload: dict[str, Any]) -> bool:
+        try:
+            manifest = payload["pinned_manifest"]
+            nodes = [n["node_id"] for n in manifest]
+            edges = [tuple(edge) for edge in payload["graph_edges"]]
+            if len(set(nodes)) != len(nodes) or len(set(edges)) != len(edges):
+                return False
+            order, depth = kahn_topological_sort(nodes, edges)
+            if (
+                order != nodes
+                or order != payload["topological_order"]
+                or depth != payload["dag_depth"]
+                or len(nodes) != payload["node_count"]
+                or len(edges) != payload["edge_count"]
+            ):
+                return False
+            digest = sha256_hex(
+                canonical_json(
+                    {
+                        "schema_version": payload["schema_version"],
+                        "workflow_name": payload["workflow_name"],
+                        "global_seed": payload["global_seed"],
+                        "ordered_nodes": order,
+                        "pinned_manifest": manifest,
+                        "edges": sorted(edges),
+                    }
+                )
+            )
+            return digest == payload["lockfile_digest"]
+        except (KeyError, TypeError, ValueError, AttributeError):
+            return False
 
     def compile_lockfile(
         self, *, tenant_id: str, req: LockfileCreateRequest

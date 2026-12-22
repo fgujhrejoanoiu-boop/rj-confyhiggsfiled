@@ -43,7 +43,7 @@ def build_f01_runtime(
     pool_fn: Any = None,
 ) -> R17F01Runtime:
     source_env = env if env is not None else os.environ
-    load_validated_signing_secret(source_env)
+    signing_secret = load_validated_signing_secret(source_env)
     db = R17Batch1Database.from_sqlite_path(db_path)
     auth_store = R17AuthStore.from_sqlite_path(
         auth_db_path if auth_db_path is not None else db_path
@@ -53,7 +53,9 @@ def build_f01_runtime(
         db=db,
         auth_store=auth_store,
         auth_guard=auth_guard,
-        service=DeterministicWorkflowLockfilesService(db, pool_fn=pool_fn),
+        service=DeterministicWorkflowLockfilesService(
+            db, signing_secret=signing_secret, pool_fn=pool_fn
+        ),
     )
 
 

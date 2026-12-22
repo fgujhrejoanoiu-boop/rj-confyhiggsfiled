@@ -38,7 +38,7 @@ CREATE_PAYLOAD = {
     ],
     "edges": [["n1", "n2"]],
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "verified"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "locked"}
 
 
 @pytest.mark.asyncio
@@ -152,6 +152,7 @@ async def test_f01_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_a}
         )
         assert verified.status == 200
+        assert (await verified.json())["manifest_signature_valid"] is True
 
         sse = await client.get(
             f"{ROADMAP_PREFIX}/{rid}/stream", headers={"X-API-Key": token_a}
@@ -267,3 +268,66 @@ def test_f01_pool_cannot_change_canonical_lockfile(conflicting_result):
         assert not degraded and error is None
         assert result["execution_mode"] == "comfyui_execution_pool"
         assert result["worker_job"] == "job-123"
+
+
+def test_f01_reservation_precedes_callback_and_replay(tmp_path):
+    from core.r17_platform.db import ConflictError
+
+    calls = []
+
+    def pool(baseline):
+        calls.append(baseline)
+        assert runtime.service.repo.list_for_tenant(tenant_id="tenant-a")
+        return {"worker_job": "fixture"}
+
+    runtime = build_f01_runtime(
+        db_path=tmp_path / "reserved.db",
+        env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET},
+        pool_fn=pool,
+    )
+    svc = runtime.service
+
+    def create(body):
+        return svc.create_or_replay(
+            tenant_id="tenant-a",
+            actor_id="actor-a",
+            idempotency_key="same",
+            raw_payload=body,
+        )
+
+    first, replay = create(CREATE_PAYLOAD)
+    assert not replay and len(calls) == 1
+    second, replay = create(CREATE_PAYLOAD)
+    assert replay and first["id"] == second["id"] and len(calls) == 1
+    assert second["payload"]["worker_metadata"]["worker_job"] == "fixture"
+    with pytest.raises(ConflictError):
+        create({**CREATE_PAYLOAD, "global_seed": 11})
+    assert len(calls) == 1
+
+
+def test_f01_manifest_detects_persisted_tampering(tmp_path):
+    from copy import deepcopy
+    from dataclasses import replace
+
+    runtime = build_f01_runtime(
+        db_path=tmp_path / "manifest.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    )
+    svc = runtime.service
+    record, _ = svc.create_or_replay(
+        tenant_id="tenant-a",
+        actor_id="actor-a",
+        idempotency_key="signed",
+        raw_payload=CREATE_PAYLOAD,
+    )
+    assert not record["payload"]["execution_verified"]
+    assert svc.verify(tenant_id="tenant-a", resource_id=record["id"])["valid"]
+    stored = svc.repo.get_by_id(tenant_id="tenant-a", resource_id=record["id"])
+    for key, value in [
+        ("graph_edges", []),
+        ("pinned_manifest", []),
+        ("dag_depth", 999),
+    ]:
+        mutated = deepcopy(stored.payload)
+        mutated[key] = value
+        svc.repo.get_by_id = lambda **kwargs: replace(stored, payload=mutated)
+        assert not svc.verify(tenant_id="tenant-a", resource_id=record["id"])["valid"]
