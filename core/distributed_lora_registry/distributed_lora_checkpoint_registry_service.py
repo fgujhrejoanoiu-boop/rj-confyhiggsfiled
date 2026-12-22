@@ -49,15 +49,33 @@ class DistributedLoraRegistryService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        status = (
+            rec.status
+            if rec.status in {"archived", "deprecated", "deleted"}
+            else "manifest_draft"
+        )
+        keys = (
+            "artifact_name",
+            "artifact_kind",
+            "chunks",
+            "total_bytes",
+            "manifest_sha256",
+            "matched_expected_chunks",
+        )
+        payload = {k: rec.payload[k] for k in keys if k in rec.payload}
+        payload["status"] = status
+        if "chunks" not in payload:
+            payload.pop("manifest_sha256", None)
+        payload["publish_authorized"] = False
         return {
             "id": rec.id,
             "feature_id": "R17-F71",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -89,8 +107,8 @@ class DistributedLoraRegistryService:
             status=evaluated["status"],
             payload=evaluated,
             event_type=EVENT_TYPE_F71,
-            usage_units=max(1, len(req.chunk_payloads_hex)),
-            usage_unit_kind="registry_weight_chunks",
+            usage_units=1,
+            usage_unit_kind="registry_manifest_drafts",
         )
         if not is_replay:
             self.observability.record(

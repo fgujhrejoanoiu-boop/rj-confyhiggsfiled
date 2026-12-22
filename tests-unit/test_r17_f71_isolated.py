@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 import pytest
@@ -24,7 +26,7 @@ CREATE_PAYLOAD = {
     "target_pull_gbps": 10.0,
     "metadata": {"series": "v1"},
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "verified"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "deprecated"}
 
 
 @pytest.mark.asyncio
@@ -101,6 +103,37 @@ async def test_f71_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F71"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        empty = await client.post(
+            SHORT_PREFIX,
+            json={**create_body, "chunk_payloads_hex": ["  "]},
+            headers={"X-API-Key": token_a, "Idempotency-Key": "empty-chunk"},
+        )
+        assert empty.status == 400
+        assert created_data["status"] == "manifest_draft"
+        payload = created_data["payload"]
+        assert payload["total_bytes"] == 16
+        assert payload["matched_expected_chunks"] is False
+        assert "manifest_signature" not in payload
+        assert "oci_uri" not in payload
+        assert "chunk_payloads_hex" not in payload
+        assert "pull_kpi_met" not in payload
+        mismatch = await client.post(
+            SHORT_PREFIX,
+            json={**create_body, "expected_chunk_blake2b": ["0" * 64, "1" * 64]},
+            headers={"X-API-Key": token_a, "Idempotency-Key": "mismatch"},
+        )
+        assert mismatch.status == 400
+        expected_digest = [
+            hashlib.blake2b(bytes.fromhex(c), digest_size=32).hexdigest()
+            for c in create_body["chunk_payloads_hex"]
+        ]
+        matched = await client.post(
+            SHORT_PREFIX,
+            json={**create_body, "expected_chunk_blake2b": expected_digest},
+            headers={"X-API-Key": token_a, "Idempotency-Key": "matched"},
+        )
+        assert matched.status == 201
+        assert (await matched.json())["payload"]["matched_expected_chunks"] is True
 
         replayed = await client.post(
             SHORT_PREFIX,
