@@ -148,7 +148,12 @@ async def test_f26_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_a}
         )
         assert verified.status == 200
-        assert (await verified.json())["verification_scope"] == "local_audit_chain"
+        verification = await verified.json()
+        assert verification["verification_scope"] == "local_audit_chain"
+        assert verification["audit_verification_scope"] in {
+            "legacy_local_chain",
+            "v2_checkpoint_digests_and_current_state",
+        }
         cross_tenant_verify = await client.post(
             f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_b}
         )
@@ -264,3 +269,22 @@ def test_mail_metadata_validation():
         **{**CREATE_PAYLOAD, "recipient_email": "Alice@EXAMPLE.COM"}
     )
     assert result.recipient_email == "Alice@example.com"
+
+
+def test_legacy_reply_tokens_fail_closed(tmp_path):
+    import hashlib
+    import hmac
+
+    runtime = build_f26_runtime(
+        db_path=tmp_path / "f26_legacy.db",
+        env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET},
+    )
+    old = hmac.new(
+        TEST_SECRET.encode(), b"tenant-a:reply:thread", hashlib.sha256
+    ).hexdigest()
+    assert (
+        runtime.service.verify_reply_token(
+            tenant_id="tenant-a", thread_id="thread", token=old
+        )
+        is False
+    )

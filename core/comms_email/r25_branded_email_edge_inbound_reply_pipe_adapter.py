@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
-import hmac
 from typing import Any, Callable
 
 from core.comms_email.r25_branded_email_edge_inbound_reply_pipe_schema import (
@@ -32,13 +30,9 @@ class BrandedEmailEdgeAdapter:
         self.pool_fn = pool_fn
         self.circuit_breaker = circuit_breaker or TenantCircuitBreaker()
 
-    def build_reply_token(self, *, tenant_id: str, thread_id: str) -> str:
-        msg = f"{tenant_id}:reply:{thread_id}".encode("utf-8")
-        return hmac.new(self.signing_secret, msg, hashlib.sha256).hexdigest()
-
-    def verify_reply_token(self, *, tenant_id: str, thread_id: str, token: str) -> bool:
-        expected = self.build_reply_token(tenant_id=tenant_id, thread_id=thread_id)
-        return hmac.compare_digest(expected, token)
+    def verify_reply_token(self, **_unused: str) -> bool:
+        """Legacy local HMAC tokens are not authenticated inbound credentials."""
+        return False
 
     def dispatch_email(
         self, *, tenant_id: str, req: EmailEdgeCreateRequest

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+from core.comms_email.signed_spool import DKIMPreparedSpool
 from core.comms_email.r25_branded_email_edge_inbound_reply_pipe_adapter import (
     BrandedEmailEdgeAdapter,
 )
@@ -51,6 +52,10 @@ class BrandedEmailEdgeService:
         return self.adapter.verify_reply_token(
             tenant_id=tenant_id, thread_id=thread_id, token=token
         )
+
+    def open_prepared_spool(self, **configured_policy) -> DKIMPreparedSpool:
+        """Trusted worker opt-in; no transport is started."""
+        return DKIMPreparedSpool(self.repo, **configured_policy)
 
     @staticmethod
     def _public_status(status: str) -> str:
@@ -208,13 +213,17 @@ class BrandedEmailEdgeService:
         record = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
         if record is None:
             raise NotFoundError(f"Email edge record '{resource_id}' not found.")
+        evidence = self.repo.verify_audit_chain(
+            tenant_id=tenant_id, resource_id=resource_id
+        )
         return {
             "id": record.id,
             "feature_id": "R17-F26",
             "status": self._public_status(record.status),
-            "verification_scope": "local_audit_chain",
             "delivery_verified": False,
-            **self.repo.verify_audit_chain(
-                tenant_id=tenant_id, resource_id=resource_id
+            **evidence,
+            "verification_scope": "local_audit_chain",
+            "audit_verification_scope": evidence.get(
+                "verification_scope", "legacy_local_chain"
             ),
         }
