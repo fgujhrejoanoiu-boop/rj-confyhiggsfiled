@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 from typing import Any, Callable
 
+from core.analytics_bi.embed_rs256 import RS256EmbedIssuer
+from core.auth.r17_auth_guard import AuthenticatedPrincipal
 from core.analytics_bi.r37_embedded_analytics_executive_dashboards_adapter import (
     EmbeddedAnalyticsAdapter,
 )
@@ -12,6 +16,7 @@ from core.analytics_bi.r37_embedded_analytics_executive_dashboards_schema import
     AnalyticsEmbedUpdateRequest,
 )
 from core.r17_platform.db import (
+    ConflictError,
     NotFoundError,
     R17Batch1Database,
     R17FeatureRepository,
@@ -59,7 +64,25 @@ class EmbeddedAnalyticsService:
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
             "payload": {
-                key: value for key, value in rec.payload.items() if key != "embed_jwt"
+                key: value
+                for key, value in rec.payload.items()
+                if key
+                in {
+                    "contract",
+                    "owner",
+                    "status",
+                    "dashboard_id",
+                    "schedule_cron",
+                    "ttl_seconds",
+                    "widget_ids",
+                    "observed_p95_render_ms",
+                    "render_sla_within_250ms",
+                    "reported_render_within_250ms",
+                    "embed_digest",
+                    "embed_mode",
+                    "degraded_fallback_used",
+                    "schedule_note",
+                }
             },
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
@@ -93,7 +116,7 @@ class EmbeddedAnalyticsService:
             payload=evaluated,
             event_type=EVENT_TYPE_F23,
             usage_units=1,
-            usage_unit_kind="embed_tokens",
+            usage_unit_kind="embed_configuration_previews",
         )
         if not is_replay:
             self.observability.record(
@@ -109,6 +132,51 @@ class EmbeddedAnalyticsService:
                 )
             )
         return self._serialize(rec, idempotent_replay=is_replay), is_replay
+
+    def issue_authorized_embed(
+        self,
+        *,
+        principal: AuthenticatedPrincipal,
+        resource_id: str,
+        issuer: RS256EmbedIssuer,
+        expected_version: int,
+    ) -> str:
+        """Internal-only issuance; never store or emit token in CRUD/SSE."""
+        self.limiter.consume(principal.tenant_id)
+        rec = self.repo.get_by_id(
+            tenant_id=principal.tenant_id, resource_id=resource_id
+        )
+        if rec is None:
+            raise NotFoundError("Dashboard not found.")
+        if rec.status != "degraded" or rec.version != expected_version:
+            raise PermissionError("Configuration is paused, archived, or stale")
+        material = {
+            "contract": "contracts.bi.embed.jwt.v1",
+            "tenant_id": principal.tenant_id,
+            "dashboard_id": rec.payload["dashboard_id"],
+            "schedule_cron": rec.payload["schedule_cron"],
+            "ttl_seconds": rec.payload["ttl_seconds"],
+            "widget_ids": rec.payload["widget_ids"],
+        }
+        expected = hmac.new(
+            self.adapter.signing_secret,
+            canonical_json(material).encode("utf-8"),
+            hashlib.sha256,
+        ).hexdigest()
+        digest = rec.payload.get("embed_digest")
+        if (
+            not isinstance(digest, str)
+            or not digest.isascii()
+            or not hmac.compare_digest(digest, expected)
+        ):
+            raise PermissionError("Configuration integrity check failed")
+        # Current authoritative external resource policy is enforced by issuer.
+        return issuer.issue(
+            principal,
+            dashboard_id=rec.payload["dashboard_id"],
+            widget_ids=tuple(rec.payload["widget_ids"]),
+            ttl_seconds=min(300, rec.payload["ttl_seconds"]),
+        )
 
     def get(self, *, tenant_id: str, resource_id: str) -> dict[str, Any]:
         rec = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
@@ -136,6 +204,15 @@ class EmbeddedAnalyticsService:
     ) -> dict[str, Any]:
         self.limiter.consume(tenant_id)
         req = AnalyticsEmbedUpdateRequest.model_validate(raw_payload)
+        current = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if current is None:
+            raise NotFoundError("Record not found.")
+        if current.version != req.expected_version:
+            raise ConflictError("OWN12_VERSION_CONFLICT", "Record changed.")
+        if current.status == "archived" and req.status != "archived":
+            raise ConflictError(
+                "OWN12_TERMINAL_STATUS", "Archived record cannot be reopened."
+            )
         updates: dict[str, Any] = {}
         if req.schedule_note is not None:
             updates["schedule_note"] = req.schedule_note

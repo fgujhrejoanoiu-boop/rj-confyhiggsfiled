@@ -113,14 +113,6 @@ class EmbeddedAnalyticsAdapter:
         def _primary() -> dict[str, Any]:
             result = dict(base_payload)
             result["embed_mode"] = "configuration_preview"
-            if self.pool_fn is not None:
-                result["bi_pool_ack"] = self.pool_fn(
-                    {
-                        "tenant_id": tenant_id,
-                        "dashboard_id": req.dashboard_id,
-                        "embed_digest": embed_digest,
-                    }
-                )
             return result
 
         def _fallback() -> dict[str, Any]:

@@ -1,0 +1,7 @@
+# R17-F23 internal RS256 embed issuer (Part of #1)
+
+An internal caller can supply an RSA private key (>=2048 bits), key ID, configured issuer and authoritative authorization callback to `RS256EmbedIssuer`. A fresh, exact tenant/actor/dashboard/all-widget grant is mandatory. The configuration service checks current version/status and HMAC before issuance. Tokens expire in at most 300 seconds, have a random JTI, and are returned only to the trusted internal caller, never stored in SQLite or emitted in CRUD/SSE. JWKS exposes public parameters only. Consumers must pin RS256, trusted issuer, audience, keys and resource scope. Pausing or archiving prevents further issuance; already issued credentials remain valid until expiry unless a future receiver enforces revocation. Existing historical stored tokens are masked, not erased.
+
+Run `PYTHONPATH=. python -m pytest -q -o asyncio_default_fixture_loop_scope=function tests-unit`. Tests use real disposable RSA keys, independent public-key signature verification, negative scope/TTL/signature tests, DB non-persistence, stale and paused configuration rejection. No production private key is generated or configured; the HTTP API is still a configuration preview. Actual provider/KMS/key rotation, live warehouse queries, scheduling, dashboard rendering and measured SLA remain open.
+
+Independent JWT consumer check: install PyJWT in an isolated environment and run `PYTHONPATH=. python scripts/ci/verify_r17_f23_pyjwt.py`; a standard RS256/JWKS consumer accepted the fixture and rejected wrong audience and issuer.
