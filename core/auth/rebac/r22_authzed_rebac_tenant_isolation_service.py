@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 from typing import Any, Callable
 
 from core.auth.rebac.r22_authzed_rebac_tenant_isolation_adapter import (
@@ -24,6 +25,7 @@ from core.r17_platform.resilience import (
     TenantTokenBucketLimiter,
     canonical_json,
     sha256_hex,
+    hmac_sha256_hex,
 )
 
 FEATURE_ID = "R17-F09"
@@ -41,8 +43,11 @@ class ReBACTenantIsolationService:
         db: R17Batch1Database,
         pool_fn: Callable[[str, ReBACCheckCreateRequest], dict[str, Any]] | None = None,
         limiter: TenantTokenBucketLimiter | None = None,
+        *,
+        signing_secret: bytes | None = None,
     ) -> None:
         self.db = db
+        self._signing_secret = signing_secret
         self.repo = R17FeatureRepository(db, FEATURE_ID, "rebac")
         self.adapter = ReBACTenantIsolationAdapter(pool_fn=pool_fn)
         self.limiter = limiter or TenantTokenBucketLimiter()
@@ -61,6 +66,48 @@ class ReBACTenantIsolationService:
             data=data,
         )
         return self.observability.record(envelope)
+
+    def _decision_signature(
+        self, *, tenant: str, key: str, fingerprint: str, evaluation: dict[str, Any]
+    ) -> str | None:
+        if self._signing_secret is None:
+            return None
+        return hmac_sha256_hex(
+            self._signing_secret,
+            canonical_json(
+                {
+                    "format": "r17-f09-history-v2",
+                    "tenant": tenant,
+                    "idempotency_key": key,
+                    "request_fingerprint": fingerprint,
+                    "evaluation": evaluation,
+                }
+            ),
+        )
+
+    def _history_valid(self, record: StoredRecord) -> bool:
+        try:
+            payload = record.payload
+            request = ReBACCheckCreateRequest.model_validate(
+                {k: payload[k] for k in ReBACCheckCreateRequest.model_fields}
+            ).model_dump(mode="json")
+            evaluation = payload["evaluation"]
+            expected = self._decision_signature(
+                tenant=record.tenant_id,
+                key=record.idempotency_key,
+                fingerprint=record.request_fingerprint,
+                evaluation=evaluation,
+            )
+            actual = payload.get("decision_signature")
+            return bool(
+                expected
+                and isinstance(actual, str)
+                and hmac.compare_digest(expected.encode(), actual.encode())
+                and sha256_hex(canonical_json(request)) == record.request_fingerprint
+                and payload["outbox_checksum"] == evaluation["outbox_checksum"]
+            )
+        except (ValueError, TypeError, KeyError, AttributeError):
+            return False
 
     def _serialize_record(
         self,
@@ -81,6 +128,16 @@ class ReBACTenantIsolationService:
             if error_envelope is None
             else error_envelope
         )
+        history_valid = self._history_valid(record)
+        payload = dict(record.payload)
+        # Old and invalid records are not trustworthy historical evidence.
+        # Even valid history is not a current authorization check.
+        if not history_valid:
+            payload["evaluation"] = {
+                "allowed": False,
+                "decision": "denied",
+                "reason": "historical_decision_not_verified",
+            }
         response: dict[str, Any] = {
             "id": record.id,
             "feature_id": FEATURE_ID,
@@ -88,9 +145,13 @@ class ReBACTenantIsolationService:
             "schema_version": CONTRACT_VERSION,
             "tenant_id": record.tenant_id,
             "idempotency_key": record.idempotency_key,
-            "status": record.status,
+            "status": "denied"
+            if record.status == "allowed" and not history_valid
+            else record.status,
             "version": record.version,
-            "payload": record.payload,
+            "payload": payload,
+            "historical_decision_valid": history_valid,
+            "authorization_current": False,
             "audit_checksum": record.audit_checksum,
             "deleted_at": record.deleted_at,
             "created_at": record.created_at,
@@ -118,18 +179,28 @@ class ReBACTenantIsolationService:
         canonical_request = request.model_dump(mode="json")
         request_fingerprint = sha256_hex(canonical_json(canonical_request))
 
-        evaluation, degraded_fallback_used, error_envelope = self.adapter.evaluate(
+        evaluation = self.adapter._evaluate_fail_closed(
             tenant_id=tenant_id,
             request=request,
+            execution_mode="provider_check_reserved"
+            if self.adapter.pool_fn
+            else "deterministic_provider_unconfigured",
         )
+        degraded_fallback_used = False
+        error_envelope = None
         stored_payload: dict[str, Any] = {
             **canonical_request,
             "evaluation": evaluation,
             "outbox_checksum": evaluation["outbox_checksum"],
-            "degraded_fallback_used": degraded_fallback_used,
-            "error_envelope": error_envelope,
+            "decision_signature": self._decision_signature(
+                tenant=tenant_id,
+                key=idempotency_key,
+                fingerprint=request_fingerprint,
+                evaluation=evaluation,
+            ),
+            "degraded_fallback_used": False,
+            "error_envelope": None,
         }
-
         record, is_replay = self.repo.create_idempotent(
             tenant_id=tenant_id,
             actor_id=actor_id,
@@ -142,6 +213,30 @@ class ReBACTenantIsolationService:
             usage_unit_kind="rebac_check",
         )
 
+        if not is_replay and self.adapter.pool_fn is not None:
+            evaluation, degraded_fallback_used, error_envelope = self.adapter.evaluate(
+                tenant_id=tenant_id, request=request
+            )
+            record = self.repo.update_optimistic(
+                tenant_id=tenant_id,
+                actor_id=actor_id,
+                resource_id=record.id,
+                expected_version=record.version,
+                new_status=evaluation["decision"],
+                payload_updates={
+                    "evaluation": evaluation,
+                    "outbox_checksum": evaluation["outbox_checksum"],
+                    "decision_signature": self._decision_signature(
+                        tenant=tenant_id,
+                        key=idempotency_key,
+                        fingerprint=request_fingerprint,
+                        evaluation=evaluation,
+                    ),
+                    "degraded_fallback_used": degraded_fallback_used,
+                    "error_envelope": error_envelope,
+                },
+                event_type=CLOUDEVENT_TYPE,
+            )
         effective_degraded = (
             bool(record.payload.get("degraded_fallback_used", False))
             if is_replay
@@ -281,6 +376,8 @@ class ReBACTenantIsolationService:
     def verify(self, tenant_id: str, resource_id: str) -> dict[str, Any]:
         """Verify the chained SHA-256 audit log and return usage totals for a record."""
         self.limiter.consume(tenant_id)
+        record = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        historical_valid = record is not None and self._history_valid(record)
         chain_result = self.repo.verify_audit_chain(
             tenant_id=tenant_id,
             resource_id=resource_id,
@@ -295,7 +392,9 @@ class ReBACTenantIsolationService:
             "ownership_code": OWNERSHIP_CODE,
             "tenant_id": tenant_id,
             "resource_id": resource_id,
-            "valid": chain_result["valid"],
+            "valid": bool(chain_result["valid"] and historical_valid),
+            "historical_decision_valid": historical_valid,
+            "authorization_current": False,
             "checkpoints": chain_result["checkpoints"],
             "head_checksum": chain_result.get("head_checksum"),
             "reason": chain_result.get("reason"),

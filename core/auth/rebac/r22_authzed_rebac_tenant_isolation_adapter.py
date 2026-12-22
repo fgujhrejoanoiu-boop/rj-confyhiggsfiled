@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import time
 from typing import Any, Callable
 
@@ -45,6 +46,7 @@ def compute_outbox_checksum(
         "decision": decision,
         "matched_relations": sorted(set(matched_relations)),
         "tuple_count": len(request.tuples),
+        "submitted_tuples": [item.model_dump(mode="json") for item in request.tuples],
     }
     return sha256_hex(canonical_json(outbox_record))
 
@@ -110,17 +112,54 @@ class ReBACTenantIsolationAdapter:
             raise RuntimeError("Authorization provider returned an invalid decision.")
         allowed = raw_result["allowed"]
         decision = "allowed" if allowed else "denied"
-        matched_relations = sorted(
-            {str(rel) for rel in raw_result.get("matched_relations", [])}
-        )
-        outbox_checksum = str(
-            raw_result.get("outbox_checksum")
-            or compute_outbox_checksum(
-                tenant_id=tenant_id,
-                request=request,
-                decision=decision,
-                matched_relations=matched_relations,
+        expected_scope = {
+            "tenant_id": tenant_id,
+            "subject_id": request.subject_id,
+            "permission": request.permission,
+            "resource_type": request.resource_type,
+            "resource_id": request.resource_id,
+            "requested_consistency_token": request.consistency_zed_token,
+        }
+        # Explicit provider contract: a positive response must identify the
+        # exact check it answers. Client tuples are never authorization evidence.
+        if allowed and raw_result.get("checked_scope") != expected_scope:
+            raise RuntimeError(
+                "Authorization provider response did not bind the requested scope."
             )
+        token = raw_result.get("consistency_zed_token")
+        if token is not None and (
+            not isinstance(token, str) or not token or len(token) > 4096
+        ):
+            raise RuntimeError(
+                "Authorization provider returned an invalid consistency token."
+            )
+        if allowed and request.consistency_zed_token is not None and token is None:
+            raise RuntimeError(
+                "Authorization provider omitted the requested consistency evidence."
+            )
+        relations = raw_result.get("matched_relations", [])
+        if (
+            not isinstance(relations, list)
+            or len(relations) > 32
+            or any(
+                not isinstance(rel, str) or rel not in RELATION_PERMISSIONS
+                for rel in relations
+            )
+        ):
+            raise RuntimeError("Authorization provider returned invalid relations.")
+        matched_relations = sorted(set(relations))
+        latency = raw_result.get("latency_ms", 0.0)
+        if (
+            type(latency) not in (int, float)
+            or not math.isfinite(latency)
+            or latency < 0
+        ):
+            raise RuntimeError("Authorization provider returned invalid latency.")
+        outbox_checksum = compute_outbox_checksum(
+            tenant_id=tenant_id,
+            request=request,
+            decision=decision,
+            matched_relations=matched_relations,
         )
         return {
             "allowed": allowed,
@@ -133,16 +172,14 @@ class ReBACTenantIsolationAdapter:
                 )
             ),
             "matched_relations": matched_relations,
-            "evaluated_tuples": int(
-                raw_result.get("evaluated_tuples", len(request.tuples))
-            ),
-            "consistency_zed_token": raw_result.get(
-                "consistency_zed_token", request.consistency_zed_token
-            ),
+            "evaluated_tuples": 0,
+            "consistency_zed_token": token,
+            "checked_scope": expected_scope,
+            "consistency_verified": False,
             "outbox_checksum": outbox_checksum,
             "execution_mode": "pool_primary",
             "decision_source": "configured_provider",
-            "latency_ms": float(raw_result.get("latency_ms", 0.0)),
+            "latency_ms": float(latency),
         }
 
     def evaluate(

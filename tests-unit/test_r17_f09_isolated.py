@@ -239,7 +239,18 @@ def test_f09_authorization_requires_a_provider_decision(provider_mode):
         if provider_mode == "unavailable":
             raise TimeoutError
         assert checked_request.tuples == []
-        return {"allowed": None if provider_mode == "malformed" else True}
+        return {
+            "allowed": None if provider_mode == "malformed" else True,
+            "checked_scope": {
+                "tenant_id": tenant_id,
+                "subject_id": request.subject_id,
+                "permission": request.permission,
+                "resource_type": request.resource_type,
+                "resource_id": request.resource_id,
+                "requested_consistency_token": request.consistency_zed_token,
+            },
+            "consistency_zed_token": "fixture-token",
+        }
 
     adapter = ReBACTenantIsolationAdapter(
         pool_fn=None if provider_mode == "unconfigured" else provider
@@ -247,3 +258,101 @@ def test_f09_authorization_requires_a_provider_decision(provider_mode):
     result, degraded, _ = adapter.evaluate(tenant_id="tenant-a", request=request)
     assert result["allowed"] is (provider_mode == "confirmed")
     assert degraded is (provider_mode in {"malformed", "unavailable"})
+
+
+def _provider_response(tenant, request):
+    return {
+        "allowed": True,
+        "checked_scope": {
+            "tenant_id": tenant,
+            "subject_id": request.subject_id,
+            "permission": request.permission,
+            "resource_type": request.resource_type,
+            "resource_id": request.resource_id,
+            "requested_consistency_token": request.consistency_zed_token,
+        },
+        "consistency_zed_token": "fixture-token",
+    }
+
+
+@pytest.mark.parametrize(
+    "fault", ["scope", "missing_token", "malformed_relations", "nan_latency"]
+)
+def test_f09_invalid_provider_scope_or_evidence_denied(fault):
+    from core.auth.rebac import ReBACCheckCreateRequest, ReBACTenantIsolationAdapter
+
+    request = ReBACCheckCreateRequest.model_validate(
+        {**CREATE_PAYLOAD, "consistency_zed_token": "wanted"}
+    )
+
+    def provider(tenant, checked):
+        result = _provider_response(tenant, checked)
+        if fault == "scope":
+            result["checked_scope"]["tenant_id"] = "other"
+        elif fault == "missing_token":
+            result.pop("consistency_zed_token")
+        elif fault == "malformed_relations":
+            result["matched_relations"] = "owner"
+        elif fault == "nan_latency":
+            result["latency_ms"] = float("nan")
+        return result
+
+    result, degraded, _ = ReBACTenantIsolationAdapter(pool_fn=provider).evaluate(
+        tenant_id="a", request=request
+    )
+    assert not result["allowed"] and degraded
+
+
+def test_f09_reserves_historical_decision_once_and_detects_tampering(tmp_path):
+    from core.r17_platform.db import ConflictError
+    from copy import deepcopy
+
+    calls = []
+
+    def provider(tenant, checked):
+        calls.append(checked)
+        assert checked.tuples == []
+        reserved = svc.repo.list_for_tenant(tenant_id=tenant)
+        assert len(reserved) == 1 and reserved[0].status == "denied"
+        response = _provider_response(tenant, checked)
+        response["outbox_checksum"] = "untrusted"
+        return response
+
+    svc = build_f09_runtime(
+        db_path=tmp_path / "reserve.db",
+        env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET},
+        pool_fn=provider,
+    ).service
+    first, replay = svc.create_or_replay("a", "actor", "one", CREATE_PAYLOAD)
+    assert not replay and first["version"] == 2
+    assert first["payload"]["evaluation"]["allowed"]
+    assert first["payload"]["outbox_checksum"] != "untrusted"
+    assert first["historical_decision_valid"] and not first["authorization_current"]
+    assert svc.create_or_replay("a", "actor", "one", CREATE_PAYLOAD)[1]
+    with pytest.raises(ConflictError):
+        svc.create_or_replay(
+            "a", "actor", "one", {**CREATE_PAYLOAD, "resource_id": "other"}
+        )
+    assert len(calls) == 1
+    assert svc.verify("a", first["id"])["valid"]
+    altered = deepcopy(first["payload"]["evaluation"])
+    altered["reason"] = "tampered"
+    svc.repo.update_optimistic(
+        tenant_id="a",
+        actor_id="actor",
+        resource_id=first["id"],
+        expected_version=2,
+        new_status="allowed",
+        payload_updates={"evaluation": altered},
+        event_type="test",
+    )
+    fetched = svc.get("a", first["id"])
+    assert (
+        not fetched["historical_decision_valid"]
+        and not fetched["authorization_current"]
+    )
+    assert (
+        fetched["status"] == "denied"
+        and not fetched["payload"]["evaluation"]["allowed"]
+    )
+    assert not svc.verify("a", first["id"])["valid"]

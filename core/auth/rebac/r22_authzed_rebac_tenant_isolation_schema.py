@@ -32,7 +32,7 @@ class ReBACCheckCreateRequest(BaseModel):
     resource_type: str = Field(..., min_length=1, max_length=128)
     resource_id: str = Field(..., min_length=1, max_length=256)
     consistency_zed_token: str | None = Field(default=None, max_length=256)
-    tuples: list[ReBACTuple] = Field(default_factory=list)
+    tuples: list[ReBACTuple] = Field(default_factory=list, max_length=256)
 
 
 class ReBACCheckUpdateRequest(BaseModel):
