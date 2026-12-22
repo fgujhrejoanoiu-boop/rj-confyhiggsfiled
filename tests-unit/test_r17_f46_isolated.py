@@ -99,6 +99,15 @@ async def test_f46_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F46"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "quarantined"
+        assert not created_data["payload"]["runtime_isolation_verified"]
+        assert created_data["payload"]["effective_egress_allowlist"] == []
+        rejected = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "approved"},
+            headers={"X-API-Key": token_a},
+        )
+        assert rejected.status == 400
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -136,6 +145,7 @@ async def test_f46_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_a}
         )
         assert verified.status == 200
+        assert (await verified.json())["review_signature_valid"] is True
 
         sse = await client.get(
             f"{ROADMAP_PREFIX}/{rid}/stream", headers={"X-API-Key": token_a}
@@ -206,3 +216,103 @@ async def test_f46_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_f46_tenant_digest_registry_is_not_runtime_admission(tmp_path):
+    import json
+    import hashlib
+    from copy import deepcopy
+
+    calls = []
+    source = CREATE_PAYLOAD["python_source"]
+    pin = hashlib.sha256(source.encode()).hexdigest()
+    registry = {"tenant-a": {CREATE_PAYLOAD["pack_name"]: pin}}
+    runtime = build_f46_runtime(
+        db_path=tmp_path / "registry.db",
+        env={
+            R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET,
+            "R17_F46_REVIEWED_SOURCE_DIGESTS_JSON": json.dumps(registry),
+        },
+        pool_fn=lambda x: calls.append(x) or {"status": "approved"},
+    )
+    svc = runtime.service
+    rec, _ = svc.create_or_replay(
+        tenant_id="tenant-a",
+        actor_id="actor-a",
+        idempotency_key="known",
+        raw_payload=CREATE_PAYLOAD,
+    )
+    payload = rec["payload"]
+    assert payload["operator_source_digest_match"]
+    assert (
+        not payload["runtime_isolation_verified"]
+        and payload["effective_egress_allowlist"] == []
+    )
+    assert rec["status"] == "quarantined" and not calls
+    assert svc.adapter.verify_review(payload, "tenant-a")
+    assert not svc.adapter.verify_review(payload, "tenant-b")
+    altered = deepcopy(payload)
+    altered["effective_egress_allowlist"] = ["mirror.internal"]
+    assert not svc.adapter.verify_review(altered, "tenant-a")
+    for tenant, changes in [
+        ("tenant-b", {}),
+        ("tenant-a", {"python_source": source + "\n# changed"}),
+    ]:
+        other, _ = svc.create_or_replay(
+            tenant_id=tenant,
+            actor_id="actor-a",
+            idempotency_key="different",
+            raw_payload={**CREATE_PAYLOAD, **changes},
+        )
+        assert (
+            not other["payload"]["operator_source_digest_match"]
+            and other["status"] == "quarantined"
+        )
+    changed = svc.update(
+        tenant_id="tenant-a",
+        actor_id="actor-a",
+        resource_id=rec["id"],
+        raw_payload={"expected_version": 1, "egress_allowlist": []},
+    )
+    assert svc.adapter.verify_review(changed["payload"], "tenant-a")
+    assert changed["payload"]["review_sha256"] != payload["review_sha256"]
+    from core.r17_platform.db import ConflictError
+    from core.custom_node_gate.sandboxed_custom_node_security_gate_schema import (
+        CustomNodeGateCreateRequest,
+    )
+
+    for host in ["*.example.net", "https://example.net", "example.net:80", "127.0.0.1"]:
+        with pytest.raises(ValueError):
+            CustomNodeGateCreateRequest.model_validate(
+                {**CREATE_PAYLOAD, "egress_allowlist": [host]}
+            )
+    with pytest.raises(ConflictError):
+        svc.update(
+            tenant_id="tenant-a",
+            actor_id="actor-a",
+            resource_id=rec["id"],
+            raw_payload={"expected_version": 2, "egress_allowlist": ["example.net"]},
+        )
+    assert not calls
+
+
+def test_f46_legacy_approval_masked(tmp_path):
+    runtime = build_f46_runtime(
+        db_path=tmp_path / "legacy.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    )
+    svc = runtime.service
+    rec, _ = svc.repo.create_idempotent(
+        tenant_id="tenant-a",
+        actor_id="actor-a",
+        idempotency_key="legacy",
+        request_fingerprint="old",
+        status="approved",
+        payload={"status": "approved"},
+        event_type="legacy",
+    )
+    projected = svc.get(tenant_id="tenant-a", resource_id=rec.id)
+    assert projected["status"] == "quarantined"
+    assert not projected["payload"]["runtime_isolation_verified"]
+    assert not svc.verify(tenant_id="tenant-a", resource_id=rec.id)[
+        "admission_verified"
+    ]
