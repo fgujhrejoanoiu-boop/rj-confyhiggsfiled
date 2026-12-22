@@ -28,7 +28,11 @@ from sqlalchemy import (
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, declarative_base, sessionmaker
 
-from core.r17_platform.resilience import compute_chained_checksum
+from core.r17_platform.resilience import (
+    canonical_json,
+    compute_chained_checksum,
+    sha256_hex,
+)
 
 R17Base = declarative_base()
 
@@ -467,6 +471,57 @@ class R17Batch1Database:
         return cls(f"sqlite:///{resolved}")
 
 
+def _audit_detail(
+    *,
+    action: str,
+    actor_id: str,
+    status: str,
+    payload: dict[str, Any],
+    deleted_at: str | None = None,
+) -> dict[str, Any]:
+    # Retain a digest, not an additional copy of potentially sensitive payload data.
+    return {
+        "checksum_version": 2,
+        "action": action,
+        "actor_id": actor_id,
+        "status": status,
+        "payload_digest": sha256_hex(canonical_json(payload)),
+        "deleted_at": deleted_at,
+    }
+
+
+def _audit_checksum_v2(
+    prev: str,
+    *,
+    feature: str,
+    tenant: str,
+    resource: str,
+    idempotency_key: str,
+    request_fingerprint: str,
+    seq: int,
+    event_type: str,
+    created_at: str,
+    recorded_at: str,
+    detail: dict[str, Any],
+) -> str:
+    return compute_chained_checksum(
+        prev,
+        {
+            "format": "r17-audit-v2",
+            "feature": feature,
+            "tenant": tenant,
+            "resource": resource,
+            "idempotency_key": idempotency_key,
+            "request_fingerprint": request_fingerprint,
+            "seq": seq,
+            "event_type": event_type,
+            "created_at": created_at,
+            "recorded_at": recorded_at,
+            "detail": detail,
+        },
+    )
+
+
 class R17FeatureRepository:
     """Live SQLAlchemy repository for an R17 feature entity with idempotency, locking, audit chain & immutable ledger."""
 
@@ -566,9 +621,23 @@ class R17FeatureRepository:
             now = _utc_iso()
             rec_id = f"{self.id_prefix}_{secrets.token_hex(10)}"
             genesis = "0" * 64
-            checksum = compute_chained_checksum(
-                genesis, {"id": rec_id, "status": status, "payload": payload}
+            detail = _audit_detail(
+                action="create", actor_id=actor_id, status=status, payload=payload
             )
+            checksum = _audit_checksum_v2(
+                genesis,
+                feature=self.feature_code,
+                tenant=tenant_id,
+                resource=rec_id,
+                idempotency_key=idempotency_key,
+                request_fingerprint=request_fingerprint,
+                seq=1,
+                event_type=event_type,
+                created_at=now,
+                recorded_at=now,
+                detail=detail,
+            )
+
             row = self.model(
                 id=rec_id,
                 tenant_id=tenant_id,
@@ -603,9 +672,7 @@ class R17FeatureRepository:
                     prev_checksum=genesis,
                     audit_checksum=checksum,
                     event_type=event_type,
-                    detail_json=json.dumps(
-                        {"action": "create", "status": status, "actor_id": actor_id}
-                    ),
+                    detail_json=json.dumps(detail),
                     created_at=now,
                 )
             )
@@ -689,16 +756,26 @@ class R17FeatureRepository:
             merged_payload.update(payload_updates)
             prev_checksum = row.audit_checksum
             new_version = row.version + 1
-            new_checksum = compute_chained_checksum(
-                prev_checksum,
-                {
-                    "id": row.id,
-                    "version": new_version,
-                    "status": new_status,
-                    "payload": merged_payload,
-                },
-            )
             now = _utc_iso()
+            detail = _audit_detail(
+                action="update",
+                actor_id=actor_id,
+                status=new_status,
+                payload=merged_payload,
+            )
+            new_checksum = _audit_checksum_v2(
+                prev_checksum,
+                feature=self.feature_code,
+                tenant=tenant_id,
+                resource=row.id,
+                idempotency_key=row.idempotency_key,
+                request_fingerprint=row.request_fingerprint,
+                seq=new_version,
+                event_type=event_type,
+                created_at=row.created_at,
+                recorded_at=now,
+                detail=detail,
+            )
             self._write_if_current(
                 session,
                 row,
@@ -733,9 +810,7 @@ class R17FeatureRepository:
                     prev_checksum=prev_checksum,
                     audit_checksum=new_checksum,
                     event_type=event_type,
-                    detail_json=json.dumps(
-                        {"action": "update", "status": new_status, "actor_id": actor_id}
-                    ),
+                    detail_json=json.dumps(detail),
                     created_at=now,
                 )
             )
@@ -768,9 +843,25 @@ class R17FeatureRepository:
 
             now = _utc_iso()
             prev_checksum = row.audit_checksum
-            new_checksum = compute_chained_checksum(
+            detail = _audit_detail(
+                action="soft_delete",
+                actor_id=actor_id,
+                status="deleted",
+                payload=json.loads(row.payload_json),
+                deleted_at=now,
+            )
+            new_checksum = _audit_checksum_v2(
                 prev_checksum,
-                {"id": row.id, "action": "soft_delete", "deleted_at": now},
+                feature=self.feature_code,
+                tenant=tenant_id,
+                resource=row.id,
+                idempotency_key=row.idempotency_key,
+                request_fingerprint=row.request_fingerprint,
+                seq=row.version + 1,
+                event_type=event_type,
+                created_at=row.created_at,
+                recorded_at=now,
+                detail=detail,
             )
             self._write_if_current(
                 session,
@@ -804,9 +895,7 @@ class R17FeatureRepository:
                     prev_checksum=prev_checksum,
                     audit_checksum=new_checksum,
                     event_type=event_type,
-                    detail_json=json.dumps(
-                        {"action": "soft_delete", "actor_id": actor_id}
-                    ),
+                    detail_json=json.dumps(detail),
                     created_at=now,
                 )
             )
@@ -846,25 +935,153 @@ class R17FeatureRepository:
             ]
 
     def verify_audit_chain(self, *, tenant_id: str, resource_id: str) -> dict[str, Any]:
-        checkpoints = self.list_checkpoints(
-            tenant_id=tenant_id, resource_id=resource_id
-        )
-        if not checkpoints:
-            return {
-                "valid": False,
-                "checkpoints": 0,
-                "reason": "No checkpoints recorded.",
-            }
-        prev = "0" * 64
-        for cp in checkpoints:
-            if cp["prev_checksum"] != prev:
+        # Fetch the row and all checkpoints in one statement. PostgreSQL READ
+        # COMMITTED gives each statement a consistent snapshot, unlike two reads.
+        cp_model = R17AuditCheckpointModel
+        with self.db.session_factory() as session:
+            rows = session.execute(
+                select(self.model, cp_model)
+                .outerjoin(
+                    cp_model,
+                    (cp_model.feature_code == self.feature_code)
+                    & (cp_model.tenant_id == self.model.tenant_id)
+                    & (cp_model.resource_id == self.model.id),
+                )
+                .where(self.model.id == resource_id, self.model.tenant_id == tenant_id)
+                .order_by(cp_model.seq.asc())
+            ).all()
+            if not rows or rows[0][1] is None:
                 return {
                     "valid": False,
-                    "checkpoints": len(checkpoints),
-                    "reason": f"Broken link at seq={cp['seq']}",
+                    "checkpoints": 0,
+                    "reason": "No record or checkpoints.",
                 }
-            prev = cp["audit_checksum"]
-        return {"valid": True, "checkpoints": len(checkpoints), "head_checksum": prev}
+            row = rows[0][0]
+            checkpoints = [item[1] for item in rows]
+            count = len(checkpoints)
+
+            def invalid(reason: str) -> dict[str, Any]:
+                return {"valid": False, "checkpoints": count, "reason": reason}
+
+            if row.version != count:
+                return invalid("Checkpoint count does not match record version.")
+            prev = "0" * 64
+            v2 = 0
+            details = []
+            try:
+                payload = json.loads(row.payload_json)
+                if not isinstance(payload, dict):
+                    return invalid("Invalid stored payload.")
+                for seq, cp in enumerate(checkpoints, 1):
+                    if cp.seq != seq or cp.prev_checksum != prev:
+                        return invalid(f"Broken sequence or link at seq={seq}")
+                    if len(cp.audit_checksum) != 64 or any(
+                        c not in "0123456789abcdef" for c in cp.audit_checksum
+                    ):
+                        return invalid(f"Invalid checksum at seq={seq}")
+                    detail = json.loads(cp.detail_json)
+                    if not isinstance(detail, dict):
+                        return invalid(f"Invalid checkpoint detail at seq={seq}")
+                    details.append(detail)
+                    action = detail.get("action")
+                    expected_action = (
+                        "create"
+                        if seq == 1
+                        else (
+                            "soft_delete"
+                            if seq == count and row.deleted_at is not None
+                            else "update"
+                        )
+                    )
+                    if action != expected_action:
+                        return invalid(f"Unexpected action at seq={seq}")
+                    if detail.get("checksum_version") == 2:
+                        v2 += 1
+                        expected = _audit_checksum_v2(
+                            prev,
+                            feature=self.feature_code,
+                            tenant=tenant_id,
+                            resource=resource_id,
+                            idempotency_key=row.idempotency_key,
+                            request_fingerprint=row.request_fingerprint,
+                            seq=seq,
+                            event_type=cp.event_type,
+                            created_at=row.created_at,
+                            recorded_at=cp.created_at,
+                            detail=detail,
+                        )
+                        if cp.audit_checksum != expected:
+                            return invalid(f"Checkpoint digest mismatch at seq={seq}")
+                    elif "checksum_version" in detail or v2:
+                        return invalid(
+                            f"Unsupported or downgraded checksum at seq={seq}"
+                        )
+                    prev = cp.audit_checksum
+                last = checkpoints[-1]
+                detail = details[-1]
+                if (
+                    last.audit_checksum != row.audit_checksum
+                    or last.created_at != row.updated_at
+                ):
+                    return invalid("Audit head does not match current record.")
+                if row.deleted_at is not None and (
+                    row.status != "deleted" or row.deleted_at != row.updated_at
+                ):
+                    return invalid("Deletion metadata does not match record.")
+                if detail.get("checksum_version") == 2:
+                    if (
+                        detail.get("status") != row.status
+                        or detail.get("deleted_at") != row.deleted_at
+                        or detail.get("payload_digest")
+                        != sha256_hex(canonical_json(payload))
+                    ):
+                        return invalid(
+                            "Current state does not match checkpoint digest."
+                        )
+                else:
+                    # Legacy writes stored only action/status, not a historical
+                    # payload digest. Verify the latest available payload, and
+                    # also the final delete checksum when the row was deleted.
+                    state_cp = last
+                    state_detail = detail
+                    if row.deleted_at is not None:
+                        if (
+                            count < 2
+                            or compute_chained_checksum(
+                                last.prev_checksum,
+                                {
+                                    "id": row.id,
+                                    "action": "soft_delete",
+                                    "deleted_at": row.deleted_at,
+                                },
+                            )
+                            != last.audit_checksum
+                        ):
+                            return invalid("Legacy delete checksum mismatch.")
+                        state_cp, state_detail = checkpoints[-2], details[-2]
+                    status = state_detail.get("status")
+                    material = {"id": row.id, "status": status, "payload": payload}
+                    if state_cp.seq != 1:
+                        material["version"] = state_cp.seq
+                    if (
+                        row.deleted_at is None and status != row.status
+                    ) or compute_chained_checksum(
+                        state_cp.prev_checksum, material
+                    ) != state_cp.audit_checksum:
+                        return invalid("Legacy current state checksum mismatch.")
+            except (ValueError, TypeError, AttributeError):
+                return invalid("Malformed audit or record data.")
+            return {
+                "valid": True,
+                "checkpoints": count,
+                "head_checksum": prev,
+                "v2_checkpoints": v2,
+                "legacy_checkpoints": count - v2,
+                "historical_payloads_verified": False,
+                "verification_scope": "v2_checkpoint_digests_and_current_state"
+                if v2 == count
+                else "legacy_links_and_current_state_with_v2_suffix",
+            }
 
     def get_tenant_usage_total(self, *, tenant_id: str) -> int:
         with self.db.session_factory() as session:

@@ -184,3 +184,180 @@ def test_list_has_stable_order_for_equal_timestamps(repository, monkeypatch):
         for offset in range(3)
     ]
     assert pages == ["rec_003", "rec_002", "rec_001"]
+
+
+@pytest.mark.parametrize(
+    "tamper",
+    [
+        "payload",
+        "version",
+        "head",
+        "sequence",
+        "actor",
+        "event",
+        "delete_checkpoint",
+        "fingerprint",
+    ],
+)
+def test_audit_v2_rejects_record_and_checkpoint_corruption(repository, tamper):
+    import json
+    from core.r17_platform.db import R17AuditCheckpointModel
+
+    first, _ = create(repository)
+    second = repository.update_optimistic(
+        tenant_id="a",
+        actor_id="actor",
+        resource_id=first.id,
+        expected_version=1,
+        new_status="updated",
+        payload_updates={"added": True},
+        event_type="update",
+    )
+    result = repository.verify_audit_chain(tenant_id="a", resource_id=first.id)
+    assert result["valid"] and result["v2_checkpoints"] == 2
+    assert not result["historical_payloads_verified"]
+    assert not repository.verify_audit_chain(tenant_id="other", resource_id=first.id)[
+        "valid"
+    ]
+    with repository.db.session_factory() as session:
+        row = session.get(repository.model, first.id)
+        cp = session.scalar(
+            select(R17AuditCheckpointModel).where(
+                R17AuditCheckpointModel.resource_id == first.id,
+                R17AuditCheckpointModel.seq == 1,
+            )
+        )
+        if tamper == "payload":
+            row.payload_json = '{"modified": true}'
+        elif tamper == "version":
+            row.version = 4
+        elif tamper == "head":
+            row.audit_checksum = "a" * 64
+        elif tamper == "sequence":
+            cp.seq = 0
+        elif tamper == "actor":
+            detail = json.loads(cp.detail_json)
+            detail["actor_id"] = "unauthorized"
+            cp.detail_json = json.dumps(detail)
+        elif tamper == "event":
+            cp.event_type = "forged"
+        elif tamper == "delete_checkpoint":
+            session.delete(cp)
+        elif tamper == "fingerprint":
+            row.request_fingerprint = "other"
+        session.commit()
+    assert second.version == 2
+    assert not repository.verify_audit_chain(tenant_id="a", resource_id=first.id)[
+        "valid"
+    ]
+
+
+def test_audit_v2_soft_delete_remains_verifiable(repository):
+    first, _ = create(repository)
+    repository.soft_delete(
+        tenant_id="a", actor_id="actor", resource_id=first.id, event_type="deleted"
+    )
+    result = repository.verify_audit_chain(tenant_id="a", resource_id=first.id)
+    assert result["valid"] and result["v2_checkpoints"] == 2
+    with repository.db.session_factory() as session:
+        row = session.get(repository.model, first.id)
+        row.payload_json = '{"changed":true}'
+        session.commit()
+    assert not repository.verify_audit_chain(tenant_id="a", resource_id=first.id)[
+        "valid"
+    ]
+
+
+def test_legacy_chain_can_be_extended_without_rewriting_history(repository):
+    import json
+    from core.r17_platform.db import R17AuditCheckpointModel
+    from core.r17_platform.resilience import compute_chained_checksum
+
+    first, _ = create(repository)
+    # Reproduce the original persisted v1 create material and checkpoint format.
+    legacy = compute_chained_checksum(
+        "0" * 64, {"id": first.id, "status": first.status, "payload": first.payload}
+    )
+    with repository.db.session_factory() as session:
+        row = session.get(repository.model, first.id)
+        cp = session.scalar(
+            select(R17AuditCheckpointModel).where(
+                R17AuditCheckpointModel.resource_id == first.id
+            )
+        )
+        row.audit_checksum = cp.audit_checksum = legacy
+        cp.detail_json = json.dumps(
+            {"action": "create", "status": first.status, "actor_id": "actor"}
+        )
+        session.commit()
+    result = repository.verify_audit_chain(tenant_id="a", resource_id=first.id)
+    assert result["valid"] and result["legacy_checkpoints"] == 1
+    repository.update_optimistic(
+        tenant_id="a",
+        actor_id="actor",
+        resource_id=first.id,
+        expected_version=1,
+        new_status="next",
+        payload_updates={"number": 2},
+        event_type="updated",
+    )
+    result = repository.verify_audit_chain(tenant_id="a", resource_id=first.id)
+    assert (
+        result["valid"]
+        and result["legacy_checkpoints"] == result["v2_checkpoints"] == 1
+    )
+    assert (
+        repository.list_checkpoints(tenant_id="a", resource_id=first.id)[0][
+            "audit_checksum"
+        ]
+        == legacy
+    )
+    with repository.db.session_factory() as session:
+        row = session.get(repository.model, first.id)
+        row.payload_json = '{"number":3}'
+        session.commit()
+    assert not repository.verify_audit_chain(tenant_id="a", resource_id=first.id)[
+        "valid"
+    ]
+
+
+def test_legacy_delete_checks_last_live_payload(repository):
+    import json
+    from core.r17_platform.db import R17AuditCheckpointModel
+    from core.r17_platform.resilience import compute_chained_checksum
+
+    first, _ = create(repository)
+    deleted = repository.soft_delete(
+        tenant_id="a", actor_id="actor", resource_id=first.id, event_type="deleted"
+    )
+    old_create = compute_chained_checksum(
+        "0" * 64, {"id": first.id, "status": first.status, "payload": first.payload}
+    )
+    old_delete = compute_chained_checksum(
+        old_create,
+        {"id": first.id, "action": "soft_delete", "deleted_at": deleted.deleted_at},
+    )
+    with repository.db.session_factory() as session:
+        row = session.get(repository.model, first.id)
+        cp1, cp2 = session.scalars(
+            select(R17AuditCheckpointModel)
+            .where(R17AuditCheckpointModel.resource_id == first.id)
+            .order_by(R17AuditCheckpointModel.seq)
+        ).all()
+        cp1.audit_checksum = old_create
+        cp1.detail_json = json.dumps(
+            {"action": "create", "status": first.status, "actor_id": "actor"}
+        )
+        cp2.prev_checksum = old_create
+        cp2.audit_checksum = row.audit_checksum = old_delete
+        cp2.detail_json = json.dumps({"action": "soft_delete", "actor_id": "actor"})
+        session.commit()
+    result = repository.verify_audit_chain(tenant_id="a", resource_id=first.id)
+    assert result["valid"] and result["legacy_checkpoints"] == 2
+    with repository.db.session_factory() as session:
+        row = session.get(repository.model, first.id)
+        row.payload_json = '{"modified":true}'
+        session.commit()
+    assert not repository.verify_audit_chain(tenant_id="a", resource_id=first.id)[
+        "valid"
+    ]
