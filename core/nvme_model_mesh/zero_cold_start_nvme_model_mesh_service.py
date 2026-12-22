@@ -12,6 +12,7 @@ from core.nvme_model_mesh.zero_cold_start_nvme_model_mesh_schema import (
     NvmeModelMeshUpdateRequest,
 )
 from core.r17_platform.db import (
+    ConflictError,
     NotFoundError,
     R17Batch1Database,
     R17FeatureRepository,
@@ -50,15 +51,29 @@ class NvmeModelMeshService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        status = rec.status
+        payload = rec.payload
+        if not self.adapter.verify_manifest(payload, rec.tenant_id) or status not in (
+            "planned",
+            "cancelled",
+            "deleted",
+        ):
+            status = "legacy_unverified"
+            payload = {
+                "status": status,
+                "mount_verified": False,
+                "encryption_verified": False,
+                "shard_bytes_verified": False,
+            }
         return {
             "id": rec.id,
             "feature_id": "R17-F42",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -90,8 +105,8 @@ class NvmeModelMeshService:
             status=evaluated["status"],
             payload=evaluated,
             event_type=EVENT_TYPE_F42,
-            usage_units=max(1, int(req.size_gb)),
-            usage_unit_kind="nvme_gb_mounted",
+            usage_units=1,
+            usage_unit_kind="nvme_manifest_records",
         )
         if not is_replay:
             self.observability.record(
@@ -137,11 +152,28 @@ class NvmeModelMeshService:
         existing = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
         if existing is None:
             raise NotFoundError(f"NVMe model mesh entry '{resource_id}' not found.")
-        updated_payload = dict(existing.payload)
-        if req.eviction_policy is not None:
-            updated_payload["eviction_policy"] = req.eviction_policy
-        if req.lora_encrypted is not None:
-            updated_payload["lora_encrypted"] = req.lora_encrypted
+        if existing.version != req.expected_version:
+            raise ConflictError("OWN12_VERSION_CONFLICT", "Optimistic lock conflict.")
+        if not self.adapter.verify_manifest(existing.payload, tenant_id):
+            raise ConflictError(
+                "OWN12_UNVERIFIED_MANIFEST", "Legacy manifest must be recreated."
+            )
+        if existing.status == "cancelled":
+            raise ConflictError(
+                "OWN12_CANCELLED_MANIFEST", "Cancelled manifest cannot be changed."
+            )
+        old = existing.payload
+        request = NvmeModelMeshCreateRequest(
+            model_id=old["model_id"],
+            size_gb=old["size_gb"],
+            storage_tier=old["storage_tier"],
+            eviction_policy=req.eviction_policy or old["eviction_policy"],
+            shards=old["shards"],
+            metadata=old.get("metadata", {}),
+        )
+        updated_payload, _, _ = self.adapter.mount_model(
+            tenant_id=tenant_id, req=request
+        )
         new_status = req.status or existing.status
         updated_payload["status"] = new_status
         rec = self.repo.update_optimistic(
@@ -154,6 +186,24 @@ class NvmeModelMeshService:
             event_type=EVENT_TYPE_F42,
         )
         return self._serialize(rec)
+
+    def verify(self, *, tenant_id: str, resource_id: str) -> dict[str, Any]:
+        rec = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if rec is None:
+            raise NotFoundError("Manifest not found.")
+        signed = self.adapter.verify_manifest(rec.payload, tenant_id)
+        chain = self.repo.verify_audit_chain(
+            tenant_id=tenant_id, resource_id=resource_id
+        )
+        return {
+            "valid": bool(
+                signed and chain.get("valid") and rec.status in ("planned", "cancelled")
+            ),
+            "manifest_signature_valid": signed,
+            "mount_verified": False,
+            "encryption_verified": False,
+            "audit_chain": chain,
+        }
 
     update_optimistic = update
 

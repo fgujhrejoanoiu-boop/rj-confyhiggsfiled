@@ -1,10 +1,14 @@
-"""Domain adapter for R17-F42 Zero-Cold-Start NVMe Model Mesh."""
+"""Signed NVMe model inventory proposals and worker-side shard byte validation."""
 
 from __future__ import annotations
 
-from typing import Any, Callable
+from decimal import Decimal, ROUND_HALF_UP
+import hashlib
+import hmac
+from typing import Any, BinaryIO, Callable
 
 from core.nvme_model_mesh.zero_cold_start_nvme_model_mesh_schema import (
+    ModelShard,
     NvmeModelMeshCreateRequest,
 )
 from core.r17_platform.resilience import (
@@ -14,11 +18,21 @@ from core.r17_platform.resilience import (
     sha256_hex,
 )
 
-_TIER_GBPS = {
-    "rdma_pinned": 25.0,
-    "nvme_of": 18.0,
-    "safetensors_mmap": 14.0,
-}
+_TIER_GBPS = {"rdma_pinned": 25, "nvme_of": 18, "safetensors_mmap": 14}
+
+
+def verify_shard_stream(stream: BinaryIO, expected: dict[str, Any]) -> bool:
+    """Verify already opened, application-authorized bytes, never open a caller path."""
+    shard = ModelShard.model_validate(expected)
+    digest = hashlib.sha256()
+    remaining = shard.size_bytes
+    while remaining:
+        chunk = stream.read(min(remaining, 1024 * 1024))
+        if not chunk or len(chunk) > remaining:
+            return False
+        digest.update(chunk)
+        remaining -= len(chunk)
+    return not stream.read(1) and hmac.compare_digest(digest.hexdigest(), shard.sha256)
 
 
 class NvmeModelMeshAdapter:
@@ -30,55 +44,74 @@ class NvmeModelMeshAdapter:
         circuit_breaker: TenantCircuitBreaker | None = None,
     ) -> None:
         self._signing_secret = signing_secret
-        self._pool_fn = pool_fn
-        self._cb = circuit_breaker or TenantCircuitBreaker()
+        # Keep legacy constructor compatibility; never mount from untrusted request.
 
     def mount_model(
-        self,
-        *,
-        tenant_id: str,
-        req: NvmeModelMeshCreateRequest,
+        self, *, tenant_id: str, req: NvmeModelMeshCreateRequest
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
-        bandwidth_gbps = _TIER_GBPS[req.storage_tier]
-        estimated_load_ms = round((req.size_gb / bandwidth_gbps) * 1000.0, 1)
+        size = Decimal(str(req.size_gb)) * Decimal(1_000_000_000)
+        if size != size.to_integral_value() or size < 1:
+            raise ValueError("size_gb must represent whole decimal bytes.")
+        shards = [s.model_dump() for s in sorted(req.shards, key=lambda s: s.name)]
+        if len({s["name"].casefold() for s in shards}) != len(shards):
+            raise ValueError("Duplicate shard names are not permitted.")
+        if shards and sum(s["size_bytes"] for s in shards) != int(size):
+            raise ValueError("Declared shard bytes must match model size.")
+        bandwidth = _TIER_GBPS[req.storage_tier]
+        estimated = (size / Decimal(bandwidth * 1_000_000)).quantize(
+            Decimal("0.1"), rounding=ROUND_HALF_UP
+        )
         manifest = {
+            "manifest_version": 1,
             "tenant_id": tenant_id,
             "model_id": req.model_id,
             "size_gb": req.size_gb,
+            "size_bytes": int(size),
             "storage_tier": req.storage_tier,
             "eviction_policy": req.eviction_policy,
-            "lora_encrypted": req.lora_encrypted,
+            "lora_encryption_required": True,
+            "encryption_verified": False,
+            "mount_verified": False,
+            "shard_bytes_verified": False,
+            "shards": shards,
+            "inventory_declared": bool(shards),
+            "illustrative_bandwidth_gbps": bandwidth,
+            "estimated_load_ms": float(estimated),
+            "estimate_verified": False,
         }
-        shard_digest_sha256 = sha256_hex(canonical_json(manifest))
-        mount_attestation_hmac = hmac_sha256_hex(
-            self._signing_secret, f"{tenant_id}:{shard_digest_sha256}"
+        digest = sha256_hex(canonical_json(manifest))
+        return (
+            {
+                **manifest,
+                "status": "planned",
+                "signed_manifest": manifest,
+                "manifest_sha256": digest,
+                "manifest_signature": hmac_sha256_hex(
+                    self._signing_secret, f"r17-f42-manifest-v1:{digest}"
+                ),
+                "metadata": dict(req.metadata),
+            },
+            False,
+            None,
         )
 
-        base_payload: dict[str, Any] = {
-            "status": "warm",
-            "model_id": req.model_id,
-            "size_gb": req.size_gb,
-            "storage_tier": req.storage_tier,
-            "eviction_policy": req.eviction_policy,
-            "lora_encrypted": req.lora_encrypted,
-            "estimated_load_ms": estimated_load_ms,
-            "shard_digest_sha256": shard_digest_sha256,
-            "mount_attestation_hmac": mount_attestation_hmac,
-            "kpi_target": "<1.5s 20GB load",
-            "metadata": dict(req.metadata),
-        }
-
-        def _primary() -> dict[str, Any]:
-            result = dict(base_payload)
-            if self._pool_fn is not None:
-                result["mount_ack"] = self._pool_fn(manifest)
-            return result
-
-        def _fallback() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["status"] = "degraded"
-            return result
-
-        return self._cb.execute_with_fallback(
-            tenant_id=tenant_id, primary_fn=_primary, fallback_fn=_fallback
+    def verify_manifest(self, payload: dict[str, Any], tenant_id: str) -> bool:
+        manifest = payload.get("signed_manifest")
+        sig = payload.get("manifest_signature")
+        if (
+            not isinstance(manifest, dict)
+            or manifest.get("manifest_version") != 1
+            or manifest.get("tenant_id") != tenant_id
+        ):
+            return False
+        if not isinstance(sig, str) or not sig.isascii():
+            return False
+        digest = sha256_hex(canonical_json(manifest))
+        return (
+            all(payload.get(k) == v for k, v in manifest.items())
+            and payload.get("manifest_sha256") == digest
+            and hmac.compare_digest(
+                sig,
+                hmac_sha256_hex(self._signing_secret, f"r17-f42-manifest-v1:{digest}"),
+            )
         )

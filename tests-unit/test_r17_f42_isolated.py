@@ -23,7 +23,7 @@ CREATE_PAYLOAD = {
     "eviction_policy": "lru_pinned_ram",
     "lora_encrypted": True,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "pinned"}
+PATCH_PAYLOAD = {"expected_version": 1, "eviction_policy": "lfu_vram"}
 
 
 @pytest.mark.asyncio
@@ -100,6 +100,15 @@ async def test_f42_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F42"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "planned"
+        assert not created_data["payload"]["mount_verified"]
+        assert not created_data["payload"]["encryption_verified"]
+        forbidden_status = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "warm"},
+            headers={"X-API-Key": token_a},
+        )
+        assert forbidden_status.status == 400
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -137,6 +146,7 @@ async def test_f42_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_a}
         )
         assert verified.status == 200
+        assert (await verified.json())["manifest_signature_valid"]
 
         sse = await client.get(
             f"{ROADMAP_PREFIX}/{rid}/stream", headers={"X-API-Key": token_a}
@@ -151,7 +161,12 @@ async def test_f42_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             headers={"X-API-Key": token_a},
         )
         assert patched.status == 200
-        assert (await patched.json())["version"] == 2
+        patched_data = await patched.json()
+        assert patched_data["version"] == 2
+        assert (
+            patched_data["payload"]["manifest_sha256"]
+            != created_data["payload"]["manifest_sha256"]
+        )
 
         stale = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",
@@ -207,3 +222,84 @@ async def test_f42_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_f42_signed_shard_inventory_and_byte_verification(tmp_path):
+    import hashlib
+    from io import BytesIO
+    from copy import deepcopy
+    from core.nvme_model_mesh.zero_cold_start_nvme_model_mesh_schema import (
+        NvmeModelMeshCreateRequest,
+    )
+    from core.nvme_model_mesh.zero_cold_start_nvme_model_mesh_adapter import (
+        verify_shard_stream,
+    )
+
+    calls = []
+    runtime = build_f42_runtime(
+        db_path=tmp_path / "mesh.db",
+        env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET},
+        pool_fn=lambda p: calls.append(p) or {"status": "warm"},
+    )
+    svc = runtime.service
+    fixture = b"synthetic-shard"
+    shard = {
+        "name": "model-1.safetensors",
+        "size_bytes": len(fixture),
+        "sha256": hashlib.sha256(fixture).hexdigest(),
+    }
+    body = {
+        **CREATE_PAYLOAD,
+        "size_gb": len(fixture) / 1_000_000_000,
+        "shards": [shard],
+    }
+    rec, _ = svc.create_or_replay(
+        tenant_id="tenant-a",
+        actor_id="actor-a",
+        idempotency_key="mesh",
+        raw_payload=body,
+    )
+    payload = rec["payload"]
+    assert payload["size_bytes"] == len(fixture)
+    assert svc.adapter.verify_manifest(
+        payload, "tenant-a"
+    ) and not svc.adapter.verify_manifest(payload, "tenant-b")
+    altered = deepcopy(payload)
+    altered["shards"][0]["size_bytes"] += 1
+    assert not svc.adapter.verify_manifest(altered, "tenant-a")
+    assert verify_shard_stream(BytesIO(fixture), shard)
+    assert not verify_shard_stream(BytesIO(fixture[:-1]), shard)
+    assert not verify_shard_stream(BytesIO(fixture + b"x"), shard)
+    assert not verify_shard_stream(BytesIO(b"x" + fixture[1:]), shard)
+    for changes in [
+        {"shards": [shard, shard]},
+        {"shards": [{**shard, "name": "../bad"}]},
+        {"size_gb": 1},
+        {"lora_encrypted": False},
+    ]:
+        with pytest.raises(ValueError):
+            svc.adapter.mount_model(
+                tenant_id="tenant-a",
+                req=NvmeModelMeshCreateRequest.model_validate({**body, **changes}),
+            )
+    assert calls == []
+
+
+def test_f42_legacy_mount_claim_unverified(tmp_path):
+    runtime = build_f42_runtime(
+        db_path=tmp_path / "legacy.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    )
+    svc = runtime.service
+    rec, _ = svc.repo.create_idempotent(
+        tenant_id="tenant-a",
+        actor_id="actor-a",
+        idempotency_key="old",
+        request_fingerprint="old",
+        status="warm",
+        payload={"status": "warm", "lora_encrypted": True},
+        event_type="legacy",
+    )
+    projected = svc.get(tenant_id="tenant-a", resource_id=rec.id)
+    assert projected["status"] == "legacy_unverified"
+    assert not projected["payload"]["encryption_verified"]
+    assert not svc.verify(tenant_id="tenant-a", resource_id=rec.id)["valid"]
