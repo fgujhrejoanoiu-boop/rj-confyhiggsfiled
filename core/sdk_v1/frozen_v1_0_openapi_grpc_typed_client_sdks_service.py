@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from core.r17_platform.db import (
+    ConflictError,
     NotFoundError,
     R17Batch1Database,
     R17FeatureRepository,
@@ -58,7 +59,14 @@ class FrozenSDKv1Service:
             "status": rec.status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": {
+                **rec.payload,
+                "live_contract_verified": False,
+                "sdk_packages_published": False,
+                "signature_verified": self.adapter.verify_manifest(
+                    rec.tenant_id, rec.payload
+                ),
+            },
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -75,9 +83,9 @@ class FrozenSDKv1Service:
         self.limiter.consume(tenant_id)
         req = SDKv1CreateRequest.model_validate(raw_payload)
         fingerprint = sha256_hex(canonical_json(req.model_dump()))
-        evaluated, degraded, fallback_err = self.adapter.build_sdk_contract(
-            tenant_id=tenant_id, req=req
-        )
+        evaluated, degraded, fallback_err = FrozenSDKv1Adapter(
+            signing_secret=self.adapter.signing_secret
+        ).build_sdk_contract(tenant_id=tenant_id, req=req)
         evaluated["degraded_fallback_used"] = degraded
         if degraded and fallback_err is not None:
             evaluated["fallback_envelope"] = fallback_err
@@ -94,6 +102,22 @@ class FrozenSDKv1Service:
             usage_unit_kind="sdk_contracts",
         )
         if not is_replay:
+            if self.adapter.pool_fn is not None:
+                evaluated, degraded, fallback_err = self.adapter.build_sdk_contract(
+                    tenant_id=tenant_id, req=req
+                )
+                evaluated["degraded_fallback_used"] = degraded
+                if degraded and fallback_err is not None:
+                    evaluated["fallback_envelope"] = fallback_err
+                rec = self.repo.update_optimistic(
+                    tenant_id=tenant_id,
+                    actor_id=actor_id,
+                    resource_id=rec.id,
+                    expected_version=rec.version,
+                    new_status=evaluated["status"],
+                    payload_updates=evaluated,
+                    event_type=EVENT_TYPE_F16,
+                )
             self.observability.record(
                 CloudEventEnvelope.build(
                     event_type=EVENT_TYPE_F16,
@@ -134,6 +158,14 @@ class FrozenSDKv1Service:
     ) -> dict[str, Any]:
         self.limiter.consume(tenant_id)
         req = SDKv1UpdateRequest.model_validate(raw_payload)
+        current = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if current is None:
+            raise NotFoundError("SDK contract not found.")
+        if req.status in {"frozen", "draft"} and req.status != current.status:
+            raise ConflictError(
+                "F16_IMMUTABLE_CONTRACT",
+                "Create a new contract instead of changing the freeze state.",
+            )
         updates: dict[str, Any] = {}
         if req.release_note is not None:
             updates["release_note"] = req.release_note
@@ -173,6 +205,10 @@ class FrozenSDKv1Service:
             "feature_id": "R17-F16",
             "status": rec.status,
             "sdk_digest": rec.payload.get("sdk_digest"),
+            "signature_verified": self.adapter.verify_manifest(
+                rec.tenant_id, rec.payload
+            ),
+            "live_contract_verified": False,
             **self.repo.verify_audit_chain(
                 tenant_id=tenant_id, resource_id=resource_id
             ),

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import re
 import time
 from typing import Any, Callable
 
@@ -50,6 +51,95 @@ def compile_typed_sdk_manifest(req: SDKv1CreateRequest) -> dict[str, Any]:
             }
         )
 
+    # Generate standalone artifacts from the explicit submitted schema subset. Names
+    # lacking field definitions are placeholders, never inferred from live routes.
+    names = sorted(
+        {
+            name
+            for ep in sorted_eps
+            for name in (ep["request_schema"], ep["response_schema"])
+        }
+    )
+    scalar_schema = {
+        "string": {"type": "string"},
+        "bool": {"type": "boolean"},
+        "int32": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+        },
+        "double": {"type": "number", "format": "double"},
+        "bytes": {"type": "string", "contentEncoding": "base64"},
+    }
+    components = {}
+    proto = ['syntax = "proto3";', "package atelier.r17.v1;", ""]
+    for name in names:
+        fields = sorted(req.message_fields.get(name, []), key=lambda f: f.number)
+        components[name] = {
+            "type": "object",
+            "properties": {f.name: scalar_schema[f.type] for f in fields},
+            "additionalProperties": False,
+        }
+        proto.append(f"message {name} {{")
+        proto.extend(f"  optional {f.type} {f.name} = {f.number};" for f in fields)
+        proto.extend(["}", ""])
+    proto.append("service AtelierR17V1 {")
+    proto.extend(
+        f"  rpc {m['rpc']} ({m['input']}) returns ({m['output']});"
+        for m in grpc_methods
+    )
+    proto.extend(["}", ""])
+    artifact_paths = {}
+    for ep in sorted_eps:
+        method = ep["method"].lower()
+        op = {
+            "operationId": openapi_paths[ep["path"]][method]["operationId"],
+            "responses": {
+                "200": {
+                    "description": "Submitted response contract",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": f"#/components/schemas/{ep['response_schema']}"
+                            }
+                        }
+                    },
+                }
+            },
+        }
+        parameters = [
+            {"name": name, "in": "path", "required": True, "schema": {"type": "string"}}
+            for name in re.findall(r"\{([^{}]+)\}", ep["path"])
+        ]
+        if method in {"get", "delete"}:
+            parameters.extend(
+                {"name": name, "in": "query", "required": False, "schema": schema}
+                for name, schema in components[ep["request_schema"]][
+                    "properties"
+                ].items()
+                if name not in {p["name"] for p in parameters}
+            )
+        else:
+            op["requestBody"] = {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": f"#/components/schemas/{ep['request_schema']}"
+                        }
+                    }
+                },
+            }
+        if parameters:
+            op["parameters"] = parameters
+        artifact_paths.setdefault(ep["path"], {})[method] = op
+    openapi_document = {
+        "openapi": "3.1.0",
+        "info": {"title": "Atelier R17 submitted contract", "version": req.api_version},
+        "paths": artifact_paths,
+        "components": {"schemas": components},
+    }
     sdk_artifacts = {
         lang: {
             "package": f"atelier-r17-sdk-{lang}",
@@ -66,6 +156,11 @@ def compile_typed_sdk_manifest(req: SDKv1CreateRequest) -> dict[str, Any]:
         "openapi_paths": openapi_paths,
         "grpc_service": {"service": "AtelierR17V1", "methods": grpc_methods},
         "sdk_artifacts": sdk_artifacts,
+        "openapi_document": openapi_document,
+        "proto_source": "\n".join(proto),
+        "placeholder_messages": sorted(set(names) - set(req.message_fields)),
+        "live_contract_verified": False,
+        "sdk_packages_published": False,
     }
 
 
@@ -83,6 +178,34 @@ class FrozenSDKv1Adapter:
         self.pool_fn = pool_fn
         self.circuit_breaker = circuit_breaker or TenantCircuitBreaker()
 
+    def verify_manifest(self, tenant_id: str, payload: dict[str, Any]) -> bool:
+        manifest = payload.get("manifest")
+        sig = payload.get("contract_signature_hmac_sha256")
+        if (
+            not isinstance(manifest, dict)
+            or not isinstance(sig, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", sig)
+        ):
+            return False
+        try:
+            digest = sha256_hex(canonical_json(manifest))
+            expected = hmac.new(
+                self.signing_secret,
+                canonical_json(
+                    {
+                        "domain": "r17-f16-contract-v2",
+                        "tenant_id": tenant_id,
+                        "manifest": manifest,
+                    }
+                ).encode("utf-8"),
+                hashlib.sha256,
+            ).hexdigest()
+        except (TypeError, ValueError):
+            return False
+        return payload.get("sdk_digest") == digest and hmac.compare_digest(
+            sig, expected
+        )
+
     def build_sdk_contract(
         self, *, tenant_id: str, req: SDKv1CreateRequest
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
@@ -92,7 +215,15 @@ class FrozenSDKv1Adapter:
 
         canonical = canonical_json(manifest)
         contract_sig = hmac.new(
-            self.signing_secret, canonical.encode("utf-8"), hashlib.sha256
+            self.signing_secret,
+            canonical_json(
+                {
+                    "domain": "r17-f16-contract-v2",
+                    "tenant_id": tenant_id,
+                    "manifest": manifest,
+                }
+            ).encode("utf-8"),
+            hashlib.sha256,
         ).hexdigest()
         sdk_digest = sha256_hex(canonical)
         status = "frozen" if req.freeze_contract else "draft"
@@ -101,8 +232,11 @@ class FrozenSDKv1Adapter:
             "contract": "internal.core.v1",
             "owner": "R17",
             "status": status,
-            "gateway_validation_ms": validation_ms,
-            "sla_within_15ms": validation_ms < 15.0,
+            "local_manifest_compile_ms": validation_ms,
+            "gateway_validation_ms": None,
+            "sla_within_15ms": None,
+            "live_contract_verified": False,
+            "sdk_packages_published": False,
             "contract_signature_hmac_sha256": contract_sig,
             "sdk_digest": sdk_digest,
             "manifest": manifest,
@@ -112,9 +246,10 @@ class FrozenSDKv1Adapter:
             result = dict(base_payload)
             result["codegen_mode"] = "schema_first_frozen"
             if self.pool_fn is not None:
-                result["registry_ack"] = self.pool_fn(
-                    {"tenant_id": tenant_id, "sdk_digest": sdk_digest}
-                )
+                ack = self.pool_fn({"tenant_id": tenant_id, "sdk_digest": sdk_digest})
+                if ack != {"sdk_digest": sdk_digest}:
+                    raise RuntimeError("Invalid registry acknowledgement.")
+                result["registry_ack"] = ack
             return result
 
         def _fallback() -> dict[str, Any]:
@@ -123,5 +258,8 @@ class FrozenSDKv1Adapter:
             return result
 
         return self.circuit_breaker.execute_with_fallback(
-            tenant_id=tenant_id, primary_fn=_primary, fallback_fn=_fallback
+            tenant_id=tenant_id,
+            primary_fn=_primary,
+            fallback_fn=_fallback,
+            max_retries=1,
         )

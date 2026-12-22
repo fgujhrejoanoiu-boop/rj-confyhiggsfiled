@@ -242,3 +242,101 @@ def test_f16_shared_message_types_get_unique_deterministic_rpc_names():
     methods = manifest["grpc_service"]["methods"]
     assert len({method["rpc"] for method in methods}) == 2
     assert all(method["input"] == first["request_schema"] for method in methods)
+
+
+def test_f16_real_artifacts_and_scope_binding():
+    from copy import deepcopy
+    from core.sdk_v1 import SDKv1CreateRequest, FrozenSDKv1Adapter
+
+    req = SDKv1CreateRequest.model_validate(
+        {
+            **CREATE_PAYLOAD,
+            "message_fields": {
+                "SDKCreateRequest": [{"name": "prompt", "number": 1, "type": "string"}],
+                "SDKResponse": [{"name": "ok", "number": 1, "type": "bool"}],
+            },
+        }
+    )
+    adapter = FrozenSDKv1Adapter(signing_secret=TEST_SECRET.encode())
+    payload, _, _ = adapter.build_sdk_contract(tenant_id="a", req=req)
+    manifest = payload["manifest"]
+    assert manifest["placeholder_messages"] == []
+    assert "optional string prompt = 1;" in manifest["proto_source"]
+    assert manifest["openapi_document"]["components"]["schemas"]["SDKResponse"][
+        "properties"
+    ]["ok"] == {"type": "boolean"}
+    assert adapter.verify_manifest("a", payload)
+    assert not adapter.verify_manifest("b", payload)
+    altered = deepcopy(payload)
+    altered["manifest"]["proto_source"] += "message Injected {}"
+    assert not adapter.verify_manifest("a", altered)
+    assert (
+        not payload["live_contract_verified"]
+        and payload["gateway_validation_ms"] is None
+    )
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {
+            "endpoints": [
+                {**CREATE_PAYLOAD["endpoints"][0], "request_schema": "x;message Evil"}
+            ]
+        },
+        {
+            "endpoints": [
+                {**CREATE_PAYLOAD["endpoints"][0], "path": "/a/{x}"},
+                {**CREATE_PAYLOAD["endpoints"][0], "path": "/a/{y}"},
+            ]
+        },
+        {
+            "message_fields": {
+                "SDKResponse": [{"name": "ok", "number": 19000, "type": "bool"}]
+            }
+        },
+        {
+            "message_fields": {
+                "SDKResponse": [
+                    {"name": "ok", "number": 1, "type": "bool"},
+                    {"name": "no", "number": 1, "type": "bool"},
+                ]
+            }
+        },
+    ],
+)
+def test_f16_invalid_contract_artifact_input(change):
+    from pydantic import ValidationError
+    from core.sdk_v1 import SDKv1CreateRequest
+
+    with pytest.raises(ValidationError):
+        SDKv1CreateRequest.model_validate({**CREATE_PAYLOAD, **change})
+
+
+def test_f16_no_replay_registration_or_unfreeze(tmp_path):
+    from core.r17_platform.db import ConflictError
+
+    calls = []
+
+    def pool(payload):
+        calls.append(payload)
+        return {"sdk_digest": payload["sdk_digest"]}
+
+    runtime = build_f16_runtime(
+        db_path=tmp_path / "registry.db",
+        env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET},
+        pool_fn=pool,
+    )
+    kwargs = dict(
+        tenant_id="a", actor_id="a", idempotency_key="one", raw_payload=CREATE_PAYLOAD
+    )
+    result, _ = runtime.service.create_or_replay(**kwargs)
+    replay, is_replay = runtime.service.create_or_replay(**kwargs)
+    assert is_replay and len(calls) == 1
+    with pytest.raises(ConflictError):
+        runtime.service.update_optimistic(
+            tenant_id="a",
+            actor_id="a",
+            resource_id=result["id"],
+            raw_payload={"expected_version": replay["version"], "status": "draft"},
+        )
