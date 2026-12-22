@@ -25,7 +25,7 @@ CREATE_PAYLOAD = {
     "output_tokens": 400,
     "nvml_utilization_pct": 92.5,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "reconciled"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "disputed"}
 
 
 @pytest.mark.asyncio
@@ -102,6 +102,24 @@ async def test_f65_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F65"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "preview"
+        assert created_data["payload"]["billing_authorized"] is False
+        assert "billing_attestation_hmac" not in created_data["payload"]
+        edge = await client.post(
+            SHORT_PREFIX,
+            json={
+                **create_body,
+                "start_monotonic_ns": 100,
+                "end_monotonic_ns": 101,
+                "prompt_tokens": 1,
+                "output_tokens": 0,
+            },
+            headers={"X-API-Key": token_a, "Idempotency-Key": "tiny-preview"},
+        )
+        assert edge.status == 201
+        tiny = (await edge.json())["payload"]
+        assert tiny["elapsed_ns"] == 1
+        assert tiny["estimated_total_nano_usd"] == 500
 
         replayed = await client.post(
             SHORT_PREFIX,

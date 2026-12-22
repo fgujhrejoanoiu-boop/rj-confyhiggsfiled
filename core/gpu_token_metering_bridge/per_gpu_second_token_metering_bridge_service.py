@@ -54,15 +54,32 @@ class GpuTokenMeteringBridgeService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        status = (
+            rec.status
+            if rec.status in {"archived", "disputed", "deleted"}
+            else "preview"
+        )
+        keys = (
+            "job_id",
+            "gpu_sku",
+            "elapsed_ns",
+            "estimated_gpu_nano_usd",
+            "estimated_token_nano_usd",
+            "estimated_total_nano_usd",
+            "pricing_basis",
+        )
+        payload = {k: rec.payload[k] for k in keys if k in rec.payload}
+        payload["status"] = status
+        payload["billing_authorized"] = False
         return {
             "id": rec.id,
             "feature_id": FEATURE_CODE,
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -86,7 +103,7 @@ class GpuTokenMeteringBridgeService:
         if degraded and fallback_err is not None:
             evaluated["fallback_envelope"] = fallback_err
 
-        usage_units = max(1, int(round(evaluated["billed_gpu_sec"])))
+        usage_units = 1
         rec, is_replay = self.repo.create_idempotent(
             tenant_id=tenant_id,
             actor_id=actor_id,
@@ -96,7 +113,7 @@ class GpuTokenMeteringBridgeService:
             payload=evaluated,
             event_type=EVENT_TYPE_F65,
             usage_units=usage_units,
-            usage_unit_kind="billed_gpu_seconds",
+            usage_unit_kind="cost_previews",
         )
         if not is_replay:
             self.observability.record(
@@ -108,8 +125,10 @@ class GpuTokenMeteringBridgeService:
                         "tenant_id": tenant_id,
                         "status": rec.status,
                         "job_id": req.job_id,
-                        "billed_gpu_sec": evaluated["billed_gpu_sec"],
-                        "total_cost_usd": evaluated["total_cost_usd"],
+                        "elapsed_ns": evaluated["elapsed_ns"],
+                        "estimated_total_nano_usd": evaluated[
+                            "estimated_total_nano_usd"
+                        ],
                     },
                 )
             )
