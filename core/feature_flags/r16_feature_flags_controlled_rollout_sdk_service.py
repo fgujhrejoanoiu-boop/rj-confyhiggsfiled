@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+from core.feature_flags.published_flags import PublishedFlagRegistry
 from core.feature_flags.r16_feature_flags_controlled_rollout_sdk_adapter import (
     FeatureFlagRolloutAdapter,
 )
@@ -41,11 +42,20 @@ class FeatureFlagRolloutService:
         self.repo = R17FeatureRepository(db, "R17-F25", "flg")
         self.adapter = FeatureFlagRolloutAdapter(
             signing_secret=signing_secret,
-            pool_fn=pool_fn,
             circuit_breaker=TenantCircuitBreaker(),
         )
         self.limiter = limiter or TenantTokenBucketLimiter()
         self.observability = ObservabilityRingBuffer(maxlen=1000)
+
+    def open_published_registry(
+        self, *, authorize: Callable[..., bool]
+    ) -> PublishedFlagRegistry:
+        """Opt-in internal SDK, not the caller-controlled preview API."""
+        return PublishedFlagRegistry(
+            self.repo.db,
+            signing_secret=self.adapter.signing_secret,
+            authorize=authorize,
+        )
 
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
@@ -91,7 +101,7 @@ class FeatureFlagRolloutService:
             payload=evaluated,
             event_type=EVENT_TYPE_F25,
             usage_units=1,
-            usage_unit_kind="flag_evaluations",
+            usage_unit_kind="flag_evaluation_previews",
         )
         if not is_replay:
             self.observability.record(
