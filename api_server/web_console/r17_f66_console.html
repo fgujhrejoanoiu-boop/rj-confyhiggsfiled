@@ -63,10 +63,9 @@
     const ENDPOINT = "/api/v2/r17/e2ee-prerelease-vault";
     const SAMPLE = {
   "vault_id": "vault-hollywood-01",
-  "asset_name": "unreleased-car-render.exr",
-  "asset_plaintext": "CONFIDENTIAL_UNRELEASED_PROTOTYPE_FRAME_BYTES",
-  "zeroize_tensor_on_exit": true,
-  "storage_bucket": "r2://r08-e2ee-vault"
+  "asset_name": "client-encrypted-asset.exr",
+  "nonce_b64": "",
+  "ciphertext_b64": ""
 };
     const $ = (id) => document.getElementById(id);
     function setState(state, msg) {

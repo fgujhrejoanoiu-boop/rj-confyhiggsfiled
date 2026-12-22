@@ -49,15 +49,31 @@ class E2eePrereleaseVaultService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        keys = (
+            "vault_id",
+            "asset_name",
+            "ciphertext_b64",
+            "nonce_b64",
+            "salt_b64",
+            "envelope_format",
+        )
+        payload = {key: rec.payload[key] for key in keys if key in rec.payload}
+        legacy = "envelope_format" not in payload
+        status = (
+            rec.status
+            if rec.status in {"archived", "deleted"}
+            else ("legacy_envelope" if legacy else "envelope_stored")
+        )
+        payload.update(status=status, envelope_verified=False)
         return {
             "id": rec.id,
             "feature_id": "R17-F66",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -75,7 +91,6 @@ class E2eePrereleaseVaultService:
         req = E2eePrereleaseVaultCreateRequest.model_validate(raw_payload)
         # Fingerprint hashes plaintext instead of storing plaintext
         fp_data = req.model_dump()
-        fp_data["asset_plaintext"] = sha256_hex(req.asset_plaintext)
         fingerprint = sha256_hex(canonical_json(fp_data))
         evaluated, degraded, fallback_err = self.adapter.evaluate(
             tenant_id=tenant_id, req=req
@@ -93,7 +108,7 @@ class E2eePrereleaseVaultService:
             payload=evaluated,
             event_type=EVENT_TYPE_F66,
             usage_units=1,
-            usage_unit_kind="e2ee_vault_objects",
+            usage_unit_kind="local_vault_envelopes",
         )
         if not is_replay:
             self.observability.record(
@@ -140,8 +155,6 @@ class E2eePrereleaseVaultService:
         if current is None:
             raise NotFoundError(f"E2EE vault object '{resource_id}' not found.")
         new_payload = dict(current.payload)
-        if req.metadata is not None:
-            new_payload["metadata"] = dict(req.metadata)
         new_status = req.status or current.status
         new_payload["status"] = new_status
         updated = self.repo.update_optimistic(

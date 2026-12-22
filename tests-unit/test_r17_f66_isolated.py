@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import base64
+import secrets
+
 from aiohttp import web
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from aiohttp.test_utils import TestClient, TestServer
 import pytest
 
@@ -16,14 +20,18 @@ from core.r17_platform.resilience import TenantTokenBucketLimiter
 TEST_SECRET = "r17-f66-isolated-test-signing-secret-with-strong-entropy-0123456789"
 ROADMAP_PREFIX = "/api/v2/rj_confyhiggsfiled/e2ee-pre-release-studio-vault"
 SHORT_PREFIX = "/api/v2/r17/e2ee-prerelease-vault"
+KEY = AESGCM.generate_key(bit_length=256)
+NONCE = secrets.token_bytes(12)
+MESSAGE = b"local fixture asset"
 CREATE_PAYLOAD = {
     "vault_id": "vault-hollywood-01",
     "asset_name": "unreleased-car-render.exr",
-    "asset_plaintext": "CONFIDENTIAL_UNRELEASED_PROTOTYPE_FRAME_BYTES",
-    "zeroize_tensor_on_exit": True,
-    "storage_bucket": "r2://r08-e2ee-vault",
+    "nonce_b64": base64.b64encode(NONCE).decode("ascii"),
+    "ciphertext_b64": base64.b64encode(
+        AESGCM(KEY).encrypt(NONCE, MESSAGE, None)
+    ).decode("ascii"),
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "sealed"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "archived"}
 
 
 @pytest.mark.asyncio
@@ -84,6 +92,17 @@ async def test_f66_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             },
         )
         assert bad_req.status == 400
+        plaintext = await client.post(
+            ROADMAP_PREFIX,
+            json={
+                "vault_id": "vault-hollywood-01",
+                "asset_name": "example.exr",
+                "asset_plaintext": "fixture-do-not-echo",
+            },
+            headers={"X-API-Key": token_a, "Idempotency-Key": "reject-plaintext"},
+        )
+        assert plaintext.status == 400
+        assert "fixture-do-not-echo" not in await plaintext.text()
 
         created = await client.post(
             ROADMAP_PREFIX,
@@ -100,6 +119,23 @@ async def test_f66_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F66"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "envelope_stored"
+        assert created_data["payload"]["envelope_verified"] is False
+        assert "plaintext_sha256" not in created_data["payload"]
+        assert (
+            AESGCM(KEY).decrypt(
+                base64.b64decode(created_data["payload"]["nonce_b64"]),
+                base64.b64decode(created_data["payload"]["ciphertext_b64"]),
+                None,
+            )
+            == MESSAGE
+        )
+        invalid = await client.post(
+            SHORT_PREFIX,
+            json={**create_body, "ciphertext_b64": "!" * 24},
+            headers={"X-API-Key": token_a, "Idempotency-Key": "malformed-envelope"},
+        )
+        assert invalid.status == 400
 
         replayed = await client.post(
             SHORT_PREFIX,

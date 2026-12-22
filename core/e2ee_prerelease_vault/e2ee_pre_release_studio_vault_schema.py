@@ -2,11 +2,23 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 EVENT_TYPE_F66 = "com.atelier.r17.e2ee_pre_release_studio_vault.v1"
+
+
+def _decoded(value: str) -> bytes:
+    try:
+        raw = base64.b64decode(value, validate=True)
+    except (ValueError, binascii.Error):
+        raise ValueError("Envelope fields must use standard base64.") from None
+    if base64.b64encode(raw).decode("ascii") != value:
+        raise ValueError("Envelope fields must use canonical base64.")
+    return raw
 
 
 class E2eePrereleaseVaultCreateRequest(BaseModel):
@@ -14,37 +26,28 @@ class E2eePrereleaseVaultCreateRequest(BaseModel):
 
     vault_id: str = Field(min_length=3, max_length=128)
     asset_name: str = Field(min_length=3, max_length=256)
-    asset_plaintext: str = Field(min_length=1, max_length=16384)
-    zeroize_tensor_on_exit: bool = True
-    storage_bucket: str = Field(
-        default="r2://r08-e2ee-vault", min_length=6, max_length=256
-    )
-    metadata: dict[str, str] = Field(default_factory=dict)
+    nonce_b64: str = Field(min_length=16, max_length=16)
+    ciphertext_b64: str = Field(min_length=24, max_length=21868)
 
-    @field_validator("storage_bucket")
+    @field_validator("nonce_b64")
     @classmethod
-    def _validate_bucket(cls, value: str) -> str:
-        if (
-            not (value.startswith("r2://") or value.startswith("s3://"))
-            or ".." in value
-        ):
-            raise ValueError(
-                "storage_bucket must be a valid r2:// or s3:// URI without traversal."
-            )
+    def _check_nonce(cls, value: str) -> str:
+        if len(_decoded(value)) != 12:
+            raise ValueError("AES-GCM nonce must decode to 12 bytes.")
         return value
 
-    @model_validator(mode="after")
-    def _validate_zeroize(self) -> "E2eePrereleaseVaultCreateRequest":
-        if not self.zeroize_tensor_on_exit:
+    @field_validator("ciphertext_b64")
+    @classmethod
+    def _check_ciphertext(cls, value: str) -> str:
+        if not 17 <= len(_decoded(value)) <= 16400:
             raise ValueError(
-                "VRAM tensor zeroization on exit is mandatory for E2EE studio vaults."
+                "Ciphertext must include a 16-byte tag and 1–16384 bytes of data."
             )
-        return self
+        return value
 
 
 class E2eePrereleaseVaultPatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(ge=1)
-    status: Literal["encrypted", "sealed", "degraded", "shredded"] | None = None
-    metadata: dict[str, str] | None = None
+    status: Literal["archived"] | None = None
