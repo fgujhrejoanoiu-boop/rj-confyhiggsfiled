@@ -23,7 +23,7 @@ CREATE_PAYLOAD = {
     "target_gpu": "H100",
     "enable_cuda_graphs": True,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "verified"}
+PATCH_PAYLOAD = {"expected_version": 1, "precision_mode": "fp16"}
 
 
 @pytest.mark.asyncio
@@ -100,6 +100,14 @@ async def test_f41_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F41"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "planned"
+        assert created_data["payload"]["compilation_verified"] is False
+        rejected = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "verified"},
+            headers={"X-API-Key": token_a},
+        )
+        assert rejected.status == 400
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -137,6 +145,7 @@ async def test_f41_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_a}
         )
         assert verified.status == 200
+        assert (await verified.json())["profile_signature_valid"] is True
 
         sse = await client.get(
             f"{ROADMAP_PREFIX}/{rid}/stream", headers={"X-API-Key": token_a}
@@ -151,7 +160,13 @@ async def test_f41_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             headers={"X-API-Key": token_a},
         )
         assert patched.status == 200
-        assert (await patched.json())["version"] == 2
+        patched_data = await patched.json()
+        assert patched_data["version"] == 2
+        assert (
+            patched_data["payload"]["plan_sha256"]
+            != created_data["payload"]["plan_sha256"]
+        )
+        assert patched_data["payload"]["precision_mode"] == "fp16"
 
         stale = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",
@@ -207,3 +222,76 @@ async def test_f41_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_f41_dynamic_profile_is_bounded_and_signed(tmp_path):
+    from copy import deepcopy
+    from core.auto_graph_compiler.tensorrt_fp8_auto_graph_compiler_schema import (
+        AutoGraphCompileCreateRequest,
+    )
+
+    calls = []
+    runtime = build_f41_runtime(
+        db_path=tmp_path / "profile.db",
+        env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET},
+        pool_fn=lambda spec: calls.append(spec) or {"compiled": True},
+    )
+    svc = runtime.service
+    body = {
+        **CREATE_PAYLOAD,
+        "min_profile_bucket": "512x512",
+        "max_profile_bucket": "2048x1536",
+    }
+    record, _ = svc.create_or_replay(
+        tenant_id="tenant-a",
+        actor_id="actor-a",
+        idempotency_key="draft",
+        raw_payload=body,
+    )
+    payload = record["payload"]
+    assert payload["shape_profile"] == {
+        "min": [512, 512],
+        "opt": [1024, 1024],
+        "max": [2048, 1536],
+    }
+    assert (
+        not payload["compilation_verified"] and payload["estimated_speedup_x"] is None
+    )
+    assert svc.adapter.verify_profile(payload, "tenant-a")
+    assert not svc.adapter.verify_profile(payload, "tenant-b")
+    mutated = deepcopy(payload)
+    mutated["shape_profile"]["max"][0] = 4096
+    assert not svc.adapter.verify_profile(mutated, "tenant-a")
+    for changes in [
+        {"min_profile_bucket": "2048x512"},
+        {"max_profile_bucket": "1024x512"},
+        {"profile_bucket": "1024x０１２４"},
+        {"min_profile_bucket": "63x64"},
+    ]:
+        with pytest.raises(ValueError):
+            svc.adapter.compile_engine(
+                tenant_id="tenant-a",
+                req=AutoGraphCompileCreateRequest.model_validate({**body, **changes}),
+            )
+    assert not calls
+
+
+def test_f41_legacy_claim_not_proven(tmp_path):
+    runtime = build_f41_runtime(
+        db_path=tmp_path / "legacy.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    )
+    svc = runtime.service
+    rec, _ = svc.repo.create_idempotent(
+        tenant_id="tenant-a",
+        actor_id="actor-a",
+        idempotency_key="legacy",
+        request_fingerprint="legacy",
+        status="compiled",
+        payload={"status": "compiled", "estimated_speedup_x": 2.4},
+        event_type="legacy",
+    )
+    assert (
+        svc.get(tenant_id="tenant-a", resource_id=rec.id)["status"]
+        == "legacy_unverified"
+    )
+    assert not svc.verify(tenant_id="tenant-a", resource_id=rec.id)["valid"]
