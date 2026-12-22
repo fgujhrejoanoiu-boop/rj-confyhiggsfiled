@@ -41,7 +41,9 @@
   </header>
   <div class="grid">
     <section class="card">
-      <h3>Create Record</h3>
+      <h3>Import workflow preview</h3>
+      <label>Choose ComfyUI API prompt JSON or PNG with prompt metadata <input id="workflowFile" type="file" accept=".json,.png"></label>
+      <p>File is parsed as data only; no nodes or models are installed or executed.</p>
       <textarea id="payloadInput"></textarea>
       <div style="margin-top:10px; display:flex; gap:10px;">
         <button id="createBtn">POST Create (Idempotent)</button>
@@ -148,6 +150,18 @@
       $("responseBox").textContent = JSON.stringify(await res.json(), null, 2);
       await refreshList();
     }
+    $("workflowFile").addEventListener("change", async (event) => {
+      try {
+        const file = event.target.files[0];
+        if (!file) return;
+        const png = file.name.toLowerCase().endsWith(".png");
+        if (file.size > (png ? 524288 : 262144)) throw new Error("File exceeds preview size limit.");
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const source = png ? btoa(Array.from(bytes, b => String.fromCharCode(b)).join("")) : new TextDecoder("utf-8", {fatal:true}).decode(bytes);
+        $("payloadInput").value = JSON.stringify({source_format: png ? "comfyui_png" : "comfyui_json", template_name: file.name.slice(0,128), source_payload:source}, null, 2);
+        setState("empty", "Preview request prepared. Click POST Create to submit.");
+      } catch (err) {setState("error", String(err));}
+    });
     $("sampleBtn").addEventListener("click", loadSample);
     $("refreshBtn").addEventListener("click", refreshList);
     $("createBtn").addEventListener("click", createRecord);

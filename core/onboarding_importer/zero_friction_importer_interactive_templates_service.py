@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from core.onboarding_importer.zero_friction_importer_interactive_templates_adapter import (
+    DISCLOSURE_TRANSITIONS,
     OnboardingImporterAdapter,
 )
 from core.onboarding_importer.zero_friction_importer_interactive_templates_schema import (
@@ -12,6 +13,7 @@ from core.onboarding_importer.zero_friction_importer_interactive_templates_schem
     OnboardingImporterUpdateRequest,
 )
 from core.r17_platform.db import (
+    ConflictError,
     NotFoundError,
     R17Batch1Database,
     R17FeatureRepository,
@@ -58,7 +60,13 @@ class ZeroFrictionOnboardingImporterService:
             "status": rec.status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": {
+                **rec.payload,
+                "workflow_execution_verified": False,
+                "lcp_measured": False,
+                "disclosure_stage": rec.status,
+                "next_stage": DISCLOSURE_TRANSITIONS.get(rec.status),
+            },
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -75,7 +83,7 @@ class ZeroFrictionOnboardingImporterService:
         self.limiter.consume(tenant_id)
         req = OnboardingImporterCreateRequest.model_validate(raw_payload)
         fingerprint = sha256_hex(canonical_json(req.model_dump()))
-        evaluated, degraded, fallback_err = self.adapter.import_template(
+        evaluated, degraded, fallback_err = OnboardingImporterAdapter().import_template(
             tenant_id=tenant_id, req=req
         )
         evaluated["degraded_fallback_used"] = degraded
@@ -94,6 +102,22 @@ class ZeroFrictionOnboardingImporterService:
             usage_unit_kind="template_imports",
         )
         if not is_replay:
+            if self.adapter.pool_fn is not None:
+                evaluated, degraded, fallback_err = self.adapter.import_template(
+                    tenant_id=tenant_id, req=req
+                )
+                evaluated["degraded_fallback_used"] = degraded
+                if degraded and fallback_err is not None:
+                    evaluated["fallback_envelope"] = fallback_err
+                rec = self.repo.update_optimistic(
+                    tenant_id=tenant_id,
+                    actor_id=actor_id,
+                    resource_id=rec.id,
+                    expected_version=rec.version,
+                    new_status=evaluated["status"],
+                    payload_updates=evaluated,
+                    event_type=EVENT_TYPE_F19,
+                )
             self.observability.record(
                 CloudEventEnvelope.build(
                     event_type=EVENT_TYPE_F19,
@@ -135,6 +159,18 @@ class ZeroFrictionOnboardingImporterService:
     ) -> dict[str, Any]:
         self.limiter.consume(tenant_id)
         req = OnboardingImporterUpdateRequest.model_validate(raw_payload)
+        current = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if current is None:
+            raise NotFoundError("Import not found.")
+        if req.status not in {
+            current.status,
+            DISCLOSURE_TRANSITIONS.get(current.status),
+            "archived",
+        }:
+            raise ConflictError(
+                "F19_INVALID_STAGE",
+                "Advance one stage at a time; archived imports cannot reopen.",
+            )
         updates: dict[str, Any] = {}
         if req.onboarding_note is not None:
             updates["onboarding_note"] = req.onboarding_note

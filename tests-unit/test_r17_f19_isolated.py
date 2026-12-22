@@ -30,8 +30,8 @@ CREATE_PAYLOAD = {
 }
 PATCH_PAYLOAD = {
     "expected_version": 1,
-    "status": "completed",
-    "onboarding_note": "done",
+    "status": "template_configured",
+    "onboarding_note": "configured",
 }
 
 
@@ -247,3 +247,133 @@ def test_f19_import_identity_tracks_node_types_and_dependencies():
     assert fingerprint(original) != fingerprint(
         [*original[:2], {**original[2], "depends_on": ["n2"]}]
     )
+
+
+def _fixture_prompt():
+    return {
+        "1": {
+            "class_type": "CheckpointLoaderSimple",
+            "inputs": {"ckpt_name": "fixture.safetensors"},
+        },
+        "2": {"class_type": "KSampler", "inputs": {"model": ["1", 0], "seed": 42}},
+        "3": {"class_type": "UninstalledNode", "inputs": {"source": ["2", 0]}},
+    }
+
+
+def _prompt_png(prompt_bytes, compressed=False):
+    import base64
+    import struct
+    import zlib
+
+    def chunk(kind, data):
+        return (
+            struct.pack(">I", len(data))
+            + kind
+            + data
+            + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+        )
+
+    raw = b"\x89PNG\r\n\x1a\n" + chunk(
+        b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0)
+    )
+    raw += (
+        chunk(b"zTXt", b"prompt\0\0" + zlib.compress(prompt_bytes))
+        if compressed
+        else chunk(b"tEXt", b"prompt\0" + prompt_bytes)
+    )
+    raw += chunk(b"IDAT", zlib.compress(b"\0\0\0\0")) + chunk(b"IEND", b"")
+    return base64.b64encode(raw).decode()
+
+
+@pytest.mark.asyncio
+async def test_f19_real_file_graph_through_http(tmp_path):
+    import json
+
+    runtime = build_f19_runtime(
+        db_path=tmp_path / "import.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    )
+    token, _ = runtime.auth_store.issue_api_key(
+        tenant_id="a", actor_id="a", roles=["operator"]
+    )
+    app = web.Application()
+    register_r17_f19_routes(app, runtime)
+    prompt = json.dumps(_fixture_prompt())
+    async with TestClient(TestServer(app)) as client:
+        results = []
+        for fmt, source in [
+            ("comfyui_json", prompt),
+            ("comfyui_png", _prompt_png(prompt.encode(), True)),
+        ]:
+            post = await client.post(
+                SHORT_PREFIX,
+                json={
+                    "source_format": fmt,
+                    "template_name": "fixture",
+                    "source_payload": source,
+                },
+                headers={"X-API-Key": token, "Idempotency-Key": fmt},
+            )
+            assert post.status == 201, await post.text()
+            result = await post.json()
+            payload = result["payload"]
+            assert payload["source_parsed"] and payload["topological_order"] == [
+                "1",
+                "2",
+                "3",
+            ]
+            assert payload["unresolved_node_types"] == ["UninstalledNode"]
+            assert (
+                not payload["workflow_execution_verified"]
+                and not payload["lcp_measured"]
+            )
+            assert "fixture.safetensors" not in json.dumps(payload)
+            results.append(payload)
+        assert results[0]["source_digest"] == results[1]["source_digest"]
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        '{"1":{},"1":{}}',
+        '{"1":{"class_type":"KSampler","inputs":{"model":["missing",0]}}}',
+    ],
+)
+def test_f19_invalid_source_json(raw):
+    from core.onboarding_importer.source_parser import parse_comfyui_prompt
+
+    with pytest.raises(ValueError):
+        parse_comfyui_prompt("comfyui_json", raw)
+
+
+def test_f19_png_metadata_decompression_limit_and_crc():
+    import base64
+    import json
+    from core.onboarding_importer.source_parser import parse_comfyui_prompt
+
+    with pytest.raises(ValueError):
+        parse_comfyui_prompt("comfyui_png", _prompt_png(b"x" * 262145, True))
+    png = bytearray(
+        base64.b64decode(_prompt_png(json.dumps(_fixture_prompt()).encode()))
+    )
+    png[-1] ^= 1
+    with pytest.raises(ValueError):
+        parse_comfyui_prompt("comfyui_png", base64.b64encode(png).decode())
+
+
+def test_f19_rejects_stage_skip_and_backwards(tmp_path):
+    from core.r17_platform.db import ConflictError
+
+    runtime = build_f19_runtime(
+        db_path=tmp_path / "stages.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    )
+    result, _ = runtime.service.create_or_replay(
+        tenant_id="a", actor_id="a", idempotency_key="one", raw_payload=CREATE_PAYLOAD
+    )
+    for status in ["completed", "discovered"]:
+        with pytest.raises(ConflictError):
+            runtime.service.update_optimistic(
+                tenant_id="a",
+                actor_id="a",
+                resource_id=result["id"],
+                raw_payload={"expected_version": 1, "status": status},
+            )

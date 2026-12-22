@@ -10,6 +10,7 @@ from core.onboarding_importer.zero_friction_importer_interactive_templates_schem
     ImportedNodeSpec,
     OnboardingImporterCreateRequest,
 )
+from core.onboarding_importer.source_parser import KNOWN_CLASSES, parse_comfyui_prompt
 from core.r17_platform.resilience import (
     TenantCircuitBreaker,
     canonical_json,
@@ -41,6 +42,8 @@ def validate_import_dag(nodes: list[ImportedNodeSpec]) -> list[str]:
     adjacency: dict[str, list[str]] = {node.node_id: [] for node in nodes}
 
     for node in nodes:
+        if len(set(node.depends_on)) != len(node.depends_on):
+            raise ValueError("Duplicate workflow dependency.")
         for dep in node.depends_on:
             if dep not in node_ids:
                 raise ValueError(
@@ -83,7 +86,15 @@ class OnboardingImporterAdapter:
     def import_template(
         self, *, tenant_id: str, req: OnboardingImporterCreateRequest
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
-        topo_order = validate_import_dag(req.nodes)
+        source_digest = None
+        nodes = req.nodes
+        if req.source_payload is not None:
+            raw_nodes, prompt = parse_comfyui_prompt(
+                req.source_format, req.source_payload
+            )
+            nodes = [ImportedNodeSpec.model_validate(node) for node in raw_nodes]
+            source_digest = sha256_hex(canonical_json(prompt))
+        topo_order = validate_import_dag(nodes)
         lcp_sla_within_budget = req.estimated_lcp_ms < MAX_LCP_SLA_MS
         next_stage = DISCLOSURE_TRANSITIONS[req.disclosure_stage]
 
@@ -93,14 +104,21 @@ class OnboardingImporterAdapter:
                 "node_type": node.node_type,
                 "depends_on": sorted(set(node.depends_on)),
             }
-            for node in sorted(req.nodes, key=lambda node: node.node_id)
+            for node in sorted(nodes, key=lambda node: node.node_id)
         ]
         base_payload: dict[str, Any] = {
             "contract": "internal.core.v1",
             "owner": "R17",
             "source_format": req.source_format,
             "template_name": req.template_name,
-            "node_count": len(req.nodes),
+            "node_count": len(nodes),
+            "source_digest": source_digest,
+            "source_parsed": source_digest is not None,
+            "unresolved_node_types": sorted(
+                {n.node_type for n in nodes} - KNOWN_CLASSES
+            ),
+            "workflow_execution_verified": False,
+            "lcp_measured": False,
             "graph_digest": sha256_hex(canonical_json(graph)),
             "topological_order": topo_order,
             "disclosure_stage": req.disclosure_stage,
@@ -122,7 +140,7 @@ class OnboardingImporterAdapter:
         def _primary() -> dict[str, Any]:
             result = {**base_payload, "importer_mode": "native_importer"}
             remote = pool_fn({"tenant_id": tenant_id, "import": deepcopy(result)})
-            if not isinstance(remote, dict):
+            if remote != {"import_digest": base_payload["import_digest"]}:
                 raise RuntimeError("Importer returned an invalid acknowledgment.")
             result["importer_ack"] = deepcopy(remote)
             return result
@@ -133,5 +151,8 @@ class OnboardingImporterAdapter:
             return result
 
         return self.circuit_breaker.execute_with_fallback(
-            tenant_id=tenant_id, primary_fn=_primary, fallback_fn=_fallback
+            tenant_id=tenant_id,
+            primary_fn=_primary,
+            fallback_fn=_fallback,
+            max_retries=1,
         )
