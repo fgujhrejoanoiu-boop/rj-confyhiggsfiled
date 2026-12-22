@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 from typing import Any, Callable
 
 from core.cloudevents_bridge.r03_cloudevents_durable_workflow_bridge_schema import (
@@ -32,7 +33,9 @@ def kahn_topological_sort(steps: list[WorkflowStepSpec]) -> list[str]:
     in_degree: dict[str, int] = {sid: 0 for sid in step_ids}
 
     for step in steps:
-        for dep in sorted(set(step.depends_on)):
+        if len(set(step.depends_on)) != len(step.depends_on):
+            raise ValueError("Duplicate workflow dependency.")
+        for dep in sorted(step.depends_on):
             if dep not in seen:
                 raise ValueError(
                     f"Step '{step.step_id}' references unknown dependency '{dep}'."
@@ -79,7 +82,11 @@ class CloudEventsWorkflowBridgeAdapter:
         self.circuit_breaker = circuit_breaker or TenantCircuitBreaker()
 
     def _build_outbox_record(
-        self, *, tenant_id: str, req: CloudEventsBridgeCreateRequest
+        self,
+        *,
+        tenant_id: str,
+        req: CloudEventsBridgeCreateRequest,
+        idempotency_key: str | None = None,
     ) -> dict[str, Any]:
         safe_url = validate_safe_external_url(req.target_webhook_url)
         execution_order = kahn_topological_sort(req.steps)
@@ -95,22 +102,25 @@ class CloudEventsWorkflowBridgeAdapter:
                 "event_data": req.event_data,
             },
         ).to_dict()
+        plan = {
+            "version": 2,
+            "tenant_id": tenant_id,
+            "idempotency_key": idempotency_key,
+            "request_fingerprint": sha256_hex(canonical_json(req.model_dump())),
+            "workflow_name": req.workflow_name,
+            "event_type": req.event_type,
+            "target_webhook_url": safe_url,
+            "execution_order": execution_order,
+            "max_retries": req.max_retries,
+            "cloudevent": envelope,
+        }
         signature_hmac_sha256 = hmac_sha256_hex(
-            self._signing_secret, canonical_json(envelope)
+            self._signing_secret, canonical_json(plan)
         )
-        outbox_digest = sha256_hex(
-            canonical_json(
-                {
-                    "tenant_id": tenant_id,
-                    "workflow_name": req.workflow_name,
-                    "event_type": req.event_type,
-                    "target_webhook_url": safe_url,
-                    "execution_order": execution_order,
-                    "signature_hmac_sha256": signature_hmac_sha256,
-                }
-            )
-        )
+        outbox_digest = sha256_hex(canonical_json(plan))
         return {
+            "outbox_version": 2,
+            "signed_plan": plan,
             "contract_version": "contracts.workflow.cloudevents.v1",
             "workflow_name": req.workflow_name,
             "event_type": req.event_type,
@@ -126,8 +136,75 @@ class CloudEventsWorkflowBridgeAdapter:
         }
 
     def enqueue_workflow_event(
-        self, *, tenant_id: str, req: CloudEventsBridgeCreateRequest
+        self,
+        *,
+        tenant_id: str,
+        req: CloudEventsBridgeCreateRequest,
+        idempotency_key: str | None = None,
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
         # Create and replay never dispatch ahead of the durable commit.
         # A separate consumer must claim and deliver the persisted outbox record.
-        return self._build_outbox_record(tenant_id=tenant_id, req=req), False, None
+        return (
+            self._build_outbox_record(
+                tenant_id=tenant_id, req=req, idempotency_key=idempotency_key
+            ),
+            False,
+            None,
+        )
+
+    def verify_outbox(
+        self,
+        *,
+        tenant_id: str,
+        idempotency_key: str,
+        fingerprint: str,
+        payload: dict[str, Any],
+    ) -> bool:
+        try:
+            plan = payload["signed_plan"]
+            material = canonical_json(plan)
+            signature = payload["signature_hmac_sha256"]
+            envelope = plan["cloudevent"]
+            data = envelope["data"]
+            request = CloudEventsBridgeCreateRequest.model_validate(
+                {
+                    "workflow_name": plan["workflow_name"],
+                    "event_type": plan["event_type"],
+                    "target_webhook_url": plan["target_webhook_url"],
+                    "max_retries": plan["max_retries"],
+                    "steps": data["steps"],
+                    "event_data": data["event_data"],
+                }
+            )
+            return bool(
+                payload["outbox_version"] == 2
+                and plan["version"] == 2
+                and plan["tenant_id"] == tenant_id == data["tenant_id"]
+                and plan["idempotency_key"] == idempotency_key
+                and plan["request_fingerprint"]
+                == fingerprint
+                == sha256_hex(canonical_json(request.model_dump()))
+                and plan["execution_order"]
+                == data["execution_order"]
+                == kahn_topological_sort(request.steps)
+                and all(
+                    payload[k] == plan[k]
+                    for k in (
+                        "workflow_name",
+                        "event_type",
+                        "target_webhook_url",
+                        "execution_order",
+                        "max_retries",
+                        "cloudevent",
+                    )
+                )
+                and payload["step_count"] == len(plan["execution_order"])
+                and payload["outbox_digest"] == sha256_hex(material)
+                and isinstance(signature, str)
+                and hmac.compare_digest(
+                    signature.encode(),
+                    hmac_sha256_hex(self._signing_secret, material).encode(),
+                )
+            )
+        except (KeyError, TypeError, ValueError, AttributeError):
+            return False

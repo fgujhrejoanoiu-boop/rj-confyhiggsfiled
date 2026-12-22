@@ -236,3 +236,177 @@ async def test_f13_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def _receipt(event):
+    return {
+        "accepted": True,
+        "event_id": event["cloudevent"]["id"],
+        "outbox_digest": event["outbox_digest"],
+        "lease_token": event["lease_token"],
+    }
+
+
+def test_f13_worker_allowlist_retry_and_ack(tmp_path):
+    from core.r17_platform.db import ConflictError
+    from core.cloudevents_bridge import CloudEventsDurableWorkflowBridgeService
+    from core.r17_platform.db import R17Batch1Database
+
+    clock = [100.0]
+    calls = []
+
+    def transport(event):
+        calls.append(event)
+        return {} if len(calls) == 1 else _receipt(event)
+
+    db = R17Batch1Database.from_sqlite_path(tmp_path / "worker.db")
+    svc = CloudEventsDurableWorkflowBridgeService(
+        db,
+        signing_secret=TEST_SECRET.encode(),
+        pool_fn=transport,
+        allowed_targets={"a": frozenset([CREATE_PAYLOAD["target_webhook_url"]])},
+        clock=lambda: clock[0],
+    )
+    body = dict(
+        tenant_id="a",
+        actor_id="actor",
+        idempotency_key="one",
+        raw_payload=CREATE_PAYLOAD,
+    )
+    first, _ = svc.create_or_replay(**body)
+    assert not calls and first["signed_plan_valid"]
+    assert svc.create_or_replay(**body)[1]
+    assert (
+        svc.deliver_once(tenant_id="b", resource_id=first["id"], worker_id="worker")
+        is None
+    )
+    result = svc.deliver_once(
+        tenant_id="a", resource_id=first["id"], worker_id="worker"
+    )
+    assert (
+        result["status"] == "enqueued" and result["payload"]["delivery_attempts"] == 1
+    )
+    assert (
+        svc.deliver_once(tenant_id="a", resource_id=first["id"], worker_id="worker")
+        is None
+    )
+    clock[0] += 1
+    result = svc.poll_ready(tenant_id="a", worker_id="worker")[0]
+    assert result["status"] == "acked" and result["payload"]["delivery_attempts"] == 2
+    assert not result["payload"]["delivery_verified"]
+    assert calls[0]["idempotency_key"] == calls[1]["idempotency_key"]
+    assert calls[0]["lease_token"] != calls[1]["lease_token"]
+    assert svc.poll_ready(tenant_id="a", worker_id="worker") == []
+    assert svc.verify(tenant_id="a", resource_id=first["id"])["valid"]
+    with pytest.raises(ConflictError):
+        svc.update_optimistic(
+            tenant_id="a",
+            actor_id="actor",
+            resource_id=first["id"],
+            raw_payload={"expected_version": result["version"], "status": "enqueued"},
+        )
+
+
+def test_f13_lease_recovery_and_exhaustion(tmp_path):
+    from core.cloudevents_bridge import CloudEventsDurableWorkflowBridgeService
+    from core.r17_platform.db import R17Batch1Database
+
+    now = [100.0]
+    calls = []
+
+    def transport(event):
+        calls.append(event)
+        return {"accepted": True, "event_id": "wrong"}
+
+    db = R17Batch1Database.from_sqlite_path(tmp_path / "recovery.db")
+    kwargs = dict(
+        signing_secret=TEST_SECRET.encode(),
+        pool_fn=transport,
+        allowed_targets={"a": frozenset([CREATE_PAYLOAD["target_webhook_url"]])},
+        clock=lambda: now[0],
+    )
+    svc = CloudEventsDurableWorkflowBridgeService(db, **kwargs)
+    first, _ = svc.create_or_replay(
+        tenant_id="a",
+        actor_id="actor",
+        idempotency_key="one",
+        raw_payload={**CREATE_PAYLOAD, "max_retries": 1},
+    )
+    claim = svc.claim_delivery(
+        tenant_id="a", resource_id=first["id"], worker_id="dead", lease_seconds=5
+    )
+    assert claim.status == "delivering"
+    db.engine.dispose()
+    restarted = CloudEventsDurableWorkflowBridgeService(
+        R17Batch1Database.from_sqlite_path(tmp_path / "recovery.db"), **kwargs
+    )
+    assert (
+        restarted.deliver_once(tenant_id="a", resource_id=first["id"], worker_id="new")
+        is None
+    )
+    now[0] += 5
+    failed = restarted.deliver_once(
+        tenant_id="a", resource_id=first["id"], worker_id="new"
+    )
+    assert (
+        failed["status"] == "dlq"
+        and len(calls) == 1
+        and failed["payload"]["delivery_attempts"] == 2
+    )
+    assert calls[0]["idempotency_key"] == claim.payload["cloudevent"]["id"]
+    assert restarted.poll_ready(tenant_id="a", worker_id="new") == []
+
+
+def test_f13_unlisted_or_tampered_target_never_dispatched(tmp_path):
+    from core.cloudevents_bridge import CloudEventsDurableWorkflowBridgeService
+    from core.r17_platform.db import R17Batch1Database
+
+    calls = []
+    db = R17Batch1Database.from_sqlite_path(tmp_path / "blocked.db")
+    svc = CloudEventsDurableWorkflowBridgeService(
+        db, signing_secret=TEST_SECRET.encode(), pool_fn=lambda e: calls.append(e)
+    )
+    first, _ = svc.create_or_replay(
+        tenant_id="a",
+        actor_id="actor",
+        idempotency_key="one",
+        raw_payload=CREATE_PAYLOAD,
+    )
+    assert svc.poll_ready(tenant_id="a", worker_id="worker") == []
+    authorized = CloudEventsDurableWorkflowBridgeService(
+        db,
+        signing_secret=TEST_SECRET.encode(),
+        pool_fn=lambda e: calls.append(e),
+        allowed_targets={
+            "a": frozenset(
+                [CREATE_PAYLOAD["target_webhook_url"], "https://other.example.com/hook"]
+            )
+        },
+    )
+    authorized.repo.update_optimistic(
+        tenant_id="a",
+        actor_id="actor",
+        resource_id=first["id"],
+        expected_version=1,
+        new_status="enqueued",
+        payload_updates={"target_webhook_url": "https://other.example.com/hook"},
+        event_type="test",
+    )
+    assert not authorized.verify(tenant_id="a", resource_id=first["id"])["valid"]
+    assert authorized.poll_ready(tenant_id="a", worker_id="worker") == [] and not calls
+
+
+@pytest.mark.parametrize(
+    "patch",
+    [
+        {"event_data": {"nonfinite": float("nan")}},
+        {"target_webhook_url": "https://user:secret@hooks.example.com/r03"},
+        {"target_webhook_url": "http://hooks.example.com/r03"},
+    ],
+)
+def test_f13_invalid_event_or_target_rejected(patch):
+    from pydantic import ValidationError
+    from core.cloudevents_bridge import CloudEventsBridgeCreateRequest
+
+    with pytest.raises(ValidationError):
+        CloudEventsBridgeCreateRequest.model_validate({**CREATE_PAYLOAD, **patch})

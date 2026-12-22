@@ -41,6 +41,7 @@ def build_f13_runtime(
     auth_db_path: str | pathlib.Path | None = None,
     env: dict[str, str] | None = None,
     pool_fn: Any = None,
+    allowed_targets: dict[str, frozenset[str]] | None = None,
 ) -> R17F13Runtime:
     source_env = env if env is not None else os.environ
     signing_secret = load_validated_signing_secret(source_env)
@@ -54,7 +55,10 @@ def build_f13_runtime(
         auth_store=auth_store,
         auth_guard=auth_guard,
         service=CloudEventsDurableWorkflowBridgeService(
-            db, signing_secret=signing_secret, pool_fn=pool_fn
+            db,
+            signing_secret=signing_secret,
+            pool_fn=pool_fn,
+            allowed_targets=allowed_targets,
         ),
     )
 
