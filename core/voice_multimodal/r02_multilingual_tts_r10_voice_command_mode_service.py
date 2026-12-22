@@ -5,6 +5,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from core.auth.r17_auth_guard import AuthenticatedPrincipal
+from core.voice_multimodal.pcm_audio import PinnedSileroVAD, encode_opus_packets
 from core.r17_platform.db import (
     NotFoundError,
     R17Batch1Database,
@@ -47,6 +49,55 @@ class MultilingualVoiceService:
         )
         self.limiter = limiter or TenantTokenBucketLimiter()
         self.observability = ObservabilityRingBuffer(maxlen=1000)
+
+    def process_authorized_audio(
+        self,
+        *,
+        principal: AuthenticatedPrincipal,
+        resource_id: str,
+        expected_version: int,
+        pcm: bytes,
+        vad: PinnedSileroVAD,
+        authorize: Callable[[AuthenticatedPrincipal, str], bool],
+    ) -> tuple[dict[str, Any], tuple[bytes, ...]]:
+        """Internal bounded worker; no persisted audio, speech synthesis or command."""
+        self.limiter.consume(principal.tenant_id)
+
+        def check():
+            record = self.repo.get_by_id(
+                tenant_id=principal.tenant_id, resource_id=resource_id
+            )
+            if record is None:
+                raise NotFoundError("Voice session not found")
+            if (
+                type(expected_version) is not int
+                or record.version != expected_version
+                or record.status != "pending"
+                or authorize(principal, resource_id) is not True
+            ):
+                raise PermissionError("Voice session stale, archived or unauthorized")
+            return record
+
+        record = check()
+        result = vad.analyze(pcm, threshold=record.payload["vad_threshold"])
+        codec = record.payload["codec"]
+        if codec == "opus":
+            packets = encode_opus_packets(pcm)
+        elif codec == "pcm16":
+            packets = tuple(pcm[i : i + 640] for i in range(0, len(pcm), 640))
+        else:
+            raise ValueError("Unsupported audio codec")
+        check()
+        result.update(
+            codec=codec,
+            packet_count=len(packets),
+            packet_samples=320,
+            padded_sample_count=(
+                len(packets) * 320 if codec == "opus" else result["sample_count"]
+            ),
+            transport_verified=False,
+        )
+        return result, packets
 
     @staticmethod
     def _public_status(status: str) -> str:
@@ -189,14 +240,18 @@ class MultilingualVoiceService:
         rec = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
         if rec is None:
             raise NotFoundError(f"Voice session '{resource_id}' not found.")
+        evidence = self.repo.verify_audit_chain(
+            tenant_id=tenant_id, resource_id=resource_id
+        )
         return {
             "id": rec.id,
             "feature_id": "R17-F29",
             "status": self._public_status(rec.status),
-            "verification_scope": "local_audit_chain",
             "audio_generated": False,
-            **self.repo.verify_audit_chain(
-                tenant_id=tenant_id, resource_id=resource_id
+            **evidence,
+            "verification_scope": "local_audit_chain",
+            "audit_verification_scope": evidence.get(
+                "verification_scope", "legacy_local_chain"
             ),
         }
 
