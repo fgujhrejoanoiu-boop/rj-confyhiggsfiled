@@ -236,3 +236,59 @@ def test_f18_local_envelope_is_metadata_only_without_provider():
     assert result["vault_mode"] == "metadata_only"
     assert result["rebac_allowed"] is False
     assert "ciphertext_b64" not in result
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"nonce_hex": "ab" * 24},
+        {"auth_tag_hex": "ab" * 17},
+        {"nonce_hex": "aa " * 8},
+        {"cipher_suite": "XChaCha20-Poly1305"},
+    ],
+)
+def test_f18_cipher_specific_dimensions(change):
+    from core.e2ee_vault import E2EEVaultCreateRequest, ZeroKnowledgeE2EEVaultAdapter
+
+    req = E2EEVaultCreateRequest.model_validate({**CREATE_PAYLOAD, **change})
+    with pytest.raises(ValueError):
+        ZeroKnowledgeE2EEVaultAdapter(
+            signing_secret=TEST_SECRET.encode()
+        ).seal_vault_envelope(tenant_id="a", req=req)
+
+
+def test_f18_metadata_does_not_claim_a_secret_commitment():
+    from core.e2ee_vault import E2EEVaultCreateRequest, ZeroKnowledgeE2EEVaultAdapter
+
+    req = E2EEVaultCreateRequest.model_validate(CREATE_PAYLOAD)
+    adapter = ZeroKnowledgeE2EEVaultAdapter(signing_secret=TEST_SECRET.encode())
+    a = adapter.seal_vault_envelope(tenant_id="a", req=req)[0]
+    b = adapter.seal_vault_envelope(tenant_id="b", req=req)[0]
+    assert a["vault_digest"] != b["vault_digest"]
+    assert adapter.verify_metadata("a", a)
+    assert not adapter.verify_metadata("b", a)
+    assert not adapter.verify_metadata("a", {**a, "ciphertext_bytes": 999})
+    assert a["key_commitment"] is None and a["kdf_iterations"] is None
+    assert (
+        not a["encryption_verified"]
+        and not a["ciphertext_stored"]
+        and not a["authorization_current"]
+    )
+
+
+@pytest.mark.asyncio
+async def test_f18_local_crypto_route_restricts_network(tmp_path):
+    runtime = build_f18_runtime(
+        db_path=tmp_path / "crypto.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    )
+    app = web.Application()
+    register_r17_f18_routes(app, runtime)
+    async with TestClient(TestServer(app)) as client:
+        response = await client.get("/console/r17/f18/local-crypto")
+        assert (
+            response.status == 200
+            and "connect-src 'none'" in response.headers["Content-Security-Policy"]
+        )
+        assert "/console/r17/f18/local-crypto.mjs" in await response.text()
+        module = await client.get("/console/r17/f18/local-crypto.mjs")
+        assert module.status == 200 and "crypto.subtle.encrypt" in await module.text()

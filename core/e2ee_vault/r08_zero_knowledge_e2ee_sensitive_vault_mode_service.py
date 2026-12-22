@@ -61,7 +61,20 @@ class ZeroKnowledgeE2EEVaultService:
             "status": rec.status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": {
+                **{
+                    key: value
+                    for key, value in rec.payload.items()
+                    if key != "audit_note"
+                },
+                "metadata_signature_verified": self.adapter.verify_metadata(
+                    rec.tenant_id, rec.payload
+                ),
+                "authorization_current": False,
+                "encryption_verified": False,
+                "ciphertext_stored": False,
+                "key_commitment": None,
+            },
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -148,9 +161,18 @@ class ZeroKnowledgeE2EEVaultService:
                 "OWN19_VAULT_OPERATION_UNVERIFIED",
                 "A verified vault provider must confirm this operation.",
             )
+        current = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if current is None:
+            raise NotFoundError("Vault record not found.")
+        if current.status == "revoked" and req.status != "revoked":
+            raise ConflictError(
+                "F18_VAULT_REVOKED", "A revoked record cannot be reopened."
+            )
         updates: dict[str, Any] = {}
         if req.audit_note is not None:
-            updates["audit_note"] = req.audit_note
+            updates["audit_note_recorded"] = (
+                True  # Do not persist free-text secrets in vault metadata.
+            )
         rec = self.repo.update_optimistic(
             tenant_id=tenant_id,
             actor_id=actor_id,
@@ -187,6 +209,11 @@ class ZeroKnowledgeE2EEVaultService:
             "feature_id": "R17-F18",
             "status": rec.status,
             "vault_digest": rec.payload.get("vault_digest"),
+            "metadata_signature_verified": self.adapter.verify_metadata(
+                rec.tenant_id, rec.payload
+            ),
+            "authorization_current": False,
+            "encryption_verified": False,
             **self.repo.verify_audit_chain(
                 tenant_id=tenant_id, resource_id=resource_id
             ),

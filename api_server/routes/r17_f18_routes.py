@@ -82,3 +82,29 @@ def register_r17_f18_routes(app: web.Application, runtime: R17F18Runtime) -> Non
         )
 
     app.router.add_get("/console/r17/f18", console_handler)
+
+    async def local_crypto_page(_request):
+        return web.Response(
+            text=CONSOLE_F18_HTML_PATH.with_name("r17_f18_local_crypto.html").read_text(
+                encoding="utf-8"
+            ),
+            content_type="text/html",
+            headers={
+                "Cache-Control": "no-store",
+                "Content-Security-Policy": "default-src 'none'; script-src 'self'; connect-src 'none'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'",
+                "Referrer-Policy": "no-referrer",
+                "X-Content-Type-Options": "nosniff",
+            },
+        )
+
+    async def local_crypto_module(_request):
+        return web.Response(
+            text=CONSOLE_F18_HTML_PATH.with_name("r17_f18_local_crypto.mjs").read_text(
+                encoding="utf-8"
+            ),
+            content_type="text/javascript",
+            headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+        )
+
+    app.router.add_get("/console/r17/f18/local-crypto", local_crypto_page)
+    app.router.add_get("/console/r17/f18/local-crypto.mjs", local_crypto_module)

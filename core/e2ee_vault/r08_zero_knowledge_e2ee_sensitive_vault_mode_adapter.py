@@ -6,6 +6,7 @@ import base64
 import binascii
 import hashlib
 import hmac
+import re
 from typing import Any, Callable
 
 from core.e2ee_vault.r08_zero_knowledge_e2ee_sensitive_vault_mode_schema import (
@@ -66,6 +67,8 @@ def derive_key_commitment(key_id: str, kdf_salt_hex: str) -> str:
 
 
 def _validate_hex_field(field_name: str, value: str) -> bytes:
+    if not re.fullmatch(r"(?:[0-9a-fA-F]{2})+", value):
+        raise ValueError(f"Invalid hex encoding for {field_name}.")
     try:
         return bytes.fromhex(value)
     except ValueError as exc:
@@ -78,6 +81,8 @@ def _validate_ciphertext_b64(ciphertext_b64: str) -> bytes:
     except (binascii.Error, ValueError) as exc:
         raise ValueError("Invalid base64 encoding for 'ciphertext_b64'.") from exc
 
+    if base64.b64encode(decoded).decode("ascii") != ciphertext_b64:
+        raise ValueError("Noncanonical ciphertext base64.")
     decoded_text = decoded.decode("utf-8", errors="ignore")
     for marker in PLAINTEXT_SECRET_MARKERS:
         if marker in ciphertext_b64 or marker in decoded_text:
@@ -101,6 +106,51 @@ class ZeroKnowledgeE2EEVaultAdapter:
         self.pool_fn = pool_fn
         self.circuit_breaker = circuit_breaker or TenantCircuitBreaker()
 
+    def verify_metadata(self, tenant_id: str, payload: dict[str, Any]) -> bool:
+        fields = (
+            "contract",
+            "owner",
+            "vault_id",
+            "subject_id",
+            "required_relation",
+            "rebac_allowed",
+            "rebac_decision_ms",
+            "rebac_tuple_count",
+            "cipher_suite",
+            "key_id",
+            "key_commitment",
+            "key_id_fingerprint",
+            "ciphertext_sha256",
+            "ciphertext_bytes",
+            "nonce_sha256",
+            "auth_tag_sha256",
+            "kdf_salt_sha256",
+            "kdf_iterations",
+            "encryption_verified",
+            "authorization_current",
+            "ciphertext_stored",
+            "status",
+        )
+        try:
+            metadata = {field: payload[field] for field in fields}
+            sig = payload["vault_digest"]
+            if not isinstance(sig, str) or not re.fullmatch(r"[0-9a-f]{64}", sig):
+                return False
+            expected = hmac.new(
+                self.signing_secret,
+                canonical_json(
+                    {
+                        "domain": "r17-f18-metadata-v2",
+                        "tenant_id": tenant_id,
+                        "metadata": metadata,
+                    }
+                ).encode("utf-8"),
+                hashlib.sha256,
+            ).hexdigest()
+            return hmac.compare_digest(expected, sig)
+        except (KeyError, TypeError, ValueError):
+            return False
+
     def seal_vault_envelope(
         self, *, tenant_id: str, req: E2EEVaultCreateRequest
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
@@ -109,7 +159,14 @@ class ZeroKnowledgeE2EEVaultAdapter:
         salt_bytes = _validate_hex_field("kdf_salt_hex", req.kdf_salt_hex)
         ciphertext_bytes = _validate_ciphertext_b64(req.ciphertext_b64)
 
-        key_commitment = derive_key_commitment(req.key_id, req.kdf_salt_hex)
+        if (
+            len(nonce_bytes) != (12 if req.cipher_suite == "AES-256-GCM" else 24)
+            or len(auth_tag_bytes) != 16
+            or not 16 <= len(salt_bytes) <= 64
+        ):
+            raise ValueError("Invalid cipher nonce, tag or salt size.")
+        # A public key identifier is not secret key material or a key commitment.
+        # Do not spend PBKDF2 work on metadata validation.
         ciphertext_sha256 = hashlib.sha256(ciphertext_bytes).hexdigest()
         nonce_sha256 = sha256_hex(nonce_bytes.hex())
         auth_tag_sha256 = sha256_hex(auth_tag_bytes.hex())
@@ -126,18 +183,28 @@ class ZeroKnowledgeE2EEVaultAdapter:
             "rebac_tuple_count": len(req.rebac_tuples),
             "cipher_suite": req.cipher_suite,
             "key_id": req.key_id,
-            "key_commitment": key_commitment,
+            "key_commitment": None,
+            "key_id_fingerprint": sha256_hex(req.key_id),
             "ciphertext_sha256": ciphertext_sha256,
             "ciphertext_bytes": len(ciphertext_bytes),
             "nonce_sha256": nonce_sha256,
             "auth_tag_sha256": auth_tag_sha256,
             "kdf_salt_sha256": salt_sha256,
-            "kdf_iterations": PBKDF2_ITERATIONS,
+            "kdf_iterations": None,
+            "encryption_verified": False,
+            "authorization_current": False,
+            "ciphertext_stored": False,
             "status": "locked",
         }
         vault_digest = hmac.new(
             self.signing_secret,
-            canonical_json(base_payload).encode("utf-8"),
+            canonical_json(
+                {
+                    "domain": "r17-f18-metadata-v2",
+                    "tenant_id": tenant_id,
+                    "metadata": base_payload,
+                }
+            ).encode("utf-8"),
             hashlib.sha256,
         ).hexdigest()
         base_payload["vault_digest"] = vault_digest
