@@ -1,9 +1,4 @@
-"""Domain adapter for R17-F75 Air-Gapped On-Prem Sovereign GPU Appliance.
-
-Enforces zero internet egress (strict RFC1918/internal/localhost offline hub URIs),
-pinned CUDA container OCI SHA-256 digests to prevent driver drift, and HMAC-SHA256
-sovereign Helm/OCI pack attestation.
-"""
+"""Static OCI manifest intake; not evidence of an air-gapped deployment."""
 
 from __future__ import annotations
 
@@ -27,17 +22,78 @@ SHA256_DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 INTERNAL_SUFFIXES = (".internal", ".local", ".corp", ".airgap", ".lan")
 
 
-def _is_private_or_internal_host(host: str) -> bool:
-    if not host:
-        return False
-    lowered = host.lower().strip("[]")
-    if lowered == "localhost" or lowered.endswith(INTERNAL_SUFFIXES):
-        return True
+# Deliberately exclude documentation, link-local, multicast and reserved ranges.
+PRIVATE_NETWORKS = tuple(
+    ipaddress.ip_network(value)
+    for value in (
+        "10.0.0.0/8",
+        "172.16.0.0/12",
+        "192.168.0.0/16",
+        "127.0.0.0/8",
+        "fc00::/7",
+        "::1/128",
+    )
+)
+DNS_LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
+
+
+def _internal_network(net: Any) -> bool:
+    return any(
+        net.version == allowed.version and net.subnet_of(allowed)
+        for allowed in PRIVATE_NETWORKS
+    )
+
+
+def _validate_hub_uri(uri: str, networks: list[Any]) -> None:
+    if (
+        not uri.isascii()
+        or any(ord(char) <= 32 or ord(char) == 127 for char in uri)
+        or "\\" in uri
+        or "%" in uri
+    ):
+        raise ValueError("Invalid offline hub URI.")
+    parsed = urlparse(uri)
+    if parsed.scheme not in {"oci", "file", "http", "https"}:
+        raise ValueError("Unsupported offline model hub scheme.")
+    if (
+        parsed.username is not None
+        or parsed.password is not None
+        or "?" in uri
+        or "#" in uri
+    ):
+        raise ValueError(
+            "Offline hub credentials, queries and fragments are prohibited."
+        )
+    if parsed.scheme == "file":
+        if (
+            parsed.netloc
+            or not parsed.path.startswith("/")
+            or parsed.path.startswith("//")
+        ):
+            raise ValueError("File hub must be an absolute local path without a host.")
+        return
+    host = parsed.hostname or ""
+    port = parsed.port  # Validate malformed or out-of-range ports.
+    if port == 0 or not host:
+        raise ValueError("Invalid offline hub authority.")
     try:
-        addr = ipaddress.ip_address(lowered)
-        return addr.is_private or addr.is_loopback
+        addr = ipaddress.ip_address(host)
     except ValueError:
-        return False
+        if not (
+            host == "localhost"
+            or (
+                host.endswith(INTERNAL_SUFFIXES)
+                and all(DNS_LABEL.fullmatch(label) for label in host.split("."))
+            )
+        ):
+            raise ValueError(
+                "Offline hub must use an internal hostname or allowed internal address."
+            )
+    else:
+        if not any(addr.version == net.version and addr in net for net in networks):
+            raise ValueError(
+                "Offline hub address is outside declared internal networks."
+            )
 
 
 class AirgappedSovereignGpuApplianceAdapter:
@@ -67,30 +123,20 @@ class AirgappedSovereignGpuApplianceAdapter:
     def _validate_sovereign_constraints(
         self, req: AirgappedSovereignGpuApplianceCreateRequest
     ) -> None:
-        if not SHA256_DIGEST_RE.match(req.cuda_container_digest.lower()):
-            raise ValueError(
-                "Unpinned CUDA container digest rejected (driver drift risk): must match sha256:<64-hex>."
-            )
-
-        parsed = urlparse(req.offline_model_hub_uri)
-        if parsed.scheme not in {"oci", "file", "http", "https"}:
-            raise ValueError(f"Unsupported offline model hub scheme: {parsed.scheme!r}")
-        if parsed.scheme != "file" and not _is_private_or_internal_host(
-            parsed.hostname or ""
-        ):
-            raise ValueError(
-                f"Zero internet egress violation: public host '{parsed.hostname}' is blocked."
-            )
-
+        if not SHA256_DIGEST_RE.fullmatch(req.cuda_container_digest.lower()):
+            raise ValueError("CUDA digest must match sha256:<64-hex>.")
+        if not re.fullmatch(r"[0-9]+\.[0-9]+(?:\.[0-9]+)?", req.pinned_driver_version):
+            raise ValueError("Driver version must be a numeric release pin.")
+        networks = []
         for cidr in req.allowed_internal_cidrs:
             try:
-                net = ipaddress.ip_network(cidr, strict=False)
+                net = ipaddress.ip_network(cidr, strict=True)
             except ValueError as exc:
-                raise ValueError(f"Invalid CIDR '{cidr}'.") from exc
-            if not (net.is_private or net.is_loopback):
-                raise ValueError(
-                    f"Zero internet egress violation: CIDR '{cidr}' is not private."
-                )
+                raise ValueError("Invalid canonical internal CIDR.") from exc
+            if not _internal_network(net):
+                raise ValueError("Only RFC1918, ULA and loopback networks are allowed.")
+            networks.append(net)
+        _validate_hub_uri(req.offline_model_hub_uri, networks)
 
     def evaluate(
         self, *, tenant_id: str, req: AirgappedSovereignGpuApplianceCreateRequest
@@ -106,53 +152,35 @@ class AirgappedSovereignGpuApplianceAdapter:
             "allowed_internal_cidrs": list(req.allowed_internal_cidrs),
             "pinned_driver_version": req.pinned_driver_version,
         }
-        helm_pack_sha256 = sha256_hex(canonical_json(helm_manifest))
-        attestation_signature = self.sign_bundle(
-            {"helm_pack_sha256": helm_pack_sha256, **helm_manifest}
+        manifest_sha256 = sha256_hex(canonical_json(helm_manifest))
+        manifest_signature = self.sign_bundle(
+            {
+                "scope": "manifest_review_v1",
+                "manifest_sha256": manifest_sha256,
+                **helm_manifest,
+            }
         )
 
         result: dict[str, Any] = {
-            "status": "sovereign_verified",
+            "status": "manifest_review",
+            "manifest_format_validated": True,
+            "verification_scope": "manifest_review_v1",
+            "deployment_authorized": False,
             "appliance_cluster_id": req.appliance_cluster_id,
             "cuda_container_digest": req.cuda_container_digest.lower(),
             "offline_model_hub_uri": req.offline_model_hub_uri,
             "egress_policy": req.egress_policy,
             "allowed_internal_cidrs": list(req.allowed_internal_cidrs),
             "pinned_driver_version": req.pinned_driver_version,
-            "zero_internet_egress_verified": True,
-            "driver_drift_blocked": True,
-            "offline_parity_pct": 100.0,
-            "helm_pack_sha256": helm_pack_sha256,
-            "attestation_signature": attestation_signature,
+            "zero_internet_egress_verified": False,
+            "driver_drift_blocked": False,
+            "offline_parity_pct": None,
+            "helm_pack_sha256": None,
+            "manifest_sha256": manifest_sha256,
+            "attestation_signature": None,
+            "manifest_signature": manifest_signature,
+            "manifest": helm_manifest,
             "metadata": dict(req.metadata),
         }
-
-        if self._pool_fn is not None:
-            if self.breaker.state(tenant_id) == "open":
-                result["status"] = "degraded"
-                return (
-                    result,
-                    True,
-                    {
-                        "code": "OWN12_CIRCUIT_OPEN",
-                        "message": "Sovereign appliance verifier circuit open; returned offline attested pack.",
-                    },
-                )
-            try:
-                hook_out = self._pool_fn(dict(result))
-                self.breaker.record_success(tenant_id)
-                if isinstance(hook_out, dict):
-                    result.update(hook_out)
-            except Exception as exc:
-                self.breaker.record_failure(tenant_id)
-                result["status"] = "degraded"
-                return (
-                    result,
-                    True,
-                    {
-                        "code": "OWN12_APPLIANCE_VERIFIER_DEGRADED",
-                        "message": str(exc),
-                    },
-                )
 
         return result, False, None

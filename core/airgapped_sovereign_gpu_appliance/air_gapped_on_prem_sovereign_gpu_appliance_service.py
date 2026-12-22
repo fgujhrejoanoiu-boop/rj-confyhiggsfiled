@@ -49,15 +49,30 @@ class AirgappedSovereignGpuApplianceService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        payload = dict(rec.payload)
+        status = "manifest_review"
+        if payload.get("verification_scope") != "manifest_review_v1":
+            status = "legacy_unverified"
+            payload.update(
+                status=status,
+                manifest_format_validated=False,
+                offline_model_hub_uri=None,
+                zero_internet_egress_verified=False,
+                driver_drift_blocked=False,
+                offline_parity_pct=None,
+                helm_pack_sha256=None,
+                attestation_signature=None,
+                deployment_authorized=False,
+            )
         return {
             "id": rec.id,
             "feature_id": "R17-F75",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,

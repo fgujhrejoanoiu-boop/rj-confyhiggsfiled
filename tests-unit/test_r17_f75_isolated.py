@@ -25,7 +25,7 @@ CREATE_PAYLOAD = {
     "pinned_driver_version": "550.90.07",
     "metadata": {"sector": "defense"},
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "deployed"}
+PATCH_PAYLOAD = {"expected_version": 1, "metadata": {"reviewed": True}}
 
 
 @pytest.mark.asyncio
@@ -102,6 +102,32 @@ async def test_f75_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F75"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "manifest_review"
+        payload = created_data["payload"]
+        assert payload["zero_internet_egress_verified"] is False
+        assert payload["driver_drift_blocked"] is False
+        assert payload["offline_parity_pct"] is None
+        assert payload["helm_pack_sha256"] is None
+        for i, changes in enumerate(
+            (
+                {"offline_model_hub_uri": "file://remote.example/model"},
+                {"offline_model_hub_uri": "oci://user:secret@10.20.30.40/models"},
+                {"allowed_internal_cidrs": ["192.0.2.0/24"]},
+                {"offline_model_hub_uri": "oci://192.168.1.20/models"},
+            )
+        ):
+            rejected = await client.post(
+                SHORT_PREFIX,
+                json={**create_body, **changes},
+                headers={"X-API-Key": token_a, "Idempotency-Key": f"bad-manifest-{i}"},
+            )
+            assert rejected.status == 400
+        false_status = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "deployed"},
+            headers={"X-API-Key": token_a},
+        )
+        assert false_status.status == 400
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -209,3 +235,54 @@ async def test_f75_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_f75_static_manifest_and_legacy_projection(tmp_path):
+    from core.airgapped_sovereign_gpu_appliance.air_gapped_on_prem_sovereign_gpu_appliance_schema import (
+        AirgappedSovereignGpuApplianceCreateRequest,
+    )
+    from core.r17_platform.db import StoredRecord
+
+    runtime = build_f75_runtime(
+        db_path=tmp_path / "manifest.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    )
+    calls = []
+    runtime.service.adapter._pool_fn = lambda payload: calls.append(payload)
+    req = AirgappedSovereignGpuApplianceCreateRequest.model_validate(CREATE_PAYLOAD)
+    result, degraded, error = runtime.service.adapter.evaluate(
+        tenant_id="tenant-a", req=req
+    )
+    material = {
+        "scope": "manifest_review_v1",
+        "manifest_sha256": result["manifest_sha256"],
+        **result["manifest"],
+    }
+    assert runtime.service.adapter.verify_bundle_signature(
+        material, result["manifest_signature"]
+    )
+    assert not calls and not degraded and error is None
+    assert result["deployment_authorized"] is False
+    legacy = StoredRecord(
+        "legacy",
+        "tenant-a",
+        "idem",
+        "fingerprint",
+        "deployed",
+        1,
+        {
+            "status": "deployed",
+            "zero_internet_egress_verified": True,
+            "offline_parity_pct": 100.0,
+            "offline_model_hub_uri": "legacy-input",
+        },
+        "checksum",
+        None,
+        "now",
+        "now",
+    )
+    projected = runtime.service._serialize(legacy)
+    assert projected["status"] == "legacy_unverified"
+    assert projected["payload"]["offline_parity_pct"] is None
+    assert projected["payload"]["offline_model_hub_uri"] is None
+    assert projected["payload"]["zero_internet_egress_verified"] is False
+    assert legacy.payload["zero_internet_egress_verified"] is True
