@@ -25,7 +25,7 @@ CREATE_PAYLOAD = {
     "hidden_graph_mode": True,
     "metadata": {"tier": "pro"},
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "published"}
+PATCH_PAYLOAD = {"expected_version": 1, "metadata": {"reviewed": True}}
 
 
 @pytest.mark.asyncio
@@ -39,13 +39,16 @@ async def test_f77_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
     token_b, _ = runtime.auth_store.issue_api_key(
         tenant_id="tenant-b", actor_id="actor-b", roles=["operator"]
     )
+    token_peer, _ = runtime.auth_store.issue_api_key(
+        tenant_id="tenant-a", actor_id="peer-a", roles=["operator"]
+    )
     token_ro, _ = runtime.auth_store.issue_api_key(
         tenant_id="tenant-a", actor_id="viewer-a", roles=["viewer"]
     )
 
     app = web.Application()
     register_r17_f77_routes(app, runtime)
-    create_body = dict(CREATE_PAYLOAD)
+    create_body = {**CREATE_PAYLOAD, "creator_id": "actor-a"}
 
     async with TestClient(TestServer(app)) as client:
         console_resp = await client.get("/console/r17/f77")
@@ -102,7 +105,42 @@ async def test_f77_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F77"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "encrypted_draft"
+        payload = created_data["payload"]
+        assert "encrypted_dag_ciphertext_b64" not in payload
+        assert "kdf_salt_b64" not in payload
+        assert "dag_sha256" not in payload
+        assert payload["r20_royalty_settlement_id"] is None
+        assert payload["projected_royalty_usd"] == 75.0
+        invalid = await client.post(
+            SHORT_PREFIX,
+            json={**create_body, "workflow_dag_json": "not json"},
+            headers={"X-API-Key": token_a, "Idempotency-Key": "bad-graph"},
+        )
+        assert invalid.status == 400
+        impersonated = await client.post(
+            SHORT_PREFIX,
+            json={**create_body, "creator_id": "someone-else"},
+            headers={"X-API-Key": token_a, "Idempotency-Key": "wrong-creator"},
+        )
+        assert impersonated.status == 400
+        false_status = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "published"},
+            headers={"X-API-Key": token_a},
+        )
+        assert false_status.status == 400
 
+        peer_patch = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json=PATCH_PAYLOAD,
+            headers={"X-API-Key": token_peer},
+        )
+        assert peer_patch.status == 404
+        peer_delete = await client.delete(
+            f"{SHORT_PREFIX}/{rid}", headers={"X-API-Key": token_peer}
+        )
+        assert peer_delete.status == 404
         replayed = await client.post(
             SHORT_PREFIX,
             json=create_body,
@@ -145,7 +183,10 @@ async def test_f77_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         )
         assert sse.status == 200
         assert "text/event-stream" in sse.headers.get("Content-Type", "")
-        assert "com.atelier.r17." in await sse.text()
+        stream = await sse.text()
+        assert "com.atelier.r17." in stream
+        assert "encrypted_dag_ciphertext_b64" not in stream
+        assert "KSampler" not in stream
 
         patched = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",
@@ -187,7 +228,7 @@ async def test_f77_rate_limit_429_and_signed_session(tmp_path) -> None:
     )
     app = web.Application()
     register_r17_f77_routes(app, runtime)
-    rl_body = dict(CREATE_PAYLOAD)
+    rl_body = {**CREATE_PAYLOAD, "creator_id": "actor-rl"}
 
     async with TestClient(TestServer(app)) as client:
         first = await client.post(
@@ -209,3 +250,57 @@ async def test_f77_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_f77_storage_roundtrip_and_actor_bound_metadata(tmp_path):
+    import base64
+    import json
+    from cryptography.exceptions import InvalidTag
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+    runtime = build_f77_runtime(
+        db_path=tmp_path / "storage.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    )
+    calls = []
+    runtime.service.adapter._pool_fn = lambda data: calls.append(data)
+    body = {**CREATE_PAYLOAD, "creator_id": "creator-test"}
+    public, _ = runtime.service.create_or_replay(
+        tenant_id="tenant-test",
+        actor_id="creator-test",
+        idempotency_key="draft",
+        raw_payload=body,
+    )
+    stored = runtime.service.repo.get_by_id(
+        tenant_id="tenant-test", resource_id=public["id"]
+    ).payload
+    assert not calls
+    assert "metadata" not in stored and "workflow_dag_json" not in stored
+    assert "KSampler" not in json.dumps(stored)
+    adapter = runtime.service.adapter
+    key = adapter._derive_key("tenant-test", base64.b64decode(stored["kdf_salt_b64"]))
+    nonce = base64.b64decode(stored["aes_nonce_b64"])
+    encrypted = base64.b64decode(stored["encrypted_dag_ciphertext_b64"])
+    aad = adapter.aad("tenant-test", body["listing_slug"], "creator-test", "workflow")
+    assert (
+        AESGCM(key).decrypt(nonce, encrypted, aad).decode() == body["workflow_dag_json"]
+    )
+    with pytest.raises(InvalidTag):
+        AESGCM(key).decrypt(
+            nonce,
+            encrypted,
+            adapter.aad("tenant-test", body["listing_slug"], "other", "workflow"),
+        )
+    md = stored["encrypted_metadata"]
+    key_md = adapter._derive_key("tenant-test", base64.b64decode(md["salt_b64"]))
+    assert (
+        json.loads(
+            AESGCM(key_md).decrypt(
+                base64.b64decode(md["nonce_b64"]),
+                base64.b64decode(md["ciphertext_b64"]),
+                adapter.aad(
+                    "tenant-test", body["listing_slug"], "creator-test", "metadata"
+                ),
+            )
+        )
+        == body["metadata"]
+    )

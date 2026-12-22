@@ -49,15 +49,38 @@ class SovereignWorkflowMarketplaceService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        current = rec.payload
+        is_v2 = current.get("envelope_version") == 2
+        status = "encrypted_draft" if is_v2 else "legacy_unverified"
+        # Explicit safe projection: no ciphertext, salts, graph hash or arbitrary metadata.
+        payload = {
+            key: current[key]
+            for key in (
+                "listing_slug",
+                "creator_id",
+                "royalty_per_run_usd",
+                "run_count_estimate",
+                "projected_royalty_usd",
+            )
+            if key in current
+        }
+        payload.update(
+            status=status,
+            hidden_graph_enforced=is_v2,
+            publication_authorized=False,
+            royalty_projection_only=True,
+            r20_royalty_settlement_id=None,
+            creator_bound_to_actor=is_v2,
+        )
         return {
             "id": rec.id,
             "feature_id": "R17-F77",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -73,12 +96,15 @@ class SovereignWorkflowMarketplaceService:
     ) -> tuple[dict[str, Any], bool]:
         self.limiter.consume(tenant_id)
         req = SovereignWorkflowMarketplaceCreateRequest.model_validate(raw_payload)
+        if req.creator_id != actor_id:
+            raise ValueError("Creator must match the authenticated actor.")
         fp_data = req.model_dump()
         fp_data["workflow_dag_json"] = sha256_hex(req.workflow_dag_json)
         fingerprint = sha256_hex(canonical_json(fp_data))
         evaluated, degraded, fallback_err = self.adapter.evaluate(
             tenant_id=tenant_id, req=req
         )
+        evaluated["creator_bound_to_actor"] = True
         evaluated["degraded_fallback_used"] = degraded
         if degraded and fallback_err is not None:
             evaluated["fallback_envelope"] = fallback_err
@@ -139,9 +165,19 @@ class SovereignWorkflowMarketplaceService:
         current = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
         if current is None:
             raise NotFoundError(f"Marketplace listing '{resource_id}' not found.")
+        if (
+            current.payload.get("envelope_version") != 2
+            or current.payload.get("creator_id") != actor_id
+        ):
+            raise NotFoundError("Editable creator draft not found.")
         new_payload = dict(current.payload)
         if req.metadata is not None:
-            new_payload["metadata"] = dict(req.metadata)
+            new_payload["encrypted_metadata"] = self.adapter.seal_metadata(
+                tenant_id=tenant_id,
+                slug=current.payload["listing_slug"],
+                creator=actor_id,
+                metadata=req.metadata,
+            )
         new_status = req.status or current.status
         new_payload["status"] = new_status
         updated = self.repo.update_optimistic(
@@ -159,6 +195,13 @@ class SovereignWorkflowMarketplaceService:
         self, *, tenant_id: str, actor_id: str, resource_id: str
     ) -> dict[str, Any]:
         self.limiter.consume(tenant_id)
+        current = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if (
+            current is None
+            or current.payload.get("envelope_version") != 2
+            or current.payload.get("creator_id") != actor_id
+        ):
+            raise NotFoundError("Deletable creator draft not found.")
         deleted = self.repo.soft_delete(
             tenant_id=tenant_id,
             actor_id=actor_id,

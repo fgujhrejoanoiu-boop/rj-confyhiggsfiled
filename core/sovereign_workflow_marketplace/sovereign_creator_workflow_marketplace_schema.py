@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -25,7 +25,5 @@ class SovereignWorkflowMarketplacePatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(..., ge=1)
-    status: Literal["encrypted_listed", "published", "suspended", "degraded"] | None = (
-        None
-    )
+    status: None = None
     metadata: dict[str, Any] | None = None

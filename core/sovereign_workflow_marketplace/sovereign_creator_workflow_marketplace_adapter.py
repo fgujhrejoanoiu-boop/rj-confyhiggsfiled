@@ -1,9 +1,4 @@
-"""Domain adapter for R17-F77 Sovereign Creator Workflow Marketplace.
-
-Encrypts creator ComfyUI DAG JSON server-side with AES-256-GCM (PBKDF2-HMAC-SHA256
-key derivation) so plaintext node graphs are never persisted or exposed (preventing
-clone theft), and computes R20 per-run creator royalty projections.
-"""
+"""Encrypt local creator drafts; no publication, execution or settlement."""
 
 from __future__ import annotations
 
@@ -11,6 +6,8 @@ import base64
 import hashlib
 import hmac
 import secrets
+import json
+from decimal import Decimal, ROUND_HALF_EVEN
 from typing import Any, Callable
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -18,7 +15,6 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from core.r17_platform.resilience import (
     TenantCircuitBreaker,
     canonical_json,
-    sha256_hex,
 )
 from core.sovereign_workflow_marketplace.sovereign_creator_workflow_marketplace_schema import (
     SovereignWorkflowMarketplaceCreateRequest,
@@ -56,6 +52,30 @@ class SovereignWorkflowMarketplaceAdapter:
         expected = self.sign_listing(body)
         return hmac.compare_digest(expected, signature)
 
+    @staticmethod
+    def aad(tenant_id: str, slug: str, creator: str, purpose: str) -> bytes:
+        return canonical_json(["r17-f77-v2", tenant_id, slug, creator, purpose]).encode(
+            "utf-8"
+        )
+
+    def seal_metadata(
+        self, *, tenant_id: str, slug: str, creator: str, metadata: dict[str, Any]
+    ) -> dict[str, str]:
+        raw = json.dumps(
+            metadata, ensure_ascii=False, sort_keys=True, allow_nan=False
+        ).encode("utf-8")
+        if len(raw) > 65536:
+            raise ValueError("Metadata exceeds the encrypted draft limit.")
+        salt, nonce = secrets.token_bytes(16), secrets.token_bytes(12)
+        ciphertext = AESGCM(self._derive_key(tenant_id, salt)).encrypt(
+            nonce, raw, self.aad(tenant_id, slug, creator, "metadata")
+        )
+        return {
+            "salt_b64": base64.b64encode(salt).decode("ascii"),
+            "nonce_b64": base64.b64encode(nonce).decode("ascii"),
+            "ciphertext_b64": base64.b64encode(ciphertext).decode("ascii"),
+        }
+
     def evaluate(
         self, *, tenant_id: str, req: SovereignWorkflowMarketplaceCreateRequest
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
@@ -64,23 +84,45 @@ class SovereignWorkflowMarketplaceAdapter:
                 "Clone-theft protection requires hidden_graph_mode=True (server-only encrypted DAG)."
             )
 
+        def reject_constant(_value: str) -> None:
+            raise ValueError("Workflow must contain finite JSON.")
+
+        def unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+            result: dict[str, Any] = {}
+            for key, value in pairs:
+                if key in result:
+                    raise ValueError("Duplicate workflow JSON member.")
+                result[key] = value
+            return result
+
+        try:
+            graph = json.loads(
+                req.workflow_dag_json,
+                parse_constant=reject_constant,
+                object_pairs_hook=unique_object,
+            )
+            json.dumps(graph, allow_nan=False)
+            raw_buf = req.workflow_dag_json.encode("utf-8")
+        except (ValueError, RecursionError) as exc:
+            raise ValueError(
+                "Workflow must be valid bounded JSON without duplicate members."
+            ) from exc
+        if not isinstance(graph, dict) or not graph or len(raw_buf) > 65536:
+            raise ValueError(
+                "Workflow must be a nonempty JSON object of at most 65536 bytes."
+            )
+
         salt = secrets.token_bytes(16)
         nonce = secrets.token_bytes(12)
         key = self._derive_key(tenant_id, salt)
-        aad = f"{tenant_id}:{req.listing_slug}:{req.creator_id}".encode("utf-8")
-
-        raw_buf = bytearray(req.workflow_dag_json.encode("utf-8"))
-        try:
-            dag_sha256 = hashlib.sha256(bytes(raw_buf)).hexdigest()
-            ciphertext = AESGCM(key).encrypt(nonce, bytes(raw_buf), aad)
-        finally:
-            for idx in range(len(raw_buf)):
-                raw_buf[idx] = 0
-
-        projected_royalty_usd = round(
-            req.royalty_per_run_usd * req.run_count_estimate, 4
-        )
+        aad = self.aad(tenant_id, req.listing_slug, req.creator_id, "workflow")
+        dag_sha256 = hashlib.sha256(raw_buf).hexdigest()
+        ciphertext = AESGCM(key).encrypt(nonce, raw_buf, aad)
+        projected_royalty_usd = (
+            Decimal(str(req.royalty_per_run_usd)) * req.run_count_estimate
+        ).quantize(Decimal("0.0001"), rounding=ROUND_HALF_EVEN)
         descriptor = {
+            "scope": "encrypted_draft_v2",
             "tenant_id": tenant_id,
             "listing_slug": req.listing_slug,
             "creator_id": req.creator_id,
@@ -90,7 +132,9 @@ class SovereignWorkflowMarketplaceAdapter:
         listing_signature = self.sign_listing(descriptor)
 
         result: dict[str, Any] = {
-            "status": "encrypted_listed",
+            "status": "encrypted_draft",
+            "envelope_version": 2,
+            "publication_authorized": False,
             "listing_slug": req.listing_slug,
             "creator_id": req.creator_id,
             "hidden_graph_enforced": True,
@@ -104,38 +148,16 @@ class SovereignWorkflowMarketplaceAdapter:
             ),
             "royalty_per_run_usd": req.royalty_per_run_usd,
             "run_count_estimate": req.run_count_estimate,
-            "projected_royalty_usd": projected_royalty_usd,
-            "r20_royalty_settlement_id": f"r20_roy_{sha256_hex(canonical_json(descriptor))[:16]}",
+            "projected_royalty_usd": float(projected_royalty_usd),
+            "royalty_projection_only": True,
+            "r20_royalty_settlement_id": None,
             "listing_signature": listing_signature,
-            "metadata": dict(req.metadata),
+            "encrypted_metadata": self.seal_metadata(
+                tenant_id=tenant_id,
+                slug=req.listing_slug,
+                creator=req.creator_id,
+                metadata=req.metadata,
+            ),
         }
-
-        if self._pool_fn is not None:
-            if self.breaker.state(tenant_id) == "open":
-                result["status"] = "degraded"
-                return (
-                    result,
-                    True,
-                    {
-                        "code": "OWN12_CIRCUIT_OPEN",
-                        "message": "Marketplace royalty broker circuit open; stored encrypted listing locally.",
-                    },
-                )
-            try:
-                hook_out = self._pool_fn(dict(result))
-                self.breaker.record_success(tenant_id)
-                if isinstance(hook_out, dict):
-                    result.update(hook_out)
-            except Exception as exc:
-                self.breaker.record_failure(tenant_id)
-                result["status"] = "degraded"
-                return (
-                    result,
-                    True,
-                    {
-                        "code": "OWN12_MARKETPLACE_DEGRADED",
-                        "message": str(exc),
-                    },
-                )
 
         return result, False, None
