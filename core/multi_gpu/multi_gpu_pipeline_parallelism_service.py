@@ -120,6 +120,7 @@ class MultiGPUPipelineService:
             "confidence_score": plan["confidence_score"],
             "source_span_grounding_hashes": plan["source_span_grounding_hashes"],
             "shard_plan_digest": plan["shard_plan_digest"],
+            "shard_plan_digest_version": plan["shard_plan_digest_version"],
             "degraded_fallback_used": degraded_fallback_used,
             "error_envelope": error_envelope,
         }
@@ -230,7 +231,7 @@ class MultiGPUPipelineService:
             tenant_id=tenant_id, resource_id=resource_id
         )
         record = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
-        digest_valid = True
+        digest_valid = False
         if record is not None:
             digest_valid = self.adapter.verify_plan_digest(record.payload)
 

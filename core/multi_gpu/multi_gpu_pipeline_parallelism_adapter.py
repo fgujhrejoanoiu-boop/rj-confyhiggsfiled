@@ -91,9 +91,12 @@ class MultiGPUPipelineAdapter:
         strategy: str,
         execution_order: list[str],
         dag_depth: int,
+        edges: list[tuple[str, str]],
         source_span_grounding_hashes: dict[str, str],
     ) -> str:
         digest_input = {
+            "shard_plan_digest_version": 2,
+            "edges": sorted(edges),
             "schema_version": schema_version,
             "pipeline_name": pipeline_name,
             "world_size": world_size,
@@ -148,6 +151,7 @@ class MultiGPUPipelineAdapter:
             strategy=request.strategy,
             execution_order=execution_order,
             dag_depth=dag_depth,
+            edges=request.edges,
             source_span_grounding_hashes=grounding_hashes,
         )
         used_gpu_count = sum(1 for mb in per_gpu_vram_mb.values() if mb > 0)
@@ -171,6 +175,7 @@ class MultiGPUPipelineAdapter:
             "confidence_score": confidence_score,
             "source_span_grounding_hashes": grounding_hashes,
             "shard_plan_digest": shard_plan_digest,
+            "shard_plan_digest_version": 2,
             "latency_ms": round(elapsed_ms, 3),
         }
 
@@ -242,18 +247,40 @@ class MultiGPUPipelineAdapter:
 
     def verify_plan_digest(self, payload: dict[str, Any]) -> bool:
         """Recompute and verify the SHA-256 shard_plan_digest stored in a resource payload."""
-        stored_digest = payload.get("shard_plan_digest")
-        if not isinstance(stored_digest, str) or len(stored_digest) != 64:
+        if payload.get("shard_plan_digest_version") != 2:
             return False
-        recomputed = self._compute_shard_plan_digest(
-            schema_version=str(payload.get("schema_version", "")),
-            pipeline_name=str(payload.get("pipeline_name", "")),
-            world_size=int(payload.get("world_size", 0)),
-            strategy=str(payload.get("strategy", "")),
-            execution_order=list(payload.get("execution_order", [])),
-            dag_depth=int(payload.get("dag_depth", 0)),
-            source_span_grounding_hashes=dict(
-                payload.get("source_span_grounding_hashes", {})
-            ),
-        )
-        return recomputed == stored_digest
+        try:
+            request = MultiGPUPipelineCreateRequest.model_validate(
+                {
+                    key: payload[key]
+                    for key in MultiGPUPipelineCreateRequest.model_fields
+                    if key in payload
+                }
+            )
+            order, depth = kahn_topological_sort(
+                [stage.stage_id for stage in request.stages], request.edges
+            )
+            baseline = self._build_deterministic_plan(
+                request=request,
+                execution_order=order,
+                dag_depth=depth,
+                execution_mode="verification",
+            )
+            fields = (
+                "execution_order",
+                "dag_depth",
+                "world_size",
+                "strategy",
+                "per_gpu_vram_mb",
+                "vram_balance_score",
+                "confidence_score",
+                "source_span_grounding_hashes",
+                "shard_plan_digest",
+                "shard_plan_digest_version",
+            )
+            plan = payload["plan"]
+            return all(
+                payload.get(key) == baseline[key] == plan.get(key) for key in fields
+            )
+        except (KeyError, TypeError, ValueError, AttributeError):
+            return False

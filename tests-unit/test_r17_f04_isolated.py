@@ -248,3 +248,39 @@ def test_f04_pool_cannot_change_shard_placement(reject_result):
         assert error["code"] == "OWN12_PROVIDER_UNAVAILABLE"
     else:
         assert error is None and result["worker_job"] == "fixture"
+
+
+def test_f04_plan_digest_binds_edges_and_recomputes_from_stages(tmp_path):
+    from copy import deepcopy
+
+    runtime = build_f04_runtime(
+        db_path=tmp_path / "digest.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    )
+    service = runtime.service
+    body = deepcopy(CREATE_PAYLOAD)
+    body["stages"].append(
+        {
+            "stage_id": "s2",
+            "gpu_index": 2,
+            "vram_budget_mb": 1024,
+            "layer_range": [32, 47],
+        }
+    )
+    body["edges"] = [["s0", "s2"]]
+    a, _ = service.create_or_replay("tenant-a", "actor-a", "a", body)
+    body["edges"].append(["s1", "s2"])
+    b, _ = service.create_or_replay("tenant-a", "actor-a", "b", body)
+    assert a["payload"]["execution_order"] == b["payload"]["execution_order"]
+    assert a["payload"]["dag_depth"] == b["payload"]["dag_depth"]
+    assert a["payload"]["shard_plan_digest"] != b["payload"]["shard_plan_digest"]
+    assert service.adapter.verify_plan_digest(a["payload"])
+    for field, value in [
+        ("edges", []),
+        ("per_gpu_vram_mb", {}),
+        ("stages", body["stages"][:-1]),
+        ("plan", {}),
+    ]:
+        assert not service.adapter.verify_plan_digest({**a["payload"], field: value})
+    legacy = deepcopy(a["payload"])
+    legacy.pop("shard_plan_digest_version")
+    assert not service.adapter.verify_plan_digest(legacy)
