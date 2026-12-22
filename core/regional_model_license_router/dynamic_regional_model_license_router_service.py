@@ -49,15 +49,27 @@ class RegionalModelLicenseRouterService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        status = (
+            rec.status if rec.status in {"archived", "blocked", "deleted"} else "review"
+        )
+        keys = (
+            "region_code",
+            "requested_model",
+            "candidate_model",
+            "fallback_proposed",
+        )
+        payload = {k: rec.payload[k] for k in keys if k in rec.payload}
+        payload["status"] = status
+        payload.update(execution_authorized=False, license_verified=False)
         return {
             "id": rec.id,
             "feature_id": "R17-F68",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -90,7 +102,7 @@ class RegionalModelLicenseRouterService:
             payload=evaluated,
             event_type=EVENT_TYPE_F68,
             usage_units=1,
-            usage_unit_kind="regional_route_decisions",
+            usage_unit_kind="regional_route_previews",
         )
         if not is_replay:
             self.observability.record(
@@ -101,7 +113,7 @@ class RegionalModelLicenseRouterService:
                     data={
                         "tenant_id": tenant_id,
                         "status": rec.status,
-                        "routed_model": evaluated["routed_model"],
+                        "candidate_model": evaluated["candidate_model"],
                     },
                 )
             )

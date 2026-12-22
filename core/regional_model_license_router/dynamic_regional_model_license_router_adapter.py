@@ -4,12 +4,6 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from core.r17_platform.resilience import (
-    TenantCircuitBreaker,
-    canonical_json,
-    hmac_sha256_hex,
-    sha256_hex,
-)
 from core.regional_model_license_router.dynamic_regional_model_license_router_schema import (
     RegionalModelLicenseRouterCreateRequest,
 )
@@ -39,87 +33,44 @@ _MODEL_LICENSES: dict[str, str] = {
 
 
 class RegionalModelLicenseRouterAdapter:
+    """Preview configured routing only; never attest a license or execute a route."""
+
     def __init__(
         self,
         *,
         signing_secret: bytes,
         pool_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
     ) -> None:
-        self._signing_secret = signing_secret
-        self._pool_fn = pool_fn
-        self.breaker = TenantCircuitBreaker(failure_threshold=5, open_window_sec=30.0)
+        pass
 
     def evaluate(
         self, *, tenant_id: str, req: RegionalModelLicenseRouterCreateRequest
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
         requested = req.requested_model.strip().lower()
-        excluded = GEO_EXCLUDED_MODELS.get(req.region_code, frozenset())
-        fallback_applied = False
+        excluded = GEO_EXCLUDED_MODELS[req.region_code]
+        candidate = requested
         if requested in excluded:
-            if (
-                not req.allow_approved_fallback
-                or requested not in APPROVED_GEO_FALLBACK_MAP
-            ):
+            fallback = APPROVED_GEO_FALLBACK_MAP.get(requested)
+            if not req.allow_approved_fallback or fallback is None:
                 raise ValueError(
-                    f"Model '{req.requested_model}' is excluded in region '{req.region_code}' "
-                    "and approved fallback is disabled or unavailable."
+                    "No candidate under the requested region's local rules."
                 )
-            routed_model, license_spdx = APPROVED_GEO_FALLBACK_MAP[requested]
-            fallback_applied = True
-        else:
-            routed_model = requested
-            license_spdx = _MODEL_LICENSES.get(routed_model, "Apache-2.0")
-
-        route_sha256 = sha256_hex(
-            canonical_json(
-                {
-                    "tenant_id": tenant_id,
-                    "region_code": req.region_code,
-                    "requested_model": requested,
-                    "routed_model": routed_model,
-                    "fallback_applied": fallback_applied,
-                }
+            candidate = fallback[0]
+        if candidate in excluded or candidate not in _MODEL_LICENSES:
+            raise ValueError(
+                "No candidate in the local model catalog for the requested region."
             )
-        )
-        route_attestation_hmac = hmac_sha256_hex(
-            self._signing_secret,
-            canonical_json(
-                {
-                    "tenant_id": tenant_id,
-                    "region_code": req.region_code,
-                    "route_sha256": route_sha256,
-                }
-            ),
-        )
 
-        base_result: dict[str, Any] = {
-            "region_code": req.region_code,
-            "requested_model": requested,
-            "routed_model": routed_model,
-            "license_spdx": license_spdx,
-            "fallback_applied": fallback_applied,
-            "geo_rule_compliant": True,
-            "route_sha256": route_sha256,
-            "route_attestation_hmac": route_attestation_hmac,
-            "status": "routed",
-            "metadata": dict(req.metadata),
-        }
-
-        def _primary() -> dict[str, Any]:
-            if self._pool_fn is not None:
-                extra = self._pool_fn(dict(base_result))
-                if isinstance(extra, dict):
-                    merged = dict(base_result)
-                    merged.update(extra)
-                    return merged
-            return dict(base_result)
-
-        def _fallback() -> dict[str, Any]:
-            degraded_payload = dict(base_result)
-            degraded_payload["status"] = "degraded"
-            degraded_payload["fallback_mode"] = "static_geo_policy_table"
-            return degraded_payload
-
-        return self.breaker.execute_with_fallback(
-            tenant_id=tenant_id, primary_fn=_primary, fallback_fn=_fallback
+        return (
+            {
+                "status": "review",
+                "region_code": req.region_code,
+                "requested_model": requested,
+                "candidate_model": candidate,
+                "fallback_proposed": candidate != requested,
+                "execution_authorized": False,
+                "license_verified": False,
+            },
+            False,
+            None,
         )

@@ -22,5 +22,5 @@ class RegionalModelLicenseRouterPatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(ge=1)
-    status: Literal["routed", "verified", "degraded", "blocked"] | None = None
+    status: Literal["blocked"] | None = None
     metadata: dict[str, str] | None = None

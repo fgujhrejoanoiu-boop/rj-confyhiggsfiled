@@ -21,7 +21,7 @@ CREATE_PAYLOAD = {
     "requested_model": "hunyuan_video_1_5",
     "allow_approved_fallback": True,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "verified"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "blocked"}
 
 
 @pytest.mark.asyncio
@@ -98,6 +98,17 @@ async def test_f68_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F68"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        unknown = await client.post(
+            SHORT_PREFIX,
+            json={**create_body, "requested_model": "unknown-model-fixture"},
+            headers={"X-API-Key": token_a, "Idempotency-Key": "unknown-model"},
+        )
+        assert unknown.status == 400
+        assert created_data["status"] == "review"
+        payload = created_data["payload"]
+        assert payload["candidate_model"] == "wan2_2"
+        assert payload["execution_authorized"] is False
+        assert "license_spdx" not in payload
 
         replayed = await client.post(
             SHORT_PREFIX,
