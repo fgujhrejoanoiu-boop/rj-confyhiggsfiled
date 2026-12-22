@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+from core.graph_rag.corpus_index import CorpusGraphIndex
 from core.graph_rag.r42_lightrag_multi_hop_context_enrichment_adapter import (
     LightRagGraphAdapter,
 )
@@ -48,6 +49,14 @@ class LightRagGraphService:
         )
         self.limiter = limiter or TenantTokenBucketLimiter()
         self.observability = ObservabilityRingBuffer(maxlen=1000)
+
+    def open_corpus_index(self, *, authorize: Callable[..., bool]) -> CorpusGraphIndex:
+        """Opt-in trusted indexer, not the request graph preview."""
+        return CorpusGraphIndex(
+            self.repo.db,
+            signing_secret=self.adapter.signing_secret,
+            authorize=authorize,
+        )
 
     @staticmethod
     def _public_status(status: str) -> str:
@@ -203,13 +212,17 @@ class LightRagGraphService:
         record = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
         if record is None:
             raise NotFoundError("LightRAG preview record not found.")
+        evidence = self.repo.verify_audit_chain(
+            tenant_id=tenant_id, resource_id=resource_id
+        )
         return {
             "id": record.id,
             "feature_id": "R17-F28",
             "status": self._public_status(record.status),
-            "verification_scope": "local_audit_chain",
             "retrieval_verified": False,
-            **self.repo.verify_audit_chain(
-                tenant_id=tenant_id, resource_id=resource_id
+            **evidence,
+            "verification_scope": "local_audit_chain",
+            "audit_verification_scope": evidence.get(
+                "verification_scope", "legacy_local_chain"
             ),
         }
