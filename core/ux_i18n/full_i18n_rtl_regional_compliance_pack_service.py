@@ -196,13 +196,17 @@ class I18nComplianceService:
         record = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
         if record is None:
             raise NotFoundError("Preview record not found.")
+        evidence = self.repo.verify_audit_chain(
+            tenant_id=tenant_id, resource_id=resource_id
+        )
         return {
             "id": record.id,
             "feature_id": "R17-F33",
             "status": self._public_status(record.status),
-            "verification_scope": "local_audit_chain",
             "publication_verified": False,
-            **self.repo.verify_audit_chain(
-                tenant_id=tenant_id, resource_id=resource_id
+            **evidence,
+            "verification_scope": "local_audit_chain",
+            "audit_verification_scope": evidence.get(
+                "verification_scope", "legacy_local_chain"
             ),
         }

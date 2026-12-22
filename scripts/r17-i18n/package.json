@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "@formatjs/icu-messageformat-parser": "2.11.4",
+    "acorn": "8.15.0",
+    "intl-messageformat": "10.7.16"
+  },
+  "name": "r17-i18n-compiler",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test compiler.test.mjs"
+  }
+}
