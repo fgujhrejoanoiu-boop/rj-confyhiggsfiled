@@ -258,3 +258,94 @@ def test_f15_runner_cannot_replace_the_computed_gate_decision():
     assert degraded
     assert result["gate_decision"] == "failed"
     assert result["idor_report"]["idor_safe"] is False
+
+
+def test_f15_unrounded_latency_threshold():
+    from core.ci_quality import CIQualityCreateRequest, CIQualitySuiteAdapter
+
+    req = CIQualityCreateRequest.model_validate(
+        {**CREATE_PAYLOAD, "latency_samples_ms": [200.00001]}
+    )
+    result, _, _ = CIQualitySuiteAdapter().evaluate_quality_snapshot(
+        tenant_id="a", req=req
+    )
+    assert not result["p95_within_budget"]
+    assert result["gate_decision"] == "failed"
+    assert result["ci_execution_verified"] is False
+
+
+def test_f15_empty_baseline_and_duplicate_probes_rejected():
+    from core.ci_quality import CIQualityCreateRequest
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError):
+        CIQualityCreateRequest.model_validate(
+            {**CREATE_PAYLOAD, "baseline_schema_fields": {}}
+        )
+    with pytest.raises(ValidationError):
+        CIQualityCreateRequest.model_validate(
+            {**CREATE_PAYLOAD, "idor_probes": CREATE_PAYLOAD["idor_probes"] * 2}
+        )
+
+
+def test_f15_replay_and_no_caller_promotion(tmp_path):
+    from core.r17_platform.db import ConflictError
+
+    calls = []
+
+    def pool(snapshot):
+        calls.append(snapshot)
+        return {"snapshot_digest": snapshot["snapshot_digest"]}
+
+    runtime = build_f15_runtime(
+        db_path=tmp_path / "pool.db",
+        env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET},
+        pool_fn=pool,
+    )
+    kwargs = dict(
+        tenant_id="a",
+        actor_id="a",
+        idempotency_key="one",
+        raw_payload={**CREATE_PAYLOAD, "coverage_percent": 20},
+    )
+    first, replay = runtime.service.create_or_replay(**kwargs)
+    second, replay2 = runtime.service.create_or_replay(**kwargs)
+    assert not replay and replay2 and first["id"] == second["id"]
+    assert len(calls) == 1
+    assert second["payload"]["ci_execution_verified"] is False
+    with pytest.raises(ConflictError):
+        runtime.service.update_optimistic(
+            tenant_id="a",
+            actor_id="a",
+            resource_id=first["id"],
+            raw_payload={"expected_version": second["version"], "status": "passed"},
+        )
+
+
+def test_f15_runner_cannot_claim_hosted_ci():
+    from core.ci_quality import CIQualityCreateRequest, CIQualitySuiteAdapter
+
+    def fake(snapshot):
+        return {
+            "snapshot_digest": snapshot["snapshot_digest"],
+            "ci_execution_verified": True,
+        }
+
+    result, degraded, _ = CIQualitySuiteAdapter(pool_fn=fake).evaluate_quality_snapshot(
+        tenant_id="a", req=CIQualityCreateRequest.model_validate(CREATE_PAYLOAD)
+    )
+    assert degraded and result["ci_execution_verified"] is False
+
+
+def test_f15_digest_binds_original_measurements():
+    from core.ci_quality import CIQualitySuiteAdapter, CIQualityCreateRequest
+
+    a = CIQualityCreateRequest.model_validate(CREATE_PAYLOAD)
+    b = CIQualityCreateRequest.model_validate(
+        {**CREATE_PAYLOAD, "latency_samples_ms": [10, 35, 42, 60]}
+    )
+    adapter = CIQualitySuiteAdapter()
+    first, _, _ = adapter.evaluate_quality_snapshot(tenant_id="a", req=a)
+    second, _, _ = adapter.evaluate_quality_snapshot(tenant_id="a", req=b)
+    assert first["p95_ms"] == second["p95_ms"] and first["mean_ms"] == second["mean_ms"]
+    assert first["snapshot_digest"] != second["snapshot_digest"]

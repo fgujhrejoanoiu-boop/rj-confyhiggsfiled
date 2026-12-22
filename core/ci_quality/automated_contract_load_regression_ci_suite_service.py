@@ -12,6 +12,7 @@ from core.ci_quality.automated_contract_load_regression_ci_suite_schema import (
     CIQualityUpdateRequest,
 )
 from core.r17_platform.db import (
+    ConflictError,
     NotFoundError,
     R17Batch1Database,
     R17FeatureRepository,
@@ -55,7 +56,11 @@ class AutomatedCIQualitySuiteService:
             "status": rec.status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": {
+                **rec.payload,
+                "ci_execution_verified": False,
+                "measurement_source": "submitted_unverified",
+            },
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -72,8 +77,10 @@ class AutomatedCIQualitySuiteService:
         self.limiter.consume(tenant_id)
         req = CIQualityCreateRequest.model_validate(raw_payload)
         fingerprint = sha256_hex(canonical_json(req.model_dump()))
-        evaluated, degraded, fallback_err = self.adapter.evaluate_quality_snapshot(
-            tenant_id=tenant_id, req=req
+        evaluated, degraded, fallback_err = (
+            CIQualitySuiteAdapter().evaluate_quality_snapshot(
+                tenant_id=tenant_id, req=req
+            )
         )
         evaluated["degraded_fallback_used"] = degraded
         if degraded and fallback_err is not None:
@@ -91,6 +98,22 @@ class AutomatedCIQualitySuiteService:
             usage_unit_kind="ci_snapshots",
         )
         if not is_replay:
+            if self.adapter.has_pool:
+                evaluated, degraded, fallback_err = (
+                    self.adapter.evaluate_quality_snapshot(tenant_id=tenant_id, req=req)
+                )
+                evaluated["degraded_fallback_used"] = degraded
+                if degraded and fallback_err is not None:
+                    evaluated["fallback_envelope"] = fallback_err
+                rec = self.repo.update_optimistic(
+                    tenant_id=tenant_id,
+                    actor_id=actor_id,
+                    resource_id=rec.id,
+                    expected_version=rec.version,
+                    new_status=evaluated["gate_decision"],
+                    payload_updates=evaluated,
+                    event_type=EVENT_TYPE_F15,
+                )
             self.observability.record(
                 CloudEventEnvelope.build(
                     event_type=EVENT_TYPE_F15,
@@ -132,6 +155,17 @@ class AutomatedCIQualitySuiteService:
     ) -> dict[str, Any]:
         self.limiter.consume(tenant_id)
         req = CIQualityUpdateRequest.model_validate(raw_payload)
+        current = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if current is None:
+            raise NotFoundError("CI quality snapshot not found.")
+        if req.status == "passed" and (
+            current.status != "passed"
+            or current.payload.get("gate_decision") != "passed"
+        ):
+            raise ConflictError(
+                "F15_NEW_EVIDENCE_REQUIRED",
+                "Create a new snapshot with new measurements.",
+            )
         updates: dict[str, Any] = {}
         if req.triage_note is not None:
             updates["triage_note"] = req.triage_note

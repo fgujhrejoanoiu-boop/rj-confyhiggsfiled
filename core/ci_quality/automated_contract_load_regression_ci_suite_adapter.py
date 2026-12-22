@@ -69,7 +69,7 @@ def compute_p95(samples: list[float]) -> float:
     ordered = sorted(float(value) for value in samples)
     rank = math.ceil(0.95 * len(ordered))
     idx = max(0, min(len(ordered) - 1, rank - 1))
-    return round(ordered[idx], 4)
+    return ordered[idx]
 
 
 class CIQualitySuiteAdapter:
@@ -82,13 +82,27 @@ class CIQualitySuiteAdapter:
         self._pool_fn = pool_fn
         self.circuit_breaker = circuit_breaker or TenantCircuitBreaker()
 
+    @property
+    def has_pool(self) -> bool:
+        return self._pool_fn is not None
+
     def _evaluate_offline(self, req: CIQualityCreateRequest) -> dict[str, Any]:
         schema_drift = detect_schema_drift(
             req.baseline_schema_fields, req.candidate_schema_fields
         )
         idor_report = evaluate_idor_probes(req.idor_probes)
         p95_ms = compute_p95(req.latency_samples_ms)
-        mean_ms = round(statistics.fmean(req.latency_samples_ms), 4)
+        mean_ms = (
+            round(
+                statistics.fmean(
+                    v / max(req.latency_samples_ms) for v in req.latency_samples_ms
+                )
+                * max(req.latency_samples_ms),
+                4,
+            )
+            if max(req.latency_samples_ms)
+            else 0.0
+        )
         p95_within_budget = p95_ms <= req.p95_budget_ms
         coverage_gate_passed = req.coverage_percent >= COVERAGE_GATE_MIN_PERCENT
 
@@ -103,6 +117,7 @@ class CIQualitySuiteAdapter:
         snapshot_digest = sha256_hex(
             canonical_json(
                 {
+                    "request_digest": sha256_hex(canonical_json(req.model_dump())),
                     "pipeline_name": req.pipeline_name,
                     "commit_sha": req.commit_sha,
                     "schema_drift": schema_drift,
@@ -130,6 +145,8 @@ class CIQualitySuiteAdapter:
             "gate_decision": gate_decision,
             "snapshot_digest": snapshot_digest,
             "execution_mode": "deterministic_offline_ci_gate",
+            "ci_execution_verified": False,
+            "measurement_source": "submitted_unverified",
         }
 
     def evaluate_quality_snapshot(
@@ -141,21 +158,16 @@ class CIQualitySuiteAdapter:
             return baseline, False, None
 
         def _primary() -> dict[str, Any]:
-            extra = pool_fn(deepcopy(baseline))
-            if not isinstance(extra, dict) or any(
-                key in extra and extra[key] != value
-                for key, value in baseline.items()
-                if key != "execution_mode"
-            ):
+            extra = pool_fn({"tenant_id": tenant_id, **deepcopy(baseline)})
+            if extra != {"snapshot_digest": baseline["snapshot_digest"]}:
                 raise RuntimeError(
-                    "CI runner returned an inconsistent quality snapshot."
+                    "CI runner returned an invalid snapshot acknowledgement."
                 )
-            merged = {**extra, **baseline}
-            merged["execution_mode"] = "ci_quality_runner_pool"
-            return merged
+            return {**baseline, "execution_mode": "ci_quality_runner_acknowledged"}
 
         return self.circuit_breaker.execute_with_fallback(
             tenant_id=tenant_id,
             primary_fn=_primary,
             fallback_fn=lambda: baseline,
+            max_retries=1,
         )
