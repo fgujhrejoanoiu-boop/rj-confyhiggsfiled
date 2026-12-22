@@ -42,7 +42,7 @@ CREATE_PAYLOAD = {
     "optical_flow_smooth_pass": True,
     "metadata": {"scene": "intro"},
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "completed"}
+PATCH_PAYLOAD = {"expected_version": 1, "metadata": {"reviewed": True}}
 
 
 @pytest.mark.asyncio
@@ -119,6 +119,22 @@ async def test_f74_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F74"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        payload = created_data["payload"]
+        assert payload["status"] == "trajectory_draft"
+        assert payload["trajectory_fidelity_pct"] is None
+        assert payload["fidelity_kpi_met"] is None
+        assert payload["optical_flow_smooth_pass"] is False
+        assert payload["optical_flow_requested"] is True
+        assert len(payload["frame_samples"]) == 25
+        assert payload["frame_samples"][12]["pan_deg"] == 6.0
+        assert payload["frame_samples"][24]["dolly_m"] == 2.5
+        assert payload["motion_brush_edges"] == CREATE_PAYLOAD["motion_brush_edges"]
+        false_completion = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "completed"},
+            headers={"X-API-Key": token_a},
+        )
+        assert false_completion.status == 400
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -226,3 +242,37 @@ async def test_f74_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_f74_signed_draft_samples_and_graph_integrity():
+    from copy import deepcopy
+    from core.video_camera_motion_brush import (
+        VideoCameraMotionBrushAdapter,
+        VideoCameraMotionBrushCreateRequest,
+    )
+
+    calls = []
+    adapter = VideoCameraMotionBrushAdapter(
+        signing_secret=b"test", pool_fn=lambda payload: calls.append(payload)
+    )
+    payload = deepcopy(CREATE_PAYLOAD)
+    payload["keyframes"].insert(1, {"frame_index": 12, "pan_deg": 6.123456789})
+    req = VideoCameraMotionBrushCreateRequest.model_validate(payload)
+    result, degraded, error = adapter.evaluate(tenant_id="tenant-test", req=req)
+    assert result["frame_samples"][12]["pan_deg"] == 6.123456789
+    assert [frame["frame_index"] for frame in result["frame_samples"]] == list(
+        range(25)
+    )
+    material = result["trajectory_signature_material"]
+    signature = result["trajectory_signature"]
+    assert adapter.verify_trajectory_signature(material, signature)
+    tampered = deepcopy(material)
+    tampered["motion_brush_edges"][0]["target_node"] = "other"
+    assert not adapter.verify_trajectory_signature(tampered, signature)
+    assert not calls and not degraded and error is None
+    payload["motion_brush_edges"] *= 2
+    with pytest.raises(ValueError, match="Duplicate"):
+        adapter.evaluate(
+            tenant_id="tenant-test",
+            req=VideoCameraMotionBrushCreateRequest.model_validate(payload),
+        )

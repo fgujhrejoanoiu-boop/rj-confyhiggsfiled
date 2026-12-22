@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import hmac
-import math
 from typing import Any, Callable
 
 from core.r17_platform.resilience import (
@@ -41,7 +40,10 @@ def _compile_motion_brush_dag(edges: list[MotionBrushEdge]) -> tuple[list[str], 
     for edge in edges:
         node_ids.add(edge.source_node)
         node_ids.add(edge.target_node)
-        edge_pairs.append((edge.source_node, edge.target_node))
+        pair = (edge.source_node, edge.target_node)
+        if pair in edge_pairs:
+            raise ValueError("Duplicate motion-brush edge.")
+        edge_pairs.append(pair)
 
     try:
         return kahn_topological_sort(sorted(node_ids), edge_pairs)
@@ -52,52 +54,32 @@ def _compile_motion_brush_dag(edges: list[MotionBrushEdge]) -> tuple[list[str], 
         raise
 
 
-def _compute_trajectory_metrics(
-    keyframes: list[CameraKeyframe], *, optical_flow_smooth_pass: bool
-) -> dict[str, Any]:
-    """Compute deterministic spline path length, jitter index, and fidelity KPI."""
-    path_length = 0.0
-    velocities: list[tuple[float, float, float, float]] = []
-
-    for idx in range(1, len(keyframes)):
-        prev = keyframes[idx - 1]
-        curr = keyframes[idx]
-        dt = float(curr.frame_index - prev.frame_index)
-        d_pan = curr.pan_deg - prev.pan_deg
-        d_tilt = curr.tilt_deg - prev.tilt_deg
-        d_dolly = curr.dolly_m - prev.dolly_m
-        d_orbit = curr.orbit_deg - prev.orbit_deg
-
-        segment_len = math.sqrt(d_pan**2 + d_tilt**2 + d_dolly**2 + d_orbit**2)
-        path_length += segment_len
-        velocities.append((d_pan / dt, d_tilt / dt, d_dolly / dt, d_orbit / dt))
-
-    if len(velocities) >= 2:
-        accel_norms: list[float] = []
-        for idx in range(1, len(velocities)):
-            v0 = velocities[idx - 1]
-            v1 = velocities[idx]
-            accel = math.sqrt(sum((v1[i] - v0[i]) ** 2 for i in range(4)))
-            accel_norms.append(accel)
-        raw_jitter = sum(accel_norms) / float(len(accel_norms))
-    else:
-        raw_jitter = 0.0
-
-    if optical_flow_smooth_pass:
-        jitter_index = raw_jitter * 0.30
-        fidelity_pct = max(88.0, min(99.5, 96.8 - jitter_index * 1.5))
-    else:
-        jitter_index = raw_jitter
-        fidelity_pct = max(62.0, min(84.5, 79.5 - jitter_index * 1.5))
-
-    fidelity_pct_rounded = round(fidelity_pct, 2)
-    return {
-        "spline_path_length": round(path_length, 4),
-        "raw_jitter_index": round(raw_jitter, 4),
-        "jitter_index": round(jitter_index, 4),
-        "trajectory_fidelity_pct": fidelity_pct_rounded,
-        "fidelity_kpi_met": fidelity_pct_rounded > 85.0,
-    }
+def _interpolate_frames(keyframes: list[CameraKeyframe]) -> list[dict[str, Any]]:
+    """Produce deterministic, bounded linear samples in the input units."""
+    axes = ("pan_deg", "tilt_deg", "dolly_m", "orbit_deg")
+    samples: list[dict[str, Any]] = []
+    for start, end in zip(keyframes, keyframes[1:]):
+        span = end.frame_index - start.frame_index
+        for frame in range(start.frame_index, end.frame_index):
+            if frame == start.frame_index:
+                samples.append(start.model_dump())
+                continue
+            fraction = (frame - start.frame_index) / span
+            samples.append(
+                {
+                    "frame_index": frame,
+                    **{
+                        axis: round(
+                            getattr(start, axis)
+                            + fraction * (getattr(end, axis) - getattr(start, axis)),
+                            8,
+                        )
+                        for axis in axes
+                    },
+                }
+            )
+    samples.append(keyframes[-1].model_dump())
+    return samples
 
 
 class VideoCameraMotionBrushAdapter:
@@ -128,10 +110,8 @@ class VideoCameraMotionBrushAdapter:
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
         _validate_keyframes(req.keyframes)
         dag_order, dag_depth = _compile_motion_brush_dag(req.motion_brush_edges)
-        metrics = _compute_trajectory_metrics(
-            req.keyframes, optical_flow_smooth_pass=req.optical_flow_smooth_pass
-        )
-
+        frames = _interpolate_frames(req.keyframes)
+        edges = [edge.model_dump() for edge in req.motion_brush_edges]
         signature_material = {
             "tenant_id": tenant_id,
             "shot_id": req.shot_id,
@@ -139,8 +119,10 @@ class VideoCameraMotionBrushAdapter:
             "fps": req.fps,
             "keyframes": [kf.model_dump() for kf in req.keyframes],
             "dag_topological_order": dag_order,
-            "optical_flow_smooth_pass": req.optical_flow_smooth_pass,
-            "spline_path_length": metrics["spline_path_length"],
+            "motion_brush_edges": edges,
+            "frame_samples": frames,
+            "optical_flow_requested": req.optical_flow_smooth_pass,
+            "interpolation": "linear",
         }
         trajectory_signature = self.sign_trajectory(signature_material)
 
@@ -153,39 +135,22 @@ class VideoCameraMotionBrushAdapter:
             "frame_span": frame_span,
             "dag_topological_order": dag_order,
             "dag_depth": dag_depth,
-            "optical_flow_smooth_pass": req.optical_flow_smooth_pass,
-            "spline_path_length": metrics["spline_path_length"],
-            "raw_jitter_index": metrics["raw_jitter_index"],
-            "jitter_index": metrics["jitter_index"],
-            "trajectory_fidelity_pct": metrics["trajectory_fidelity_pct"],
-            "fidelity_kpi_met": metrics["fidelity_kpi_met"],
+            "optical_flow_requested": req.optical_flow_smooth_pass,
+            "optical_flow_smooth_pass": False,
+            "motion_brush_edges": edges,
+            "keyframes": signature_material["keyframes"],
+            "frame_samples": frames,
+            "interpolation": "linear",
+            "spline_path_length": None,
+            "raw_jitter_index": None,
+            "jitter_index": None,
+            "trajectory_fidelity_pct": None,
+            "fidelity_kpi_met": None,
             "trajectory_signature": trajectory_signature,
-            "status": "trajectory_compiled",
+            "trajectory_signature_material": signature_material,
+            "status": "trajectory_draft",
+            "rendered": False,
             "metadata": dict(req.metadata),
         }
 
-        def _primary() -> dict[str, Any]:
-            if self._pool_fn is not None:
-                try:
-                    extra = self._pool_fn(dict(base_result))
-                except Exception as exc:
-                    raise RuntimeError(f"pool_fn failed: {exc}") from exc
-                if isinstance(extra, dict):
-                    merged = dict(base_result)
-                    merged.update(extra)
-                    return merged
-            return dict(base_result)
-
-        def _fallback() -> dict[str, Any]:
-            degraded_payload = dict(base_result)
-            degraded_payload["status"] = "degraded"
-            degraded_payload["fallback_mode"] = "linear_keyframe_interpolation"
-            return degraded_payload
-
-        result, degraded, fallback_err = self.breaker.execute_with_fallback(
-            tenant_id=tenant_id, primary_fn=_primary, fallback_fn=_fallback
-        )
-        if degraded and fallback_err is not None:
-            result = dict(result)
-            result["fallback_envelope"] = fallback_err
-        return result, degraded, fallback_err
+        return base_result, False, None

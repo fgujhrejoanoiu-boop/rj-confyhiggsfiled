@@ -46,7 +46,5 @@ class VideoCameraMotionBrushPatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(..., ge=1)
-    status: (
-        Literal["trajectory_compiled", "rendering", "completed", "degraded"] | None
-    ) = None
+    status: Literal["trajectory_draft"] | None = None
     metadata: dict[str, Any] | None = None
