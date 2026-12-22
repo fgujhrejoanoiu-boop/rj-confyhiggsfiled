@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import math
-import re
+import unicodedata
+from copy import deepcopy
 from collections import Counter
 from typing import Any, Callable
 
@@ -17,11 +18,20 @@ from core.r17_platform.resilience import (
     sha256_hex,
 )
 
-_TOKEN_PATTERN = re.compile(r"[a-z0-9]+")
-
 
 def _tokenize(text: str) -> list[str]:
-    return _TOKEN_PATTERN.findall(text.lower())
+    tokens: list[str] = []
+    current = ""
+    for char in unicodedata.normalize("NFKC", text).casefold():
+        category = unicodedata.category(char)[0]
+        if category in {"L", "N"} or (category == "M" and current):
+            current += char
+        elif current:
+            tokens.append(current)
+            current = ""
+    if current:
+        tokens.append(current)
+    return tokens
 
 
 def _quantize_int8(vector: list[float]) -> list[int]:
@@ -71,10 +81,11 @@ def bm25_rank(
             idf = math.log(((num_docs - df + 0.5) / (df + 0.5)) + 1.0)
             denom = tf + k1 * (1.0 - b + b * (doc_len / avg_doc_len))
             score += idf * ((tf * (k1 + 1.0)) / denom)
-        scored.append((doc_id, round(score, 6)))
+        if score > 0:
+            scored.append((doc_id, score))
 
     scored.sort(key=lambda item: (-item[1], item[0]))
-    return scored
+    return [(doc_id, round(score, 6)) for doc_id, score in scored]
 
 
 def quantized_ann_rank(
@@ -143,7 +154,7 @@ def reciprocal_rank_fusion(
         rounded_rrf = round(rrf_score, 6)
         fused.append(
             (
-                rounded_rrf,
+                rrf_score,
                 doc_id,
                 {
                     "doc_id": doc_id,
@@ -173,9 +184,14 @@ class HybridSearchAdapter:
         self._pool_fn = pool_fn
         self.circuit_breaker = circuit_breaker or TenantCircuitBreaker()
 
+    @property
+    def has_pool(self) -> bool:
+        return self._pool_fn is not None
+
     def _compute_checkpoint_digest(
         self,
         *,
+        request_digest: str,
         index_name: str,
         query_text: str,
         search_mode: str,
@@ -186,6 +202,7 @@ class HybridSearchAdapter:
         return sha256_hex(
             canonical_json(
                 {
+                    "request_digest": request_digest,
                     "index_name": index_name,
                     "query_text": query_text,
                     "search_mode": search_mode,
@@ -206,6 +223,11 @@ class HybridSearchAdapter:
         )
         search_mode = "lexical_only_fallback"
         checkpoint_digest = self._compute_checkpoint_digest(
+            request_digest=sha256_hex(
+                canonical_json(
+                    req.model_dump(exclude={"documents": {"__all__": {"metadata"}}})
+                )
+            ),
             index_name=req.index_name,
             query_text=req.query_text,
             search_mode=search_mode,
@@ -223,11 +245,14 @@ class HybridSearchAdapter:
             "rrf_k": req.rrf_k,
             "search_mode": search_mode,
             "status": "degraded",
+            "index_execution_verified": False,
             "results": results,
             "checkpoint_digest": checkpoint_digest,
         }
 
-    def _run_primary_hybrid(self, req: HybridSearchCreateRequest) -> dict[str, Any]:
+    def _run_primary_hybrid(
+        self, req: HybridSearchCreateRequest, tenant_id: str
+    ) -> dict[str, Any]:
         lexical_ranks = bm25_rank(req.query_text, req.documents)
         vector_ranks = quantized_ann_rank(req.query_embedding, req.documents)
         results = reciprocal_rank_fusion(
@@ -238,6 +263,11 @@ class HybridSearchAdapter:
         )
         search_mode = "hybrid_bm25_int8_ann_rrf"
         checkpoint_digest = self._compute_checkpoint_digest(
+            request_digest=sha256_hex(
+                canonical_json(
+                    req.model_dump(exclude={"documents": {"__all__": {"metadata"}}})
+                )
+            ),
             index_name=req.index_name,
             query_text=req.query_text,
             search_mode=search_mode,
@@ -255,12 +285,16 @@ class HybridSearchAdapter:
             "rrf_k": req.rrf_k,
             "search_mode": search_mode,
             "status": "synced",
+            "index_execution_verified": False,
             "results": results,
             "checkpoint_digest": checkpoint_digest,
         }
         if self._pool_fn is not None:
-            extra = self._pool_fn(payload)
-            payload.update(extra)
+            extra = self._pool_fn({"tenant_id": tenant_id, **deepcopy(payload)})
+            if extra != {"checkpoint_digest": checkpoint_digest}:
+                raise RuntimeError(
+                    "Search adapter returned an invalid checkpoint acknowledgement."
+                )
         return payload
 
     def execute_hybrid_search(
@@ -271,6 +305,7 @@ class HybridSearchAdapter:
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
         return self.circuit_breaker.execute_with_fallback(
             tenant_id=tenant_id,
-            primary_fn=lambda: self._run_primary_hybrid(req),
+            primary_fn=lambda: self._run_primary_hybrid(req, tenant_id),
             fallback_fn=lambda: self._run_lexical_fallback(req),
+            max_retries=1,
         )

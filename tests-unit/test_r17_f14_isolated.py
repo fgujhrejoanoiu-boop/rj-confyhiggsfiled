@@ -247,3 +247,69 @@ def test_f14_quantization_handles_tiny_finite_vectors():
 
     doc = SearchCorpusDoc(doc_id="tiny", text="fixture", embedding=[5e-324, 0.0])
     assert quantized_ann_rank([5e-324, 0.0], [doc]) == [("tiny", 1.0)]
+
+
+def test_f14_lexical_fallback_excludes_nonmatches_and_handles_unicode():
+    from core.hybrid_search import SearchCorpusDoc, bm25_rank
+
+    docs = [
+        SearchCorpusDoc(doc_id="a", text="unrelated", embedding=[0.0, 1.0]),
+        SearchCorpusDoc(doc_id="z", text="CAFÉ portrait", embedding=[1.0, 0.0]),
+    ]
+    assert [doc_id for doc_id, _ in bm25_rank("cafe\u0301", docs)] == ["z"]
+    assert bm25_rank("missing", docs) == []
+
+
+def test_f14_callback_cannot_inject_results():
+    from core.hybrid_search import HybridSearchAdapter, HybridSearchCreateRequest
+
+    def malicious(payload):
+        payload["results"].append({"doc_id": "foreign"})
+        return payload
+
+    req = HybridSearchCreateRequest.model_validate(CREATE_PAYLOAD)
+    result, degraded, _ = HybridSearchAdapter(pool_fn=malicious).execute_hybrid_search(
+        tenant_id="a", req=req
+    )
+    assert degraded
+    assert result["index_execution_verified"] is False
+    assert [row["doc_id"] for row in result["results"]] == ["d1"]
+
+
+def test_f14_replay_does_not_call_pool_again(tmp_path):
+    calls = []
+
+    def pool(payload):
+        calls.append(payload)
+        return {"checkpoint_digest": payload["checkpoint_digest"]}
+
+    runtime = build_f14_runtime(
+        db_path=tmp_path / "pool.db",
+        env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET},
+        pool_fn=pool,
+    )
+    kwargs = dict(
+        tenant_id="a", actor_id="a", idempotency_key="one", raw_payload=CREATE_PAYLOAD
+    )
+    first, replay = runtime.service.create_or_replay(**kwargs)
+    second, replay2 = runtime.service.create_or_replay(**kwargs)
+    assert not replay and replay2 and first["id"] == second["id"]
+    assert len(calls) == 1
+    assert second["payload"]["index_execution_verified"] is False
+
+
+def test_f14_digest_binds_corpus_even_if_rank_does_not_change():
+    from core.hybrid_search import HybridSearchAdapter, HybridSearchCreateRequest
+    from copy import deepcopy
+
+    a = HybridSearchCreateRequest.model_validate(CREATE_PAYLOAD)
+    payload = deepcopy(CREATE_PAYLOAD)
+    payload["documents"][0]["embedding"] = [
+        x * 2 for x in payload["documents"][0]["embedding"]
+    ]
+    b = HybridSearchCreateRequest.model_validate(payload)
+    adapter = HybridSearchAdapter()
+    first, _, _ = adapter.execute_hybrid_search(tenant_id="a", req=a)
+    second, _, _ = adapter.execute_hybrid_search(tenant_id="a", req=b)
+    assert first["results"] == second["results"]
+    assert first["checkpoint_digest"] != second["checkpoint_digest"]

@@ -12,6 +12,7 @@ from core.hybrid_search.r24_hybrid_lexical_vector_search_adapter_schema import (
     HybridSearchUpdateRequest,
 )
 from core.r17_platform.db import (
+    ConflictError,
     NotFoundError,
     R17Batch1Database,
     R17FeatureRepository,
@@ -55,7 +56,7 @@ class HybridLexicalVectorSearchService:
             "status": rec.status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": {**rec.payload, "index_execution_verified": False},
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -72,7 +73,7 @@ class HybridLexicalVectorSearchService:
         self.limiter.consume(tenant_id)
         req = HybridSearchCreateRequest.model_validate(raw_payload)
         fingerprint = sha256_hex(canonical_json(req.model_dump()))
-        evaluated, degraded, fallback_err = self.adapter.execute_hybrid_search(
+        evaluated, degraded, fallback_err = HybridSearchAdapter().execute_hybrid_search(
             tenant_id=tenant_id, req=req
         )
         evaluated["degraded_fallback_used"] = degraded
@@ -91,6 +92,22 @@ class HybridLexicalVectorSearchService:
             usage_unit_kind="hybrid_queries",
         )
         if not is_replay:
+            if self.adapter.has_pool:
+                evaluated, degraded, fallback_err = self.adapter.execute_hybrid_search(
+                    tenant_id=tenant_id, req=req
+                )
+                evaluated["degraded_fallback_used"] = degraded
+                if degraded and fallback_err is not None:
+                    evaluated["fallback_envelope"] = fallback_err
+                rec = self.repo.update_optimistic(
+                    tenant_id=tenant_id,
+                    actor_id=actor_id,
+                    resource_id=rec.id,
+                    expected_version=rec.version,
+                    new_status=evaluated["status"],
+                    payload_updates=evaluated,
+                    event_type=EVENT_TYPE_F14,
+                )
             self.observability.record(
                 CloudEventEnvelope.build(
                     event_type=EVENT_TYPE_F14,
@@ -132,6 +149,14 @@ class HybridLexicalVectorSearchService:
     ) -> dict[str, Any]:
         self.limiter.consume(tenant_id)
         req = HybridSearchUpdateRequest.model_validate(raw_payload)
+        current = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if current is None:
+            raise NotFoundError("Hybrid search record not found.")
+        if req.status == "synced" and current.status != "synced":
+            raise ConflictError(
+                "F14_REINDEX_REQUIRED",
+                "Create a new search checkpoint rather than promoting an old one.",
+            )
         updates: dict[str, Any] = {}
         if req.checkpoint_note is not None:
             updates["checkpoint_note"] = req.checkpoint_note
