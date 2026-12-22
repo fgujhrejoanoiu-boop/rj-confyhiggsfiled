@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -9,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 CameraMotion = Literal["static", "dolly_in", "pan_left", "orbit"]
 PanelModel = Literal["flux1_schnell", "flux2_klein_4b"]
 I2VModel = Literal["wan2_2_5b", "wan2_2_27b"]
-AnimaticStatus = Literal["compiled", "rendering", "degraded", "completed"]
+AnimaticStatus = Literal["archived"]
 
 
 class ShotDurationItem(BaseModel):
@@ -18,6 +19,14 @@ class ShotDurationItem(BaseModel):
     shot_id: str = Field(min_length=2, max_length=64)
     duration_sec: float = Field(ge=0.5, le=30.0)
     camera_motion: CameraMotion = "static"
+
+    @field_validator("duration_sec")
+    @classmethod
+    def _whole_milliseconds(cls, value: float) -> float:
+        milliseconds = Decimal(str(value)) * 1000
+        if milliseconds != milliseconds.to_integral_value():
+            raise ValueError("Shot durations must be whole milliseconds.")
+        return value
 
 
 class StoryboardAnimaticDagCreateRequest(BaseModel):

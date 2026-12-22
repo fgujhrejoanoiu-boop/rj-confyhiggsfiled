@@ -21,6 +21,7 @@ from core.r17_platform.resilience import (
 )
 from core.storyboard_animatic_dag.automated_storyboard_to_animatic_dag_adapter import (
     StoryboardAnimaticDagAdapter,
+    build_timeline,
 )
 from core.storyboard_animatic_dag.automated_storyboard_to_animatic_dag_schema import (
     StoryboardAnimaticDagCreateRequest,
@@ -55,15 +56,21 @@ class StoryboardAnimaticDagService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        status = (
+            rec.status if rec.status in {"archived", "disputed", "deleted"} else "draft"
+        )
+        keys = ("project_id", "panel_model", "i2v_model", "timeline", "duration_ms")
+        payload = {k: rec.payload[k] for k in keys if k in rec.payload}
+        payload["status"] = status
         return {
             "id": rec.id,
             "feature_id": "R17-F64",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -95,8 +102,8 @@ class StoryboardAnimaticDagService:
             status=evaluated["status"],
             payload=evaluated,
             event_type=EVENT_TYPE_F64,
-            usage_units=len(req.shots),
-            usage_unit_kind="animatic_shots",
+            usage_units=1,
+            usage_unit_kind="animatic_draft_previews",
         )
         if not is_replay:
             self.observability.record(
@@ -145,15 +152,7 @@ class StoryboardAnimaticDagService:
             raise NotFoundError(f"Storyboard animatic DAG '{resource_id}' not found.")
         updated_payload = dict(existing.payload)
         if req.shots is not None:
-            updated_payload["shots"] = [shot.model_dump() for shot in req.shots]
-            updated_payload["total_animatic_sec"] = round(
-                sum(s.duration_sec for s in req.shots), 2
-            )
-            i2v_model = updated_payload.get("i2v_model", "wan2_2_5b")
-            sec_per_shot = 14.5 if i2v_model == "wan2_2_5b" else 22.0
-            estimated_build_sec = round(len(req.shots) * sec_per_shot, 2)
-            updated_payload["estimated_build_sec"] = estimated_build_sec
-            updated_payload["meets_4m_kpi"] = estimated_build_sec < 240.0
+            updated_payload.update(build_timeline(req.shots))
         if req.metadata is not None:
             updated_payload["metadata"] = dict(req.metadata)
         new_status = req.status or existing.status

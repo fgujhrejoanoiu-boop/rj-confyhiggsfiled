@@ -27,7 +27,10 @@ CREATE_PAYLOAD = {
     "panel_model": "flux1_schnell",
     "i2v_model": "wan2_2_5b",
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "completed"}
+PATCH_PAYLOAD = {
+    "expected_version": 1,
+    "shots": [{"shot_id": "s03", "duration_sec": 2.125}],
+}
 
 
 @pytest.mark.asyncio
@@ -104,6 +107,15 @@ async def test_f64_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F64"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "draft"
+        payload = created_data["payload"]
+        assert payload["duration_ms"] == 7500
+        assert [(shot["start_ms"], shot["end_ms"]) for shot in payload["timeline"]] == [
+            (0, 3500),
+            (3500, 7500),
+        ]
+        assert "script_sha256" not in payload
+        assert "animatic_attestation_hmac" not in payload
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -155,7 +167,9 @@ async def test_f64_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             headers={"X-API-Key": token_a},
         )
         assert patched.status == 200
-        assert (await patched.json())["version"] == 2
+        patched_body = await patched.json()
+        assert patched_body["version"] == 2
+        assert patched_body["payload"]["duration_ms"] == 2125
 
         stale = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",
