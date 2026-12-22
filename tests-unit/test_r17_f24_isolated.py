@@ -219,3 +219,16 @@ async def test_f24_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_report_section_bounds():
+    from pydantic import ValidationError
+    from core.pdf_export.r01_deterministic_pdf_branded_report_export_schema import (
+        PDFExportCreateRequest,
+    )
+
+    for sections in ([""], ["x" * 4097], ["x" * 4096] * 8):
+        with pytest.raises(ValidationError):
+            PDFExportCreateRequest.model_validate(
+                {**CREATE_PAYLOAD, "sections": sections}
+            )

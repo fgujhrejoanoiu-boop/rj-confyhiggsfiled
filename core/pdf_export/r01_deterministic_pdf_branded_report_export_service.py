@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+import hashlib
+import hmac
+import html
 from typing import Any, Callable
 
+from core.auth.r17_auth_guard import AuthenticatedPrincipal
+from core.pdf_export.pdfa_renderer import PinnedPDFA2bRenderer
 from core.pdf_export.r01_deterministic_pdf_branded_report_export_adapter import (
     DeterministicPDFExportAdapter,
 )
@@ -12,6 +17,7 @@ from core.pdf_export.r01_deterministic_pdf_branded_report_export_schema import (
     PDFExportUpdateRequest,
 )
 from core.r17_platform.db import (
+    ConflictError,
     NotFoundError,
     R17Batch1Database,
     R17FeatureRepository,
@@ -91,7 +97,7 @@ class DeterministicPDFExportService:
             payload=evaluated,
             event_type=EVENT_TYPE_F24,
             usage_units=1,
-            usage_unit_kind="pdf_exports",
+            usage_unit_kind="pdf_export_previews",
         )
         if not is_replay:
             self.observability.record(
@@ -107,6 +113,74 @@ class DeterministicPDFExportService:
                 )
             )
         return self._serialize(rec, idempotent_replay=is_replay), is_replay
+
+    def render_authorized(
+        self,
+        *,
+        principal: AuthenticatedPrincipal,
+        resource_id: str,
+        expected_version: int,
+        renderer: PinnedPDFA2bRenderer,
+        authorize: Callable[[AuthenticatedPrincipal, str], bool],
+    ) -> tuple[bytes, str]:
+        """Internal worker only. Return bytes and SHA-256; no public URL/status promotion."""
+        self.limiter.consume(principal.tenant_id)
+        rec = self.repo.get_by_id(
+            tenant_id=principal.tenant_id, resource_id=resource_id
+        )
+        if rec is None:
+            raise NotFoundError("Export not found.")
+        if (
+            type(expected_version) is not int
+            or rec.version != expected_version
+            or rec.status != "degraded"
+            or authorize(principal, resource_id) is not True
+        ):
+            raise PermissionError("Export is stale, archived or unauthorized")
+        payload = rec.payload
+        if payload["pdf_profile"] != "PDF/A-2b":
+            raise ValueError("Configured renderer supports PDF/A-2b only")
+        ast = payload["html_ast"]
+        if sha256_hex(canonical_json(ast)) != payload["html_sha256"]:
+            raise PermissionError("Report AST integrity failed")
+        title = html.unescape(ast["children"][0]["children"][0]["text"])
+        sections = [
+            html.unescape(item["text"]) for item in ast["children"][1]["children"]
+        ]
+        material = {
+            "tenant_id": principal.tenant_id,
+            "template_id": payload["template_id"],
+            "title": title,
+            "pdf_profile": payload["pdf_profile"],
+            "brand_color_hex": payload["brand_color_hex"],
+            "html_sha256": payload["html_sha256"],
+        }
+        expected = hmac.new(
+            self.adapter.signing_secret,
+            canonical_json(material).encode(),
+            hashlib.sha256,
+        ).hexdigest()
+        digest = payload.get("export_digest")
+        if (
+            not isinstance(digest, str)
+            or not digest.isascii()
+            or not hmac.compare_digest(digest, expected)
+        ):
+            raise PermissionError("Report integrity failed")
+        pdf = renderer.render(
+            title=title, sections=sections, brand_color=payload["brand_color_hex"]
+        )
+        current = self.repo.get_by_id(
+            tenant_id=principal.tenant_id, resource_id=resource_id
+        )
+        if (
+            current is None
+            or current.version != expected_version
+            or current.status != "degraded"
+            or authorize(principal, resource_id) is not True
+        ):
+            raise PermissionError("Export changed or authorization revoked")
+        return pdf, hashlib.sha256(pdf).hexdigest()
 
     def get(self, *, tenant_id: str, resource_id: str) -> dict[str, Any]:
         rec = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
@@ -134,6 +208,15 @@ class DeterministicPDFExportService:
     ) -> dict[str, Any]:
         self.limiter.consume(tenant_id)
         req = PDFExportUpdateRequest.model_validate(raw_payload)
+        current = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if current is None:
+            raise NotFoundError("Export not found.")
+        if current.version != req.expected_version:
+            raise ConflictError("OWN12_VERSION_CONFLICT", "Record changed.")
+        if current.status == "archived" and req.status != "archived":
+            raise ConflictError(
+                "OWN12_TERMINAL_STATUS", "Archived export cannot reopen."
+            )
         updates: dict[str, Any] = {}
         if req.export_note is not None:
             updates["export_note"] = req.export_note

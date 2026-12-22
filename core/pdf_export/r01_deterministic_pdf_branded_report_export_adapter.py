@@ -113,14 +113,6 @@ class DeterministicPDFExportAdapter:
         def _primary() -> dict[str, Any]:
             result = dict(base_payload)
             result["render_mode"] = "html_ast_preview"
-            if self.pool_fn is not None:
-                result["renderer_ack"] = self.pool_fn(
-                    {
-                        "tenant_id": tenant_id,
-                        "export_digest": export_digest,
-                        "pdf_profile": req.pdf_profile,
-                    }
-                )
             return result
 
         def _fallback() -> dict[str, Any]:
