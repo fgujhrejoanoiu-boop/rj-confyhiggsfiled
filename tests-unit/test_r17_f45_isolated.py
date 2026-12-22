@@ -24,7 +24,7 @@ CREATE_PAYLOAD = {
     "graph_edges": [["n1", "n2"]],
     "ssim_target": 0.999,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "verified"}
+PATCH_PAYLOAD = {"expected_version": 1, "ssim_target": 1.0}
 
 
 @pytest.mark.asyncio
@@ -101,6 +101,14 @@ async def test_f45_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F45"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "planned"
+        assert not created_data["payload"]["replay_verified"]
+        rejected = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "verified"},
+            headers={"X-API-Key": token_a},
+        )
+        assert rejected.status == 400
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -138,6 +146,7 @@ async def test_f45_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_a}
         )
         assert verified.status == 200
+        assert (await verified.json())["lock_signature_valid"]
 
         sse = await client.get(
             f"{ROADMAP_PREFIX}/{rid}/stream", headers={"X-API-Key": token_a}
@@ -152,7 +161,12 @@ async def test_f45_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             headers={"X-API-Key": token_a},
         )
         assert patched.status == 200
-        assert (await patched.json())["version"] == 2
+        patched_data = await patched.json()
+        assert patched_data["version"] == 2
+        assert (
+            patched_data["payload"]["lock_digest_sha256"]
+            != created_data["payload"]["lock_digest_sha256"]
+        )
 
         stale = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",
@@ -208,3 +222,87 @@ async def test_f45_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_f45_exact_seed_pins_tenant_and_artifact_bytes(tmp_path):
+    from copy import deepcopy
+    from io import BytesIO
+    import hashlib
+    from core.deterministic_dag_lock.deterministic_seed_dag_hash_lock_adapter import (
+        verify_artifact_streams,
+    )
+    from core.deterministic_dag_lock.deterministic_seed_dag_hash_lock_schema import (
+        DeterministicDagLockCreateRequest,
+    )
+
+    calls = []
+    runtime = build_f45_runtime(
+        db_path=tmp_path / "lock.db",
+        env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET},
+        pool_fn=lambda x: calls.append(x) or {"status": "verified"},
+    )
+    svc = runtime.service
+    fixture = b"synthetic saved frame"
+    outputs = {"frame.png": hashlib.sha256(fixture).hexdigest()}
+    body = {
+        **CREATE_PAYLOAD,
+        "seed": str(2**64 - 1),
+        "graph_content_sha256": "a" * 64,
+        "expected_artifacts": outputs,
+        "model_digests": {"model": "c" * 64},
+    }
+    rec, _ = svc.create_or_replay(
+        tenant_id="tenant-a",
+        actor_id="actor-a",
+        idempotency_key="lock",
+        raw_payload=body,
+    )
+    payload = rec["payload"]
+    assert payload["seed"] == str(2**64 - 1)
+    assert svc.adapter.verify_lock(payload, "tenant-a") and not svc.adapter.verify_lock(
+        payload, "tenant-b"
+    )
+    modified = deepcopy(payload)
+    modified["model_digests"]["model"] = "d" * 64
+    assert not svc.adapter.verify_lock(modified, "tenant-a")
+    assert verify_artifact_streams(outputs, {"frame.png": BytesIO(fixture)})
+    assert not verify_artifact_streams(outputs, {"frame.png": BytesIO(fixture + b"x")})
+    assert not verify_artifact_streams(outputs, {})
+    for changes in [
+        {"seed": 2**64},
+        {"seed": True},
+        {"seed": 3.0},
+        {"oci_image_digest": "sha256:short"},
+        {"graph_nodes": ["n1", "n1"]},
+        {"cuda_algo_flags": ["CUDNN_DETERMINISTIC=0"]},
+        {"expected_artifacts": {"../bad": "a" * 64}},
+    ]:
+        with pytest.raises(ValueError):
+            svc.adapter.evaluate_lock(
+                tenant_id="tenant-a",
+                req=DeterministicDagLockCreateRequest.model_validate(
+                    {**body, **changes}
+                ),
+            )
+    assert not calls
+
+
+def test_f45_legacy_lock_not_verified(tmp_path):
+    runtime = build_f45_runtime(
+        db_path=tmp_path / "old.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    )
+    svc = runtime.service
+    rec, _ = svc.repo.create_idempotent(
+        tenant_id="tenant-a",
+        actor_id="actor-a",
+        idempotency_key="old",
+        request_fingerprint="old",
+        status="verified",
+        payload={"status": "verified"},
+        event_type="legacy",
+    )
+    assert (
+        svc.get(tenant_id="tenant-a", resource_id=rec.id)["status"]
+        == "legacy_unverified"
+    )
+    assert not svc.verify(tenant_id="tenant-a", resource_id=rec.id)["valid"]

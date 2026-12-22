@@ -12,6 +12,7 @@ from core.deterministic_dag_lock.deterministic_seed_dag_hash_lock_schema import 
     DeterministicDagLockUpdateRequest,
 )
 from core.r17_platform.db import (
+    ConflictError,
     NotFoundError,
     R17Batch1Database,
     R17FeatureRepository,
@@ -51,15 +52,28 @@ class DeterministicDagLockService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        status = rec.status
+        payload = rec.payload
+        if not self.adapter.verify_lock(payload, rec.tenant_id) or status not in (
+            "planned",
+            "cancelled",
+            "deleted",
+        ):
+            status = "legacy_unverified"
+            payload = {
+                "status": status,
+                "replay_verified": False,
+                "runtime_verified": False,
+            }
         return {
             "id": rec.id,
             "feature_id": "R17-F45",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -91,8 +105,8 @@ class DeterministicDagLockService:
             status=evaluated["status"],
             payload=evaluated,
             event_type=EVENT_TYPE_F45,
-            usage_units=1 + len(evaluated["topological_order"]),
-            usage_unit_kind="dag_nodes_locked",
+            usage_units=1,
+            usage_unit_kind="replay_spec_records",
         )
         if not is_replay:
             self.observability.record(
@@ -140,13 +154,35 @@ class DeterministicDagLockService:
         existing = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
         if existing is None:
             raise NotFoundError(f"Deterministic DAG lock '{resource_id}' not found.")
-        updated_payload = dict(existing.payload)
-        if req.ssim_target is not None:
-            updated_payload["ssim_target"] = req.ssim_target
-        if req.cuda_algo_flags is not None:
-            updated_payload["cuda_algo_flags"] = sorted(
-                flag.strip() for flag in req.cuda_algo_flags if flag.strip()
+        if existing.version != req.expected_version:
+            raise ConflictError("OWN12_VERSION_CONFLICT", "Optimistic lock conflict.")
+        if not self.adapter.verify_lock(existing.payload, tenant_id):
+            raise ConflictError(
+                "OWN12_UNVERIFIED_LOCK", "Legacy lock must be recreated."
             )
+        if existing.status == "cancelled":
+            raise ConflictError(
+                "OWN12_CANCELLED_LOCK", "Cancelled lock cannot be changed."
+            )
+        old = existing.payload
+        request = DeterministicDagLockCreateRequest.model_validate(
+            {
+                **{
+                    k: old[k]
+                    for k in DeterministicDagLockCreateRequest.model_fields
+                    if k in old
+                },
+                "ssim_target": req.ssim_target
+                if req.ssim_target is not None
+                else old["ssim_target"],
+                "cuda_algo_flags": req.cuda_algo_flags
+                if req.cuda_algo_flags is not None
+                else old["cuda_algo_flags"],
+            }
+        )
+        updated_payload, _, _ = self.adapter.evaluate_lock(
+            tenant_id=tenant_id, req=request
+        )
         new_status = req.status or existing.status
         updated_payload["status"] = new_status
         rec = self.repo.update_optimistic(
@@ -159,6 +195,23 @@ class DeterministicDagLockService:
             event_type=EVENT_TYPE_F45,
         )
         return self._serialize(rec)
+
+    def verify(self, *, tenant_id: str, resource_id: str) -> dict[str, Any]:
+        rec = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if rec is None:
+            raise NotFoundError("Replay specification not found.")
+        signed = self.adapter.verify_lock(rec.payload, tenant_id)
+        chain = self.repo.verify_audit_chain(
+            tenant_id=tenant_id, resource_id=resource_id
+        )
+        return {
+            "valid": bool(
+                signed and chain.get("valid") and rec.status in ("planned", "cancelled")
+            ),
+            "lock_signature_valid": signed,
+            "replay_verified": False,
+            "audit_chain": chain,
+        }
 
     update_optimistic = update
 

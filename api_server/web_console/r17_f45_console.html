@@ -41,7 +41,7 @@
   </header>
   <div class="grid">
     <section class="card">
-      <h3>Create Record</h3>
+      <h3>Create replay specification</h3><p>Draft only. Use a decimal string for large seeds; no rendered replay has been verified.</p>
       <textarea id="payloadInput"></textarea>
       <div style="margin-top:10px; display:flex; gap:10px;">
         <button id="createBtn">POST Create (Idempotent)</button>
@@ -63,7 +63,7 @@
     const ENDPOINT = "/api/v2/r17/deterministic-dag-lock";
     const SAMPLE = {
   "lock_name": "lookdev-v1",
-  "seed": 42,
+  "seed": "42",
   "oci_image_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
   "graph_nodes": [
     "n1",
