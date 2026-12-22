@@ -26,7 +26,7 @@ CREATE_PAYLOAD = {
     "lora_finetune_enabled": True,
     "metadata": {"audit": "apache-mit"},
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "promoted"}
+PATCH_PAYLOAD = {"expected_version": 1, "metadata": {"reviewed": True}}
 
 
 @pytest.mark.asyncio
@@ -103,6 +103,34 @@ async def test_f79_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F79"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "research_plan"
+        payload = created_data["payload"]
+        assert payload["commercial_safe_verified"] is False
+        assert payload["gross_margin_pct"] is None
+        assert payload["promotion_authorized"] is False
+        assert sum(row["jobs"] for row in payload["monthly_model_mix"]) == 25000
+        assert [row["jobs"] for row in payload["monthly_model_mix"]] == [
+            8334,
+            8333,
+            8333,
+        ]
+        assert payload["estimated_monthly_model_cost_usd"] == "291.658000"
+        assert payload["estimated_monthly_benchmark_usd"] == "4499.860000"
+        duplicate = await client.post(
+            SHORT_PREFIX,
+            json={
+                **create_body,
+                "selected_models": ["FLUX.1-schnell", "FLUX.1-schnell"],
+            },
+            headers={"X-API-Key": token_a, "Idempotency-Key": "duplicate-model"},
+        )
+        assert duplicate.status == 400
+        false_status = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "promoted"},
+            headers={"X-API-Key": token_a},
+        )
+        assert false_status.status == 400
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -210,3 +238,59 @@ async def test_f79_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_f79_signed_scenario_no_provider_or_license_authorization(tmp_path):
+    from copy import deepcopy
+    from core.open_weight_model_research.open_weight_ai_model_research_schema import (
+        OpenWeightModelResearchCreateRequest,
+    )
+    from core.r17_platform.db import StoredRecord
+
+    runtime = build_f79_runtime(
+        db_path=tmp_path / "scenario.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    )
+    calls = []
+    runtime.service.adapter._pool_fn = lambda payload: calls.append(payload)
+    req = OpenWeightModelResearchCreateRequest.model_validate(CREATE_PAYLOAD)
+    result, degraded, error = runtime.service.adapter.evaluate(
+        tenant_id="tenant-test", req=req
+    )
+    assert not calls and not degraded and error is None
+    material = result["audit_signature_material"]
+    assert runtime.service.adapter.verify_audit_signature(
+        material, result["audit_signature"]
+    )
+    tampered = deepcopy(material)
+    tampered["commercial_safe_verified"] = True
+    assert not runtime.service.adapter.verify_audit_signature(
+        tampered, result["audit_signature"]
+    )
+    for model in ("FLUX.1-dev", "unknown-model"):
+        req = OpenWeightModelResearchCreateRequest.model_validate(
+            {**CREATE_PAYLOAD, "selected_models": [model]}
+        )
+        with pytest.raises(ValueError):
+            runtime.service.adapter.evaluate(tenant_id="tenant-test", req=req)
+    legacy = StoredRecord(
+        "legacy",
+        "tenant-test",
+        "idem",
+        "fingerprint",
+        "promoted",
+        1,
+        {
+            "status": "promoted",
+            "commercial_safe_verified": True,
+            "gross_margin_pct": 99.0,
+        },
+        "checksum",
+        None,
+        "now",
+        "now",
+    )
+    projected = runtime.service._serialize(legacy)
+    assert projected["status"] == "legacy_unverified"
+    assert projected["payload"]["commercial_safe_verified"] is False
+    assert projected["payload"]["gross_margin_pct"] is None
+    assert legacy.payload["commercial_safe_verified"] is True

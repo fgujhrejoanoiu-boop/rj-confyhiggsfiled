@@ -1,14 +1,13 @@
-"""Domain adapter for R17-F79 Open-Weight AI Model Research.
+"""Local research-menu intake and illustrative unit-cost planning.
 
-Enforces the Apache-2.0 / MIT commercial-safe model license matrix, blocks
-quarantined non-commercial or geo-trapped models, computes unit-cost vs.
-commercial API benchmark gross margins, and emits HMAC-SHA256 audit signatures.
+Roadmap labels are not independently verified licenses or benchmark evidence.
 """
 
 from __future__ import annotations
 
 import hashlib
 import hmac
+from decimal import Decimal, ROUND_HALF_EVEN
 from typing import Any, Callable
 
 from core.open_weight_model_research.open_weight_ai_model_research_schema import (
@@ -108,6 +107,8 @@ class OpenWeightModelResearchAdapter:
     def evaluate(
         self, *, tenant_id: str, req: OpenWeightModelResearchCreateRequest
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
+        if len(set(req.selected_models)) != len(req.selected_models):
+            raise ValueError("Duplicate model in research mix.")
         for model_name in req.selected_models:
             if model_name in QUARANTINED_MODELS:
                 raise ValueError(
@@ -118,31 +119,65 @@ class OpenWeightModelResearchAdapter:
                 raise ValueError(f"Unknown or unaudited model: {model_name}")
 
         selected_entries = [COMMERCIAL_SAFE_MATRIX[m] for m in req.selected_models]
-        avg_unit_cost = sum(e["unit_cost_usd"] for e in selected_entries) / len(
-            selected_entries
+        quotient, remainder = divmod(req.monthly_job_volume, len(selected_entries))
+        monthly_mix = []
+        total_cost = Decimal("0")
+        total_benchmark = Decimal("0")
+        money = Decimal("0.000001")
+        for index, (model, entry) in enumerate(
+            zip(req.selected_models, selected_entries)
+        ):
+            jobs = quotient + (1 if index < remainder else 0)
+            cost = Decimal(str(entry["unit_cost_usd"]))
+            benchmark = Decimal(str(entry["commercial_api_benchmark_usd"]))
+            total_cost += jobs * cost
+            total_benchmark += jobs * benchmark
+            monthly_mix.append(
+                {
+                    "model": model,
+                    "jobs": jobs,
+                    "roadmap_license_claim": entry["license"],
+                    "license_verified": False,
+                    "illustrative_unit_cost_usd": str(cost.quantize(money)),
+                    "illustrative_benchmark_usd": str(benchmark.quantize(money)),
+                }
+            )
+        avg_unit_cost = (total_cost / req.monthly_job_volume).quantize(
+            money, rounding=ROUND_HALF_EVEN
         )
-        avg_benchmark = sum(
-            e["commercial_api_benchmark_usd"] for e in selected_entries
-        ) / len(selected_entries)
-        gross_margin_pct = round((1.0 - avg_unit_cost / avg_benchmark) * 100.0, 2)
+        avg_benchmark = (total_benchmark / req.monthly_job_volume).quantize(
+            money, rounding=ROUND_HALF_EVEN
+        )
+        scenario_savings_pct = (
+            (Decimal(1) - total_cost / total_benchmark) * 100
+        ).quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)
         licenses = sorted({e["license"] for e in selected_entries})
         modalities = sorted({e["modality"] for e in selected_entries})
 
         audit_body = {
+            "scope": "research_plan_v1",
             "tenant_id": tenant_id,
             "profile_name": req.profile_name,
             "hardware_tier": req.hardware_tier,
             "selected_models": list(req.selected_models),
-            "licenses": licenses,
-            "commercial_safe_verified": True,
-            "avg_unit_cost_usd": round(avg_unit_cost, 6),
-            "avg_benchmark_usd": round(avg_benchmark, 6),
-            "gross_margin_pct": gross_margin_pct,
+            "monthly_job_volume": req.monthly_job_volume,
+            "monthly_model_mix": monthly_mix,
+            "commercial_safe_verified": False,
+            "benchmark_verified": False,
+            "promotion_authorized": False,
+            "estimated_monthly_model_cost_usd": str(total_cost.quantize(money)),
+            "estimated_monthly_benchmark_usd": str(total_benchmark.quantize(money)),
+            "illustrative_savings_pct": str(scenario_savings_pct),
         }
         audit_signature = self.sign_audit(audit_body)
 
         result: dict[str, Any] = {
-            "status": "license_verified",
+            "status": "research_plan",
+            "verification_scope": "research_plan_v1",
+            "promotion_authorized": False,
+            "benchmark_verified": False,
+            "hardware_verified": False,
+            "lora_execution_authorized": False,
             "profile_name": req.profile_name,
             "hardware_tier": req.hardware_tier,
             "selected_models": list(req.selected_models),
@@ -150,40 +185,22 @@ class OpenWeightModelResearchAdapter:
             "lora_finetune_enabled": req.lora_finetune_enabled,
             "licenses": licenses,
             "modalities": modalities,
-            "commercial_safe_verified": True,
-            "avg_unit_cost_usd": round(avg_unit_cost, 6),
-            "avg_benchmark_usd": round(avg_benchmark, 6),
-            "gross_margin_pct": gross_margin_pct,
+            "commercial_safe_verified": False,
+            "avg_unit_cost_usd": float(avg_unit_cost),
+            "avg_benchmark_usd": float(avg_benchmark),
+            "gross_margin_pct": None,
+            "monthly_model_mix": monthly_mix,
+            "estimated_monthly_model_cost_usd": audit_body[
+                "estimated_monthly_model_cost_usd"
+            ],
+            "estimated_monthly_benchmark_usd": audit_body[
+                "estimated_monthly_benchmark_usd"
+            ],
+            "illustrative_savings_pct": audit_body["illustrative_savings_pct"],
+            "economics_basis": "static_roadmap_equal_job_mix_not_measured",
+            "audit_signature_material": audit_body,
             "audit_signature": audit_signature,
             "metadata": dict(req.metadata),
         }
-
-        if self._pool_fn is not None:
-            if self.breaker.state(tenant_id) == "open":
-                result["status"] = "degraded"
-                return (
-                    result,
-                    True,
-                    {
-                        "code": "OWM_CIRCUIT_OPEN",
-                        "message": "Model research benchmark pool circuit open; served local verified profile.",
-                    },
-                )
-            try:
-                hook_out = self._pool_fn(dict(result))
-                self.breaker.record_success(tenant_id)
-                if isinstance(hook_out, dict):
-                    result.update(hook_out)
-            except Exception as exc:
-                self.breaker.record_failure(tenant_id)
-                result["status"] = "degraded"
-                return (
-                    result,
-                    True,
-                    {
-                        "code": "OWM_BENCHMARK_POOL_DEGRADED",
-                        "message": str(exc),
-                    },
-                )
 
         return result, False, None

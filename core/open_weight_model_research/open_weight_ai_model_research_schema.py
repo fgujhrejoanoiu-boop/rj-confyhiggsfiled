@@ -26,7 +26,5 @@ class OpenWeightModelResearchPatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(..., ge=1)
-    status: (
-        Literal["license_verified", "benchmarked", "promoted", "degraded"] | None
-    ) = None
+    status: None = None
     metadata: dict[str, Any] | None = None
