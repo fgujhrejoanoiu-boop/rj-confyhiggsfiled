@@ -50,15 +50,29 @@ class AbPromptEvalMatrixService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        status = (
+            rec.status
+            if rec.status in {"archived", "blocked", "deleted"}
+            else "preview"
+        )
+        keys = ("experiment_name", "total_cells", "estimated_grid_cost_usd")
+        payload = {k: rec.payload[k] for k in keys if k in rec.payload}
+        payload["status"] = status
+        if rec.payload.get("status") in {"preview", "archived"} and all(
+            "aesthetic_score" not in cell for cell in rec.payload.get("cells", [])
+        ):
+            payload["cells"] = rec.payload.get("cells", [])
+        elif "cells" in rec.payload:
+            payload.pop("estimated_grid_cost_usd", None)
         return {
             "id": rec.id,
             "feature_id": "R17-F67",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -74,7 +88,7 @@ class AbPromptEvalMatrixService:
     ) -> tuple[dict[str, Any], bool]:
         self.limiter.consume(tenant_id)
         req = AbPromptEvalMatrixCreateRequest.model_validate(raw_payload)
-        fingerprint = sha256_hex(canonical_json(req.model_dump()))
+        fingerprint = sha256_hex(canonical_json(req.model_dump(mode="json")))
         evaluated, degraded, fallback_err = self.adapter.evaluate(
             tenant_id=tenant_id, req=req
         )
@@ -90,8 +104,8 @@ class AbPromptEvalMatrixService:
             status=evaluated["status"],
             payload=evaluated,
             event_type=EVENT_TYPE_F67,
-            usage_units=int(evaluated["total_cells"]),
-            usage_unit_kind="eval_matrix_cells",
+            usage_units=1,
+            usage_unit_kind="eval_matrix_previews",
         )
         if not is_replay:
             self.observability.record(

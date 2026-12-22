@@ -25,7 +25,7 @@ CREATE_PAYLOAD = {
     "cost_per_cell_usd": 0.004,
     "max_cost_usd": 1.0,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "promoted"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "archived"}
 
 
 @pytest.mark.asyncio
@@ -102,6 +102,25 @@ async def test_f67_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F67"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        overspend = await client.post(
+            SHORT_PREFIX,
+            json={
+                **create_body,
+                "cfg_values": [5],
+                "step_values": [20],
+                "lora_weights": [0.6],
+                "cost_per_cell_usd": "0.004004",
+                "max_cost_usd": "0.004",
+            },
+            headers={"X-API-Key": token_a, "Idempotency-Key": "exact-cap"},
+        )
+        assert overspend.status == 400
+        assert created_data["status"] == "preview"
+        payload = created_data["payload"]
+        assert len(payload["cells"]) == 8
+        assert payload["estimated_grid_cost_usd"] == "0.032"
+        assert "winning_cell" not in payload
+        assert "base_prompt" not in payload
 
         replayed = await client.post(
             SHORT_PREFIX,
