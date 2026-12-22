@@ -26,7 +26,7 @@ CREATE_PAYLOAD = {
     "local_gpu_fallback_enabled": True,
     "metadata": {"studio": "p5"},
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "completed"}
+PATCH_PAYLOAD = {"expected_version": 1, "metadata": {"reviewed": True}}
 
 
 @pytest.mark.asyncio
@@ -103,6 +103,36 @@ async def test_f78_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F78"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "fabric_plan"
+        payload = created_data["payload"]
+        assert payload["c2pa_rebac_verified"] is False
+        assert payload["p5_pipeline_parity_pct"] is None
+        assert payload["dispatch_authorized"] is False
+        offline = await client.post(
+            SHORT_PREFIX,
+            json={**create_body, "cloud_connectivity": "offline"},
+            headers={"X-API-Key": token_a, "Idempotency-Key": "offline-plan"},
+        )
+        assert offline.status == 201
+        local = await offline.json()
+        assert local["status"] == "local_fallback_plan"
+        assert local["payload"]["local_fallback_activated"] is False
+        assert local["payload"]["dispatch_authorized"] is False
+        duplicate = await client.post(
+            SHORT_PREFIX,
+            json={
+                **create_body,
+                "downstream_targets": ["R09_Remotion", "R09_Remotion"],
+            },
+            headers={"X-API-Key": token_a, "Idempotency-Key": "duplicate-target"},
+        )
+        assert duplicate.status == 400
+        false_status = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "completed"},
+            headers={"X-API-Key": token_a},
+        )
+        assert false_status.status == 400
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -210,3 +240,50 @@ async def test_f78_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_f78_plan_signature_and_no_callback(tmp_path):
+    from copy import deepcopy
+    from core.p5_atelier_unified_fabric.p5_atelier_unified_genai_fabric_blueprint_schema import (
+        P5AtelierUnifiedFabricCreateRequest,
+    )
+    from core.r17_platform.db import StoredRecord
+
+    runtime = build_f78_runtime(
+        db_path=tmp_path / "plan.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    )
+    calls = []
+    runtime.service.adapter._pool_fn = lambda data: calls.append(data)
+    req = P5AtelierUnifiedFabricCreateRequest.model_validate(CREATE_PAYLOAD)
+    result, degraded, error = runtime.service.adapter.evaluate(
+        tenant_id="tenant-test", req=req
+    )
+    assert not calls and not degraded and error is None
+    material = result["fabric_signature_material"]
+    signature = result["fabric_signature"]
+    assert runtime.service.adapter.verify_fabric_signature(material, signature)
+    tampered = deepcopy(material)
+    tampered["dispatch_authorized"] = True
+    assert not runtime.service.adapter.verify_fabric_signature(tampered, signature)
+    legacy = StoredRecord(
+        "legacy",
+        "tenant-test",
+        "idem",
+        "fingerprint",
+        "fabric_synced",
+        1,
+        {
+            "status": "fabric_synced",
+            "c2pa_rebac_verified": True,
+            "p5_pipeline_parity_pct": 100.0,
+        },
+        "checksum",
+        None,
+        "now",
+        "now",
+    )
+    projected = runtime.service._serialize(legacy)
+    assert projected["status"] == "legacy_unverified"
+    assert projected["payload"]["dispatch_authorized"] is False
+    assert projected["payload"]["c2pa_rebac_verified"] is False
+    assert legacy.payload["c2pa_rebac_verified"] is True

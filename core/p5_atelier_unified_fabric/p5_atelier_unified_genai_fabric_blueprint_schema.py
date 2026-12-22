@@ -35,7 +35,5 @@ class P5AtelierUnifiedFabricPatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(..., ge=1)
-    status: (
-        Literal["fabric_synced", "local_gpu_fallback", "completed", "degraded"] | None
-    ) = None
+    status: None = None
     metadata: dict[str, Any] | None = None

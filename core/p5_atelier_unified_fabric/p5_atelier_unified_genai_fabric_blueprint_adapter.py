@@ -1,9 +1,4 @@
-"""Domain adapter for R17-F78 P5 Atelier Unified GenAI Fabric Blueprint.
-
-Provides CloudEvent validation, C2PA manifest digest verification, offline local
-GPU fallback routing, HMAC-SHA256 fabric payload signing, and circuit-broken
-downstream pool execution.
-"""
+"""Validate a local fabric routing proposal; never dispatch or claim provenance."""
 
 from __future__ import annotations
 
@@ -48,10 +43,8 @@ class P5AtelierUnifiedFabricAdapter:
     def evaluate(
         self, *, tenant_id: str, req: P5AtelierUnifiedFabricCreateRequest
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
-        if not req.cloudevent_type.startswith("r17."):
-            raise ValueError(
-                f"Invalid cloudevent_type '{req.cloudevent_type}': must start with 'r17.'."
-            )
+        if not re.fullmatch(r"r17(?:\.[a-z0-9_-]+)+", req.cloudevent_type):
+            raise ValueError("Invalid r17 CloudEvent type.")
         if not _SHA256_LOWER_HEX_RE.fullmatch(req.c2pa_manifest_sha256):
             raise ValueError(
                 "Invalid c2pa_manifest_sha256: must be 64 lowercase hex characters."
@@ -62,16 +55,19 @@ class P5AtelierUnifiedFabricAdapter:
                 raise ValueError(
                     "Cloud offline and local_gpu_fallback_enabled is False."
                 )
-            execution_mode = "local_gpu_fallback"
-            status = "local_gpu_fallback"
-            local_fallback_activated = True
+            execution_mode = "local_gpu_candidate"
+            status = "local_fallback_plan"
+            local_fallback_activated = False
         else:
-            execution_mode = "cloud_fabric"
-            status = "fabric_synced"
+            execution_mode = "cloud_fabric_candidate"
+            status = "fabric_plan"
             local_fallback_activated = False
 
         unique_targets = sorted(set(req.downstream_targets))
+        if len(unique_targets) != len(req.downstream_targets):
+            raise ValueError("Duplicate downstream target.")
         fabric_descriptor = {
+            "scope": "fabric_plan_v1",
             "tenant_id": tenant_id,
             "pipeline_id": req.pipeline_id,
             "cloudevent_type": req.cloudevent_type,
@@ -80,6 +76,8 @@ class P5AtelierUnifiedFabricAdapter:
             "c2pa_manifest_sha256": req.c2pa_manifest_sha256,
             "cloud_connectivity": req.cloud_connectivity,
             "execution_mode": execution_mode,
+            "local_gpu_fallback_enabled": req.local_gpu_fallback_enabled,
+            "dispatch_authorized": False,
         }
         fabric_signature = self.sign_fabric_payload(fabric_descriptor)
 
@@ -95,38 +93,14 @@ class P5AtelierUnifiedFabricAdapter:
             "local_gpu_fallback_enabled": req.local_gpu_fallback_enabled,
             "execution_mode": execution_mode,
             "local_fallback_activated": local_fallback_activated,
-            "p5_pipeline_parity_pct": 100.0,
-            "c2pa_rebac_verified": True,
+            "p5_pipeline_parity_pct": None,
+            "verification_scope": "fabric_plan_v1",
+            "dispatch_authorized": False,
+            "r22_sso_verified": False,
+            "c2pa_rebac_verified": False,
             "fabric_signature": fabric_signature,
+            "fabric_signature_material": fabric_descriptor,
             "metadata": dict(req.metadata),
         }
-
-        if self._pool_fn is not None:
-            if self.breaker.state(tenant_id) == "open":
-                result["status"] = "degraded"
-                return (
-                    result,
-                    True,
-                    {
-                        "code": "P5F_CIRCUIT_OPEN",
-                        "message": "Unified fabric pool circuit open; served local verified blueprint.",
-                    },
-                )
-            try:
-                hook_out = self._pool_fn(dict(result))
-                self.breaker.record_success(tenant_id)
-                if isinstance(hook_out, dict):
-                    result.update(hook_out)
-            except Exception as exc:
-                self.breaker.record_failure(tenant_id)
-                result["status"] = "degraded"
-                return (
-                    result,
-                    True,
-                    {
-                        "code": "P5F_POOL_DEGRADED",
-                        "message": str(exc),
-                    },
-                )
 
         return result, False, None
