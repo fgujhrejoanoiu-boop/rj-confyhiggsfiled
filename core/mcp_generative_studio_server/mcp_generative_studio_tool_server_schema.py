@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -20,9 +21,11 @@ class McpGenerativeStudioServerCreateRequest(BaseModel):
         "export_asset_pack",
     ]
     published_dag_id: str = Field(min_length=3, max_length=128)
-    oauth_scope: str = Field(default="r22:mcp:invoke", min_length=3, max_length=128)
-    estimated_run_usd: float = Field(ge=0.0, le=1000.0)
-    spend_cap_usd: float = Field(default=25.0, gt=0.0, le=1000.0)
+    oauth_scope: Literal["r22:mcp:invoke"] = "r22:mcp:invoke"
+    estimated_run_usd: Decimal = Field(ge=0, le=1000, decimal_places=6)
+    spend_cap_usd: Decimal = Field(
+        default=Decimal("25"), gt=0, le=1000, decimal_places=6
+    )
     invocation_depth: int = Field(default=1, ge=1, le=20)
     max_loop_depth: int = Field(default=5, ge=1, le=10)
     metadata: dict[str, str] = Field(default_factory=dict)
@@ -31,11 +34,11 @@ class McpGenerativeStudioServerCreateRequest(BaseModel):
     def _validate_guards(self) -> McpGenerativeStudioServerCreateRequest:
         if self.estimated_run_usd > self.spend_cap_usd:
             raise ValueError(
-                "R20 hard spend stop triggered: estimated_run_usd exceeds spend_cap_usd"
+                "Declared spend limit exceeded: estimated_run_usd exceeds spend_cap_usd"
             )
         if self.invocation_depth > self.max_loop_depth:
             raise ValueError(
-                "Runaway agent loop blocked: invocation_depth exceeds max_loop_depth"
+                "Declared depth limit exceeded: invocation_depth exceeds max_loop_depth"
             )
         return self
 
@@ -44,5 +47,5 @@ class McpGenerativeStudioServerPatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(ge=1)
-    status: Literal["invoked", "completed", "degraded", "halted"] | None = None
+    status: Literal["halted"] | None = None
     metadata: dict[str, str] | None = None

@@ -49,15 +49,32 @@ class McpGenerativeStudioServerService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        status = (
+            rec.status
+            if rec.status in {"archived", "halted", "deleted"}
+            else "blocked_pending_authorization"
+        )
+        keys = (
+            "tool_name",
+            "published_dag_id",
+            "estimated_run_usd",
+            "spend_cap_usd",
+            "spend_headroom_usd",
+            "invocation_depth",
+            "max_loop_depth",
+        )
+        payload = {k: rec.payload[k] for k in keys if k in rec.payload}
+        payload["status"] = status
+        payload.update(execution_authorized=False, scope_verified=False)
         return {
             "id": rec.id,
             "feature_id": "R17-F69",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -73,7 +90,7 @@ class McpGenerativeStudioServerService:
     ) -> tuple[dict[str, Any], bool]:
         self.limiter.consume(tenant_id)
         req = McpGenerativeStudioServerCreateRequest.model_validate(raw_payload)
-        fingerprint = sha256_hex(canonical_json(req.model_dump()))
+        fingerprint = sha256_hex(canonical_json(req.model_dump(mode="json")))
         evaluated, degraded, fallback_err = self.adapter.evaluate(
             tenant_id=tenant_id, req=req
         )
@@ -90,7 +107,7 @@ class McpGenerativeStudioServerService:
             payload=evaluated,
             event_type=EVENT_TYPE_F69,
             usage_units=1,
-            usage_unit_kind="mcp_tool_invocations",
+            usage_unit_kind="mcp_guard_previews",
         )
         if not is_replay:
             self.observability.record(

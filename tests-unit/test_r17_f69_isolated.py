@@ -25,13 +25,15 @@ CREATE_PAYLOAD = {
     "invocation_depth": 2,
     "max_loop_depth": 5,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "completed"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "halted"}
 
 
 @pytest.mark.asyncio
 async def test_f69_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
     env = {R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
     runtime = build_f69_runtime(db_path=tmp_path / "f69_api.db", env=env)
+    calls = []
+    runtime.service.adapter._pool_fn = calls.append
 
     token_a, _ = runtime.auth_store.issue_api_key(
         tenant_id="tenant-a", actor_id="actor-a", roles=["operator"]
@@ -102,6 +104,26 @@ async def test_f69_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F69"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "blocked_pending_authorization"
+        assert created_data["payload"]["execution_authorized"] is False
+        assert not calls
+        assert "mcp_receipt_hmac" not in created_data["payload"]
+        denied = await client.post(
+            SHORT_PREFIX,
+            json={**create_body, "oauth_scope": "r22:unrecognized"},
+            headers={"X-API-Key": token_a, "Idempotency-Key": "unknown-scope"},
+        )
+        assert denied.status == 400
+        overspend = await client.post(
+            SHORT_PREFIX,
+            json={
+                **create_body,
+                "estimated_run_usd": "4.500001",
+                "spend_cap_usd": "4.5",
+            },
+            headers={"X-API-Key": token_a, "Idempotency-Key": "over-budget"},
+        )
+        assert overspend.status == 400
 
         replayed = await client.post(
             SHORT_PREFIX,
