@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 from typing import Any, Callable
 
 from core.r17_platform.db import (
@@ -17,6 +18,7 @@ from core.r17_platform.resilience import (
     TenantCircuitBreaker,
     TenantTokenBucketLimiter,
     canonical_json,
+    hmac_sha256_hex,
     sha256_hex,
 )
 from core.sandboxed.sandboxed_custom_node_security_adapter import (
@@ -35,9 +37,11 @@ class SandboxedCustomNodeSecurityService:
         self,
         db: R17Batch1Database,
         *,
+        signing_secret: bytes,
         pool_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
         limiter: TenantTokenBucketLimiter | None = None,
     ) -> None:
+        self._signing_secret = signing_secret
         self.repo = R17FeatureRepository(db, "R17-F06", "sbx")
         self.adapter = SandboxedCustomNodeAdapter(
             pool_fn=pool_fn, circuit_breaker=TenantCircuitBreaker()
@@ -45,18 +49,66 @@ class SandboxedCustomNodeSecurityService:
         self.limiter = limiter or TenantTokenBucketLimiter()
         self.observability = ObservabilityRingBuffer(maxlen=1000)
 
+    def _sign_review(
+        self, tenant_id: str, idempotency_key: str, body: dict[str, Any]
+    ) -> str:
+        return hmac_sha256_hex(
+            self._signing_secret,
+            canonical_json(
+                {
+                    "domain": "r17-f06-static-review-v2",
+                    "tenant_id": tenant_id,
+                    "idempotency_key": idempotency_key,
+                    "review": body,
+                }
+            ),
+        )
+
+    def _verify_review(self, record: StoredRecord) -> bool:
+        payload = record.payload
+        body = payload.get("signed_review")
+        sig = payload.get("review_signature")
+        if (
+            not isinstance(body, dict)
+            or not isinstance(sig, str)
+            or not sig.isascii()
+            or body.get("review_version") != 2
+        ):
+            return False
+        return all(
+            payload.get(k) == v for k, v in body.items()
+        ) and hmac.compare_digest(
+            sig, self._sign_review(record.tenant_id, record.idempotency_key, body)
+        )
+
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        status = (
+            rec.status
+            if rec.status in ("quarantined", "blocked", "retired", "deleted")
+            else "quarantined"
+        )
+        payload = (
+            dict(rec.payload)
+            if self._verify_review(rec)
+            else {"review_unverified": True}
+        )
+        payload.update(
+            policy_decision="quarantined",
+            current_policy_status=status,
+            runtime_isolation_verified=False,
+            rebac_authorization_verified=False,
+        )
         return {
             "id": rec.id,
             "feature_id": "R17-F06",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -80,6 +132,12 @@ class SandboxedCustomNodeSecurityService:
         if degraded and fallback_err is not None:
             evaluated["fallback_envelope"] = fallback_err
 
+        evaluated["review_version"] = 2
+        signed = dict(evaluated)
+        evaluated["signed_review"] = signed
+        evaluated["review_signature"] = self._sign_review(
+            tenant_id, idempotency_key, signed
+        )
         rec, is_replay = self.repo.create_idempotent(
             tenant_id=tenant_id,
             actor_id=actor_id,
@@ -177,8 +235,11 @@ class SandboxedCustomNodeSecurityService:
         return {
             "id": rec.id,
             "feature_id": "R17-F06",
-            "status": rec.status,
-            "manifest_digest": rec.payload.get("manifest_digest"),
+            "status": self._serialize(rec)["status"],
+            "manifest_digest": rec.payload.get("manifest_digest")
+            if self._verify_review(rec)
+            else None,
+            "manifest_signature_valid": self._verify_review(rec),
             "admission_verified": False,
             **self.repo.verify_audit_chain(
                 tenant_id=tenant_id, resource_id=resource_id

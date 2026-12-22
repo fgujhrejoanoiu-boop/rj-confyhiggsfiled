@@ -53,7 +53,7 @@ def _analyze_python_ast(source_code: str) -> tuple[list[str], bool]:
 
 def _reciprocal_rank_fusion(terms: list[str], tags: list[str], k: int = 60) -> float:
     score = 0.0
-    for idx, term in enumerate(terms, start=1):
+    for idx, term in enumerate(dict.fromkeys(terms), start=1):
         if term in tags:
             score += 1.0 / (k + idx)
     return round(score, 6)
@@ -72,6 +72,7 @@ class SandboxedCustomNodeAdapter:
         findings, is_safe = _analyze_python_ast(req.source_code)
         if req.allow_network:
             findings.append("policy_warning:network_requested")
+            is_safe = False
         code_sha256 = sha256_hex(req.source_code)
         rrf_score = _reciprocal_rank_fusion(req.query_terms, req.rebac_bitmap_tags)
         manifest_digest = sha256_hex(
@@ -82,6 +83,10 @@ class SandboxedCustomNodeAdapter:
                     "sandbox_runtime": req.sandbox_runtime,
                     "memory_limit_mb": req.memory_limit_mb,
                     "findings": findings,
+                    "allow_network": req.allow_network,
+                    "query_terms": req.query_terms,
+                    "rebac_bitmap_tags": req.rebac_bitmap_tags,
+                    "source_repo_url": req.source_repo_url,
                 }
             )
         )
@@ -95,6 +100,7 @@ class SandboxedCustomNodeAdapter:
             "ast_findings": findings,
             "ast_safe": is_safe,
             "rrf_rank_score": rrf_score,
+            "rebac_authorization_verified": False,
             "policy_decision": "quarantined",
             "runtime_isolation_verified": False,
             "manifest_digest": manifest_digest,

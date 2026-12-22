@@ -245,3 +245,70 @@ async def test_f06_static_review_does_not_grant_runtime_admission(
         review = await client.post(f"{url}/verify", headers=headers)
         assert review.status == 200
         assert (await review.json())["admission_verified"] is False
+
+
+def test_f06_signed_review_binds_scope_and_legacy_never_admitted(tmp_path):
+    from dataclasses import replace
+    from copy import deepcopy
+
+    runtime = build_f06_runtime(
+        db_path=tmp_path / "signed.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    )
+    svc = runtime.service
+    current, _ = svc.create_or_replay(
+        tenant_id="tenant-a",
+        actor_id="actor-a",
+        idempotency_key="review",
+        raw_payload=CREATE_PAYLOAD,
+    )
+    assert svc.verify(tenant_id="tenant-a", resource_id=current["id"])[
+        "manifest_signature_valid"
+    ]
+    stored = svc.repo.get_by_id(tenant_id="tenant-a", resource_id=current["id"])
+    altered = deepcopy(stored.payload)
+    altered["allow_network"] = True
+    svc.repo.get_by_id = lambda **kwargs: replace(stored, payload=altered)
+    assert not svc.verify(tenant_id="tenant-a", resource_id=current["id"])[
+        "manifest_signature_valid"
+    ]
+    assert (
+        svc.get(tenant_id="tenant-a", resource_id=current["id"])["status"]
+        == "quarantined"
+    )
+    svc.repo.get_by_id = lambda **kwargs: replace(
+        stored,
+        status="approved",
+        payload={"policy_decision": "approved", "runtime_isolation_verified": True},
+    )
+    result = svc.get(tenant_id="tenant-a", resource_id=current["id"])
+    assert result["status"] == "quarantined"
+    assert result["payload"]["runtime_isolation_verified"] is False
+    assert not svc.verify(tenant_id="tenant-a", resource_id=current["id"])[
+        "admission_verified"
+    ]
+
+
+def test_f06_network_request_and_duplicate_search_terms_are_not_trust(tmp_path):
+    runtime = build_f06_runtime(
+        db_path=tmp_path / "network.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    )
+    svc = runtime.service
+    first, _ = svc.create_or_replay(
+        tenant_id="tenant-a",
+        actor_id="actor-a",
+        idempotency_key="first",
+        raw_payload=CREATE_PAYLOAD,
+    )
+    other, _ = svc.create_or_replay(
+        tenant_id="tenant-a",
+        actor_id="actor-a",
+        idempotency_key="other",
+        raw_payload={
+            **CREATE_PAYLOAD,
+            "allow_network": True,
+            "query_terms": ["color", "color"],
+        },
+    )
+    assert other["payload"]["ast_safe"] is False
+    assert other["payload"]["rrf_rank_score"] == first["payload"]["rrf_rank_score"]
+    assert other["payload"]["rebac_authorization_verified"] is False
