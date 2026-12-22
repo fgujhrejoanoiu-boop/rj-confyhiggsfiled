@@ -6,13 +6,13 @@ from typing import Any, Callable
 
 from core.multishot_char_lock.character_consistent_multi_shot_lock_adapter import (
     MultiShotCharLockAdapter,
-    validate_shot_ids,
 )
 from core.multishot_char_lock.character_consistent_multi_shot_lock_schema import (
     MultiShotCharLockCreateRequest,
     MultiShotCharLockUpdateRequest,
 )
 from core.r17_platform.db import (
+    ConflictError,
     NotFoundError,
     R17Batch1Database,
     R17FeatureRepository,
@@ -39,12 +39,14 @@ class MultiShotCharLockService:
         signing_secret: bytes,
         pool_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
         limiter: TenantTokenBucketLimiter | None = None,
+        consent_public_keys: dict[str, bytes] | None = None,
     ) -> None:
         self.repo = R17FeatureRepository(db, "R17-F43", "charlock")
         self.adapter = MultiShotCharLockAdapter(
             signing_secret=signing_secret,
             pool_fn=pool_fn,
             circuit_breaker=TenantCircuitBreaker(),
+            consent_public_keys=consent_public_keys,
         )
         self.limiter = limiter or TenantTokenBucketLimiter()
         self.observability = ObservabilityRingBuffer(maxlen=1000)
@@ -52,15 +54,39 @@ class MultiShotCharLockService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        status = rec.status
+        payload = dict(rec.payload)
+        if not self.adapter.verify_proposal(payload, rec.tenant_id) or status not in (
+            "awaiting_review",
+            "awaiting_consent",
+            "cancelled",
+            "deleted",
+        ):
+            status = "legacy_unverified"
+            payload = {
+                "status": status,
+                "consent_signature_verified": False,
+                "render_verified": False,
+            }
+        else:
+            payload["consent_signature_verified"] = self.adapter.verify_consent(
+                payload["signed_proposal"]
+            )
+            if (
+                status == "awaiting_review"
+                and not payload["consent_signature_verified"]
+            ):
+                status = "awaiting_consent"
+                payload["status"] = status
         return {
             "id": rec.id,
             "feature_id": "R17-F43",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -92,8 +118,8 @@ class MultiShotCharLockService:
             status=evaluated["status"],
             payload=evaluated,
             event_type=EVENT_TYPE_F43,
-            usage_units=evaluated["shot_count"],
-            usage_unit_kind="locked_shots",
+            usage_units=1,
+            usage_unit_kind="character_proposal_records",
         )
         if not is_replay:
             self.observability.record(
@@ -140,14 +166,37 @@ class MultiShotCharLockService:
         existing = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
         if existing is None:
             raise NotFoundError(f"Character multi-shot lock '{resource_id}' not found.")
-        updated_payload = dict(existing.payload)
-        if req.arcface_threshold is not None:
-            updated_payload["arcface_threshold"] = req.arcface_threshold
-        if req.shot_ids is not None:
-            deduped = validate_shot_ids(req.shot_ids)
-            updated_payload["shot_ids"] = deduped
-            updated_payload["shot_count"] = len(deduped)
-        new_status = req.status or existing.status
+        if existing.version != req.expected_version:
+            raise ConflictError("OWN12_VERSION_CONFLICT", "Optimistic lock conflict.")
+        if not self.adapter.verify_proposal(existing.payload, tenant_id):
+            raise ConflictError(
+                "OWN12_UNVERIFIED_PROPOSAL", "Legacy proposal must be recreated."
+            )
+        if existing.status == "cancelled":
+            raise ConflictError(
+                "OWN12_CANCELLED_PROPOSAL", "Cancelled proposal cannot be changed."
+            )
+        old = existing.payload
+        if req.arcface_threshold is not None or req.shot_ids is not None:
+            # Scope changes invalidate the old authorization. Fresh proof requires a new proposal.
+            request = MultiShotCharLockCreateRequest(
+                character_key=old["character_key"],
+                model_family=old["model_family"],
+                arcface_threshold=req.arcface_threshold
+                if req.arcface_threshold is not None
+                else old["arcface_threshold"],
+                shot_ids=req.shot_ids if req.shot_ids is not None else old["shot_ids"],
+                pose_control_mode=old["pose_control_mode"],
+                consent_token_sha256=old["consent_token_sha256"],
+                metadata=old.get("metadata", {}),
+            )
+            updated_payload, _, _ = self.adapter.evaluate_lock(
+                tenant_id=tenant_id, req=request
+            )
+            new_status = req.status or updated_payload["status"]
+        else:
+            updated_payload = dict(old)
+            new_status = req.status or existing.status
         updated_payload["status"] = new_status
         rec = self.repo.update_optimistic(
             tenant_id=tenant_id,
@@ -159,6 +208,29 @@ class MultiShotCharLockService:
             event_type=EVENT_TYPE_F43,
         )
         return self._serialize(rec)
+
+    def verify(self, *, tenant_id: str, resource_id: str) -> dict[str, Any]:
+        rec = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if rec is None:
+            raise NotFoundError("Proposal not found.")
+        signed = self.adapter.verify_proposal(rec.payload, tenant_id)
+        chain = self.repo.verify_audit_chain(
+            tenant_id=tenant_id, resource_id=resource_id
+        )
+        proof_valid = bool(
+            signed and self.adapter.verify_consent(rec.payload["signed_proposal"])
+        )
+        return {
+            "valid": bool(
+                signed
+                and chain.get("valid")
+                and rec.status in ("awaiting_consent", "awaiting_review", "cancelled")
+            ),
+            "proposal_signature_valid": signed,
+            "consent_signature_verified": proof_valid,
+            "render_verified": False,
+            "audit_chain": chain,
+        }
 
     update_optimistic = update
 

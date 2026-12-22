@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import pathlib
 from dataclasses import dataclass
@@ -44,6 +45,23 @@ def build_f43_runtime(
 ) -> R17F43Runtime:
     source_env = env if env is not None else os.environ
     signing_secret = load_validated_signing_secret(source_env)
+    try:
+        configured = json.loads(
+            source_env.get("R17_F43_CONSENT_PUBLIC_KEYS_JSON", "{}")
+        )
+        if not isinstance(configured, dict):
+            raise ValueError("Expected tenant map.")
+        consent_public_keys = {
+            tenant: bytes.fromhex(value) for tenant, value in configured.items()
+        }
+        if any(
+            not tenant or len(key) != 32 for tenant, key in consent_public_keys.items()
+        ):
+            raise ValueError("Invalid public key.")
+    except (ValueError, TypeError):
+        raise ValueError(
+            "Invalid F43 tenant consent public key configuration."
+        ) from None
     db = R17Batch1Database.from_sqlite_path(db_path)
     auth_store = R17AuthStore.from_sqlite_path(
         auth_db_path if auth_db_path is not None else db_path
@@ -54,7 +72,10 @@ def build_f43_runtime(
         auth_store=auth_store,
         auth_guard=auth_guard,
         service=MultiShotCharLockService(
-            db, signing_secret=signing_secret, pool_fn=pool_fn
+            db,
+            signing_secret=signing_secret,
+            pool_fn=pool_fn,
+            consent_public_keys=consent_public_keys,
         ),
     )
 

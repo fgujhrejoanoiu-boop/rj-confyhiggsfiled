@@ -24,7 +24,7 @@ CREATE_PAYLOAD = {
     "pose_control_mode": "depth_openpose_fuse",
     "consent_token_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "active"}
+PATCH_PAYLOAD = {"expected_version": 1, "shot_ids": ["shot_01"]}
 
 
 @pytest.mark.asyncio
@@ -101,6 +101,14 @@ async def test_f43_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F43"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "awaiting_consent"
+        assert not created_data["payload"]["consent_signature_verified"]
+        rejected = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "locked"},
+            headers={"X-API-Key": token_a},
+        )
+        assert rejected.status == 400
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -138,6 +146,7 @@ async def test_f43_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_a}
         )
         assert verified.status == 200
+        assert (await verified.json())["proposal_signature_valid"] is True
 
         sse = await client.get(
             f"{ROADMAP_PREFIX}/{rid}/stream", headers={"X-API-Key": token_a}
@@ -208,3 +217,104 @@ async def test_f43_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_f43_trusted_consent_scope_signature_and_expiration(tmp_path, monkeypatch):
+    import json
+    import time
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from core.r17_platform.resilience import canonical_json
+
+    private = Ed25519PrivateKey.generate()
+    other = Ed25519PrivateKey.generate()
+    keys = {
+        "tenant-a": private.public_key().public_bytes_raw().hex(),
+        "tenant-b": other.public_key().public_bytes_raw().hex(),
+    }
+    calls = []
+    runtime = build_f43_runtime(
+        db_path=tmp_path / "proof.db",
+        env={
+            R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET,
+            "R17_F43_CONSENT_PUBLIC_KEYS_JSON": json.dumps(keys),
+        },
+        pool_fn=lambda x: calls.append(x) or {"status": "locked"},
+    )
+    svc = runtime.service
+    scope = {
+        "purpose": "r17-f43-character-consent-v1",
+        "tenant_id": "tenant-a",
+        "character_key": CREATE_PAYLOAD["character_key"],
+        "model_family": CREATE_PAYLOAD["model_family"],
+        "arcface_threshold": CREATE_PAYLOAD["arcface_threshold"],
+        "shot_ids": CREATE_PAYLOAD["shot_ids"],
+        "pose_control_mode": CREATE_PAYLOAD["pose_control_mode"],
+        "consent_token_sha256": CREATE_PAYLOAD["consent_token_sha256"],
+        "project_id": "synthetic-project",
+        "reference_sha256": "b" * 64,
+        "expires_at": int(time.time()) + 600,
+    }
+    proof = {k: scope[k] for k in ("project_id", "reference_sha256", "expires_at")}
+    proof["signature"] = private.sign(canonical_json(scope).encode()).hex()
+    body = {**CREATE_PAYLOAD, "consent_proof": proof}
+    rec, _ = svc.create_or_replay(
+        tenant_id="tenant-a",
+        actor_id="actor-a",
+        idempotency_key="signed",
+        raw_payload=body,
+    )
+    assert rec["payload"]["consent_signature_verified"] is True
+    assert not rec["payload"]["render_verified"] and not calls
+    for tenant, changed in [
+        ("tenant-b", body),
+        ("tenant-a", {**body, "shot_ids": ["shot_03"]}),
+        (
+            "tenant-a",
+            {**body, "consent_proof": {**proof, "reference_sha256": "c" * 64}},
+        ),
+        ("tenant-a", {**body, "consent_proof": {**proof, "expires_at": 1}}),
+    ]:
+        with pytest.raises(ValueError):
+            svc.create_or_replay(
+                tenant_id=tenant,
+                actor_id="actor-a",
+                idempotency_key="bad",
+                raw_payload=changed,
+            )
+    with monkeypatch.context() as m:
+        m.setattr(time, "time", lambda: scope["expires_at"] + 1)
+        expired = svc.get(tenant_id="tenant-a", resource_id=rec["id"])
+        assert expired["status"] == "awaiting_consent"
+        assert not expired["payload"]["consent_signature_verified"]
+    amended = svc.update(
+        tenant_id="tenant-a",
+        actor_id="actor-a",
+        resource_id=rec["id"],
+        raw_payload=PATCH_PAYLOAD,
+    )
+    assert (
+        amended["status"] == "awaiting_consent"
+        and not amended["payload"]["consent_signature_verified"]
+    )
+    assert not calls
+
+
+def test_f43_legacy_claim_unverified(tmp_path):
+    runtime = build_f43_runtime(
+        db_path=tmp_path / "legacy.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    )
+    svc = runtime.service
+    rec, _ = svc.repo.create_idempotent(
+        tenant_id="tenant-a",
+        actor_id="actor-a",
+        idempotency_key="legacy",
+        request_fingerprint="legacy",
+        status="locked",
+        payload={"status": "locked"},
+        event_type="legacy",
+    )
+    assert (
+        svc.get(tenant_id="tenant-a", resource_id=rec.id)["status"]
+        == "legacy_unverified"
+    )
+    assert not svc.verify(tenant_id="tenant-a", resource_id=rec.id)["valid"]
