@@ -219,3 +219,22 @@ async def test_f22_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_vector_input_bounds():
+    from pydantic import ValidationError
+    from core.collab_crdt.r11_crdt_multiplayer_co_editing_presence_schema import (
+        CollabCRDTCreateRequest,
+    )
+
+    for vector in (
+        {"a": -1},
+        {"a": True},
+        {"a": 2**53},
+        {"": 1},
+        {str(i): 1 for i in range(501)},
+    ):
+        with pytest.raises(ValidationError):
+            CollabCRDTCreateRequest.model_validate(
+                {"room_id": "r", "document_id": "d", "state_vector": vector}
+            )

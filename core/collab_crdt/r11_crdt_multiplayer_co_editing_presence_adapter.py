@@ -76,11 +76,6 @@ class CollabCRDTMultiplayerAdapter:
         def _primary() -> dict[str, Any]:
             result = dict(base_payload)
             result["sync_mode"] = "local_preview"
-            # An availability probe is not evidence of workload execution.
-            if self.pool_fn is not None:
-                result["ws_ack"] = self.pool_fn(
-                    {"tenant_id": tenant_id, "room_id": req.room_id}
-                )
             return result
 
         def _fallback() -> dict[str, Any]:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+from core.collab_crdt.yjs_store import YjsSnapshotStore
 from core.collab_crdt.r11_crdt_multiplayer_co_editing_presence_adapter import (
     CollabCRDTMultiplayerAdapter,
 )
@@ -12,6 +13,7 @@ from core.collab_crdt.r11_crdt_multiplayer_co_editing_presence_schema import (
     CollabCRDTUpdateRequest,
 )
 from core.r17_platform.db import (
+    ConflictError,
     NotFoundError,
     R17Batch1Database,
     R17FeatureRepository,
@@ -46,6 +48,12 @@ class CollabCRDTMultiplayerService:
         )
         self.limiter = limiter or TenantTokenBucketLimiter()
         self.observability = ObservabilityRingBuffer(maxlen=1000)
+
+    def open_document_store(
+        self, *, authorize: Callable[..., bool]
+    ) -> YjsSnapshotStore:
+        """Internal worker opt-in; caller supplies the real document policy."""
+        return YjsSnapshotStore(self.repo.db, authorize=authorize)
 
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
@@ -134,6 +142,15 @@ class CollabCRDTMultiplayerService:
     ) -> dict[str, Any]:
         self.limiter.consume(tenant_id)
         req = CollabCRDTUpdateRequest.model_validate(raw_payload)
+        current = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if current is None:
+            raise NotFoundError("Record not found.")
+        if current.version != req.expected_version:
+            raise ConflictError("OWN12_VERSION_CONFLICT", "Record changed.")
+        if current.status == "archived" and req.status != "archived":
+            raise ConflictError(
+                "OWN12_TERMINAL_STATUS", "Archived record cannot be reopened."
+            )
         updates: dict[str, Any] = {}
         if req.collab_note is not None:
             updates["collab_note"] = req.collab_note
