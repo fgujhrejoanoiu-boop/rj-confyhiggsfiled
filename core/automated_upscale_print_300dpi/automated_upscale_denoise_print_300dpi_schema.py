@@ -35,7 +35,5 @@ class AutomatedUpscalePrintPatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(..., ge=1)
-    status: (
-        Literal["upscaled_print_ready", "queued", "completed", "degraded"] | None
-    ) = None
+    status: Literal["print_plan"] | None = None
     metadata: dict[str, Any] | None = None

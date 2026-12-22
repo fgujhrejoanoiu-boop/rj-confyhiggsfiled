@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import hmac
-import math
 from typing import Any, Callable
 
 from core.automated_upscale_print_300dpi.automated_upscale_denoise_print_300dpi_schema import (
@@ -69,8 +68,26 @@ class AutomatedUpscalePrintAdapter:
         print_height_inches = round(target_height_px / req.target_dpi, 2)
 
         effective_stride = req.tile_size_px - req.latent_overlap_px
-        tile_cols = math.ceil(target_width_px / effective_stride)
-        tile_rows = math.ceil(target_height_px / effective_stride)
+
+        def axis_intervals(length: int) -> list[list[int]]:
+            # Start a new tile only when the previous tile cannot cover the edge.
+            count = (
+                1
+                + max(0, length - req.tile_size_px + effective_stride - 1)
+                // effective_stride
+            )
+            return [
+                [
+                    index * effective_stride,
+                    min(length, index * effective_stride + req.tile_size_px),
+                ]
+                for index in range(count)
+            ]
+
+        x_intervals = axis_intervals(target_width_px)
+        y_intervals = axis_intervals(target_height_px)
+        tile_cols = len(x_intervals)
+        tile_rows = len(y_intervals)
         total_tiles = tile_cols * tile_rows
 
         base_result: dict[str, Any] = {
@@ -88,34 +105,22 @@ class AutomatedUpscalePrintAdapter:
             "tile_cols": tile_cols,
             "tile_rows": tile_rows,
             "total_tiles": total_tiles,
-            "tile_seam_delta": 0.0,
-            "latent_overlap_blending_enabled": True,
-            "halo_mitigation": "cosine_feathered_latent_overlap",
+            "tile_x_intervals": x_intervals,
+            "tile_y_intervals": y_intervals,
+            "tile_seam_delta": None,
+            "latent_overlap_blending_enabled": False,
+            "halo_mitigation_requested": "cosine_feathered_latent_overlap",
+            "halo_mitigation": None,
             "denoise_strength": req.denoise_strength,
             "target_dpi": req.target_dpi,
             "print_width_inches": print_width_inches,
             "print_height_inches": print_height_inches,
             "cmyk_icc_profile": req.cmyk_icc_profile,
-            "status": "upscaled_print_ready",
+            "status": "print_plan",
+            "rendered": False,
+            "icc_conversion_verified": False,
+            "print_proof_signature": None,
             "metadata": dict(req.metadata),
         }
-        base_result["print_proof_signature"] = self._sign_proof(base_result)
-
-        def _primary() -> dict[str, Any]:
-            if self._pool_fn is not None:
-                extra = self._pool_fn(dict(base_result))
-                if isinstance(extra, dict):
-                    merged = dict(base_result)
-                    merged.update(extra)
-                    return merged
-            return dict(base_result)
-
-        def _fallback() -> dict[str, Any]:
-            degraded_payload = dict(base_result)
-            degraded_payload["status"] = "degraded"
-            degraded_payload["fallback_mode"] = "deterministic_tiled_cpu_fallback"
-            return degraded_payload
-
-        return self.breaker.execute_with_fallback(
-            tenant_id=tenant_id, primary_fn=_primary, fallback_fn=_fallback
-        )
+        # A signed plan is not a signed proof of rendered pixels.
+        return base_result, False, None

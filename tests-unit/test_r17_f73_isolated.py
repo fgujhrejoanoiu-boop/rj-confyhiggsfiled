@@ -29,7 +29,7 @@ CREATE_PAYLOAD = {
     "cmyk_icc_profile": "ISOcoated_v2_300_eci.icc",
     "metadata": {"campaign": "q4"},
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "completed"}
+PATCH_PAYLOAD = {"expected_version": 1, "metadata": {"reviewed": True}}
 
 
 @pytest.mark.asyncio
@@ -106,6 +106,27 @@ async def test_f73_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F73"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        payload = created_data["payload"]
+        assert payload["status"] == "print_plan"
+        assert payload["tile_seam_delta"] is None
+        assert payload["print_proof_signature"] is None
+        # A single tile covers a 1024px axis, even with a smaller stride.
+        exact = await client.post(
+            SHORT_PREFIX,
+            json={**create_body, "source_width_px": 256, "source_height_px": 256},
+            headers={"X-API-Key": token_a, "Idempotency-Key": "exact-tile"},
+        )
+        assert exact.status == 201
+        plan = (await exact.json())["payload"]
+        assert plan["total_tiles"] == 1
+        assert plan["tile_x_intervals"] == [[0, 1024]]
+        assert plan["tile_y_intervals"] == [[0, 1024]]
+        false_completion = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "completed"},
+            headers={"X-API-Key": token_a},
+        )
+        assert false_completion.status == 400
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -213,3 +234,29 @@ async def test_f73_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_f73_tile_plan_covers_odd_edges_without_provider():
+    from core.automated_upscale_print_300dpi import (
+        AutomatedUpscalePrintAdapter,
+        AutomatedUpscalePrintCreateRequest,
+    )
+
+    calls = []
+    adapter = AutomatedUpscalePrintAdapter(
+        signing_secret=b"test", pool_fn=lambda payload: calls.append(payload)
+    )
+    req = AutomatedUpscalePrintCreateRequest.model_validate(
+        {
+            **CREATE_PAYLOAD,
+            "source_width_px": 257,
+            "source_height_px": 601,
+        }
+    )
+    result, degraded, error = adapter.evaluate(tenant_id="tenant-test", req=req)
+    assert result["tile_x_intervals"] == [[0, 1024], [896, 1028]]
+    assert result["tile_y_intervals"] == [[0, 1024], [896, 1920], [1792, 2404]]
+    assert result["total_tiles"] == 6
+    assert result["rendered"] is False
+    assert result["icc_conversion_verified"] is False
+    assert not calls and not degraded and error is None
