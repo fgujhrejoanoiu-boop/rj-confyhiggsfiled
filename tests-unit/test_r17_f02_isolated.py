@@ -24,7 +24,7 @@ CREATE_PAYLOAD = {
     "backpressure_watermark": 0.8,
     "inputs": {"frames": 24},
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "streaming"}
+PATCH_PAYLOAD = {"expected_version": 1, "status": "queued", "max_concurrency": 8}
 
 
 @pytest.mark.asyncio
@@ -101,6 +101,14 @@ async def test_f02_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F02"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert not created_data["payload"]["zero_copy_stream_ready"]
+        assert not created_data["payload"]["execution_verified"]
+        rejected = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "completed"},
+            headers={"X-API-Key": token_a},
+        )
+        assert rejected.status == 400
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -138,6 +146,7 @@ async def test_f02_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_a}
         )
         assert verified.status == 200
+        assert (await verified.json())["plan_signature_valid"] is True
 
         sse = await client.get(
             f"{ROADMAP_PREFIX}/{rid}/stream", headers={"X-API-Key": token_a}
@@ -152,7 +161,13 @@ async def test_f02_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             headers={"X-API-Key": token_a},
         )
         assert patched.status == 200
-        assert (await patched.json())["version"] == 2
+        patched_data = await patched.json()
+        assert patched_data["version"] == 2
+        assert patched_data["payload"]["effective_batch_window"] == 6
+        assert (
+            patched_data["payload"]["plan_signature"]
+            != created_data["payload"]["plan_signature"]
+        )
 
         stale = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",
@@ -243,3 +258,89 @@ def test_f02_worker_result_preserves_backpressure_plan(mode):
     else:
         assert seen and degraded and error["code"] == "OWN12_PROVIDER_UNAVAILABLE"
         assert result == baseline
+
+
+def test_f02_reserve_before_dispatch_and_tenant_cache_binding(tmp_path):
+    from core.r17_platform.db import ConflictError
+
+    calls = []
+
+    def pool(plan):
+        calls.append(plan)
+        assert runtime.service.repo.list_for_tenant(tenant_id=plan["tenant_id"])
+        return {"worker_job": "fixture"}
+
+    runtime = build_f02_runtime(
+        db_path=tmp_path / "reserve.db",
+        env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET},
+        pool_fn=pool,
+    )
+    svc = runtime.service
+
+    def create(tenant, body):
+        return svc.create_or_replay(
+            tenant_id=tenant, actor_id="actor", idempotency_key="same", raw_payload=body
+        )
+
+    a, _ = create("tenant-a", CREATE_PAYLOAD)
+    replay, is_replay = create("tenant-a", CREATE_PAYLOAD)
+    assert is_replay and replay["id"] == a["id"] and len(calls) == 1
+    with pytest.raises(ConflictError):
+        create("tenant-a", {**CREATE_PAYLOAD, "max_concurrency": 16})
+    b, _ = create("tenant-b", CREATE_PAYLOAD)
+    assert (
+        b["payload"]["cache_key_sha256"] != a["payload"]["cache_key_sha256"]
+        and len(calls) == 2
+    )
+    assert not a["payload"]["zero_copy_stream_ready"]
+    assert svc.verify(tenant_id="tenant-a", resource_id=a["id"])["valid"]
+
+
+def test_f02_verified_local_chunk_windows_share_immutable_buffer():
+    import hashlib
+    from core.headless.headless_serverless_gpu_worker_api_adapter import (
+        iter_verified_windows,
+    )
+
+    content = b"1234567890"
+    digest = hashlib.sha256(content).hexdigest()
+    windows = list(iter_verified_windows(content, digest, chunk_bytes=3, window=2))
+    assert [len(w) for w in windows] == [2, 2]
+    assert all(v.obj is content and v.readonly for w in windows for v in w)
+    assert b"".join(bytes(v) for w in windows for v in w) == content
+    with pytest.raises(ValueError):
+        next(iter_verified_windows(content, "a" * 64, chunk_bytes=3, window=2))
+    with pytest.raises(ValueError):
+        next(iter_verified_windows(content, digest, chunk_bytes=3, window=0))
+
+
+def test_f02_tampered_and_legacy_plans_fail_closed(tmp_path):
+    from dataclasses import replace
+
+    runtime = build_f02_runtime(
+        db_path=tmp_path / "tamper.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    )
+    svc = runtime.service
+    rec, _ = svc.create_or_replay(
+        tenant_id="a",
+        actor_id="actor",
+        idempotency_key="test",
+        raw_payload=CREATE_PAYLOAD,
+    )
+    stored = svc.repo.get_by_id(tenant_id="a", resource_id=rec["id"])
+    svc.repo.get_by_id = lambda **kwargs: replace(
+        stored, payload={**stored.payload, "effective_batch_window": 64}
+    )
+    assert not svc.verify(tenant_id="a", resource_id=rec["id"])["valid"]
+    assert (
+        svc.get(tenant_id="a", resource_id=rec["id"])["status"] == "legacy_unverified"
+    )
+    svc.repo.get_by_id = lambda **kwargs: replace(
+        stored, status="completed", payload={"zero_copy_stream_ready": True}
+    )
+    assert (
+        svc.get(tenant_id="a", resource_id=rec["id"])["status"] == "legacy_unverified"
+    )
+    assert not svc.get(tenant_id="a", resource_id=rec["id"])["payload"][
+        "zero_copy_stream_ready"
+    ]

@@ -36,5 +36,5 @@ class HeadlessWorkerUpdateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(..., ge=1)
-    status: Literal["queued", "streaming", "completed", "drained", "cancelled"]
+    status: Literal["queued", "cancelled"]
     max_concurrency: int | None = Field(default=None, ge=1, le=64)

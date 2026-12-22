@@ -2,16 +2,20 @@
 
 from __future__ import annotations
 
+import hmac
 from typing import Any, Callable
 
 from core.headless.headless_serverless_gpu_worker_api_adapter import (
     HeadlessWorkerAdapter,
+    effective_window,
+    cache_key,
 )
 from core.headless.headless_serverless_gpu_worker_api_schema import (
     HeadlessWorkerCreateRequest,
     HeadlessWorkerUpdateRequest,
 )
 from core.r17_platform.db import (
+    ConflictError,
     NotFoundError,
     R17Batch1Database,
     R17FeatureRepository,
@@ -23,6 +27,7 @@ from core.r17_platform.resilience import (
     TenantCircuitBreaker,
     TenantTokenBucketLimiter,
     canonical_json,
+    hmac_sha256_hex,
     sha256_hex,
 )
 
@@ -34,9 +39,11 @@ class HeadlessServerlessGPUWorkerService:
         self,
         db: R17Batch1Database,
         *,
+        signing_secret: bytes,
         pool_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
         limiter: TenantTokenBucketLimiter | None = None,
     ) -> None:
+        self._signing_secret = signing_secret
         self.repo = R17FeatureRepository(db, "R17-F02", "wrk")
         self.adapter = HeadlessWorkerAdapter(
             pool_fn=pool_fn, circuit_breaker=TenantCircuitBreaker()
@@ -44,18 +51,72 @@ class HeadlessServerlessGPUWorkerService:
         self.limiter = limiter or TenantTokenBucketLimiter()
         self.observability = ObservabilityRingBuffer(maxlen=1000)
 
+    def _sign_plan(
+        self, tenant_id: str, idempotency_key: str, payload: dict[str, Any]
+    ) -> str:
+        fields = (
+            "plan_version",
+            "tenant_id",
+            "schema_version",
+            "lockfile_digest",
+            "gpu_class",
+            "inputs_sha256",
+            "max_concurrency",
+            "backpressure_watermark",
+            "effective_batch_window",
+            "cache_key_sha256",
+            "zero_copy_stream_ready",
+            "execution_verified",
+        )
+        body = {
+            "domain": "r17-f02-plan-v2",
+            "tenant": tenant_id,
+            "idempotency_key": idempotency_key,
+            **{key: payload[key] for key in fields},
+        }
+        return hmac_sha256_hex(self._signing_secret, canonical_json(body))
+
+    def _verify_plan(self, rec: StoredRecord) -> bool:
+        p = rec.payload
+        try:
+            sig = p["plan_signature"]
+            return bool(
+                p["plan_version"] == 2
+                and p["tenant_id"] == rec.tenant_id
+                and isinstance(sig, str)
+                and sig.isascii()
+                and hmac.compare_digest(
+                    sig, self._sign_plan(rec.tenant_id, rec.idempotency_key, p)
+                )
+                and p["effective_batch_window"]
+                == effective_window(p["max_concurrency"], p["backpressure_watermark"])
+                and p["cache_key_sha256"] == cache_key(p)
+            )
+        except (KeyError, ValueError, TypeError, AttributeError):
+            return False
+
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        valid = self._verify_plan(rec)
+        payload = dict(rec.payload)
+        payload.update(
+            plan_signature_valid=valid,
+            zero_copy_stream_ready=False,
+            execution_verified=False,
+        )
+        status = rec.status
+        if not valid and status in ("queued", "streaming", "completed", "drained"):
+            status = "legacy_unverified"
         return {
             "id": rec.id,
             "feature_id": "R17-F02",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -72,12 +133,15 @@ class HeadlessServerlessGPUWorkerService:
         self.limiter.consume(tenant_id)
         req = HeadlessWorkerCreateRequest.model_validate(raw_payload)
         fingerprint = sha256_hex(canonical_json(req.model_dump()))
-        plan, degraded, fallback_err = self.adapter.dispatch_worker_job(
-            tenant_id=tenant_id, req=req
+        plan = self.adapter.plan_local(tenant_id=tenant_id, req=req)
+        plan.update(
+            plan_version=2,
+            degraded_fallback_used=False,
+            worker_callback_state="reserved"
+            if self.adapter.has_pool
+            else "not_requested",
         )
-        plan["degraded_fallback_used"] = degraded
-        if degraded and fallback_err is not None:
-            plan["fallback_envelope"] = fallback_err
+        plan["plan_signature"] = self._sign_plan(tenant_id, idempotency_key, plan)
 
         rec, is_replay = self.repo.create_idempotent(
             tenant_id=tenant_id,
@@ -87,9 +151,35 @@ class HeadlessServerlessGPUWorkerService:
             status="queued",
             payload=plan,
             event_type=EVENT_TYPE_F02,
-            usage_units=max(1, req.max_concurrency),
-            usage_unit_kind="gpu_worker_slots",
+            usage_units=1,
+            usage_unit_kind="worker_plan_records",
         )
+        if not is_replay and self.adapter.has_pool:
+            evaluated, degraded, fallback_err = self.adapter.dispatch_worker_job(
+                tenant_id=tenant_id, req=req
+            )
+            metadata = {k: v for k, v in evaluated.items() if k not in plan}
+            updates = {
+                "worker_callback_state": "degraded" if degraded else "returned",
+                "degraded_fallback_used": degraded,
+                "execution_mode": evaluated["execution_mode"],
+            }
+            try:
+                if len(canonical_json(metadata)) <= 4096:
+                    updates["worker_metadata"] = metadata
+            except (TypeError, ValueError):
+                pass
+            if degraded and fallback_err is not None:
+                updates["fallback_envelope"] = fallback_err
+            rec = self.repo.update_optimistic(
+                tenant_id=tenant_id,
+                actor_id=actor_id,
+                resource_id=rec.id,
+                expected_version=rec.version,
+                new_status=rec.status,
+                payload_updates=updates,
+                event_type=EVENT_TYPE_F02,
+            )
         if not is_replay:
             self.observability.record(
                 CloudEventEnvelope.build(
@@ -131,9 +221,31 @@ class HeadlessServerlessGPUWorkerService:
     ) -> dict[str, Any]:
         self.limiter.consume(tenant_id)
         req = HeadlessWorkerUpdateRequest.model_validate(raw_payload)
+        current = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if current is None:
+            raise NotFoundError("Worker plan not found.")
+        if current.version != req.expected_version:
+            raise ConflictError("OWN12_VERSION_CONFLICT", "Optimistic lock conflict.")
+        if not self._verify_plan(current) or current.status == "cancelled":
+            raise ConflictError(
+                "OWN12_PLAN_NOT_MUTABLE", "Recreate invalid or cancelled plan."
+            )
         updates: dict[str, Any] = {}
         if req.max_concurrency is not None:
+            if current.payload.get("worker_callback_state") != "not_requested":
+                raise ConflictError(
+                    "OWN12_WORKER_REPLAN_REQUIRED",
+                    "Changing a submitted plan requires fresh reservation.",
+                )
             updates["max_concurrency"] = req.max_concurrency
+            updates["effective_batch_window"] = effective_window(
+                req.max_concurrency, current.payload["backpressure_watermark"]
+            )
+            updates["plan_signature"] = self._sign_plan(
+                tenant_id,
+                idempotency_key=current.idempotency_key,
+                payload={**current.payload, **updates},
+            )
         rec = self.repo.update_optimistic(
             tenant_id=tenant_id,
             actor_id=actor_id,
@@ -183,9 +295,12 @@ class HeadlessServerlessGPUWorkerService:
         return {
             "id": rec.id,
             "feature_id": "R17-F02",
-            "status": rec.status,
+            "status": self._serialize(rec)["status"],
             "cache_key_sha256": rec.payload.get("cache_key_sha256"),
             **chain,
+            "valid": bool(chain.get("valid") and self._verify_plan(rec)),
+            "plan_signature_valid": self._verify_plan(rec),
+            "execution_verified": False,
         }
 
     def healthz(self, *, tenant_id: str = "system") -> dict[str, Any]:
