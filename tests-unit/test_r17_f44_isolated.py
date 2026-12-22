@@ -25,7 +25,7 @@ CREATE_PAYLOAD = {
     "max_replicas": 8,
     "required_scope": "workflow:invoke",
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "scaled"}
+PATCH_PAYLOAD = {"expected_version": 1, "max_replicas": 12}
 
 
 @pytest.mark.asyncio
@@ -102,6 +102,14 @@ async def test_f44_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert created_data["feature_id"] == "R17-F44"
         assert created_data["tenant_id"] == "tenant-a"
         assert created_data["version"] == 1
+        assert created_data["status"] == "planned"
+        assert not created_data["payload"]["deployment_verified"]
+        rejected = await client.patch(
+            f"{SHORT_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "published"},
+            headers={"X-API-Key": token_a},
+        )
+        assert rejected.status == 400
 
         replayed = await client.post(
             SHORT_PREFIX,
@@ -139,6 +147,7 @@ async def test_f44_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             f"{SHORT_PREFIX}/{rid}/verify", headers={"X-API-Key": token_a}
         )
         assert verified.status == 200
+        assert (await verified.json())["manifest_signature_valid"]
 
         sse = await client.get(
             f"{ROADMAP_PREFIX}/{rid}/stream", headers={"X-API-Key": token_a}
@@ -153,7 +162,12 @@ async def test_f44_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             headers={"X-API-Key": token_a},
         )
         assert patched.status == 200
-        assert (await patched.json())["version"] == 2
+        patched_data = await patched.json()
+        assert patched_data["version"] == 2
+        assert (
+            patched_data["payload"]["manifest_sha256"]
+            != created_data["payload"]["manifest_sha256"]
+        )
 
         stale = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",
@@ -209,3 +223,114 @@ async def test_f44_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_f44_typed_contract_and_edges_are_signed(tmp_path):
+    from copy import deepcopy
+    from core.workflow_api_publisher.workflow_to_serverless_api_schema import (
+        WorkflowApiEndpointCreateRequest,
+    )
+    from core.workflow_api_publisher.workflow_to_serverless_api_adapter import (
+        bind_scalar_inputs,
+    )
+
+    calls = []
+    runtime = build_f44_runtime(
+        db_path=tmp_path / "contract.db",
+        env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET},
+        pool_fn=lambda p: calls.append(p) or {"status": "published"},
+    )
+    svc = runtime.service
+    specs = [
+        {
+            "name": "seed",
+            "node_id": "sample",
+            "field": "seed",
+            "type": "integer",
+            "required": True,
+        },
+        {
+            "name": "prompt",
+            "node_id": "load",
+            "field": "text",
+            "type": "string",
+            "required": False,
+        },
+    ]
+    body = {**CREATE_PAYLOAD, "input_specs": specs}
+    first, _ = svc.create_or_replay(
+        tenant_id="tenant-a", actor_id="actor-a", idempotency_key="a", raw_payload=body
+    )
+    payload = first["payload"]
+    document = payload["openapi_document"]
+    operation = document["paths"][payload["endpoint_path"]]["post"]
+    schema = operation["requestBody"]["content"]["application/json"]["schema"]
+    assert schema["additionalProperties"] is False and schema["required"] == ["seed"]
+    assert schema["properties"]["seed"]["type"] == "integer"
+    assert "responses" in operation and "components" in document
+    assert bind_scalar_inputs(specs, {"seed": 7, "prompt": "fixture"}) == {
+        "sample": {"seed": 7},
+        "load": {"text": "fixture"},
+    }
+    for invalid in [
+        {},
+        {"seed": True},
+        {"seed": 3.5},
+        {"seed": 1, "extra": 2},
+        {"seed": 2**53},
+    ]:
+        with pytest.raises(ValueError):
+            bind_scalar_inputs(specs, invalid)
+    assert svc.adapter.verify_manifest(
+        payload, "tenant-a"
+    ) and not svc.adapter.verify_manifest(payload, "tenant-b")
+    mutated = deepcopy(payload)
+    mutated["edges"].append(["load", "decode"])
+    assert not svc.adapter.verify_manifest(mutated, "tenant-a")
+    new, _ = svc.create_or_replay(
+        tenant_id="tenant-a",
+        actor_id="actor-a",
+        idempotency_key="b",
+        raw_payload={
+            **body,
+            "edges": [["load", "sample"], ["sample", "decode"], ["load", "decode"]],
+        },
+    )
+    assert new["payload"]["manifest_sha256"] != payload["manifest_sha256"]
+    for changes in [
+        {"workflow_slug": "../bad"},
+        {"api_version": "v1/escape"},
+        {"nodes": ["sample", "sample"]},
+        {"edges": [["load", "sample"]] * 2},
+        {"input_specs": [{**specs[0], "node_id": "unknown"}]},
+        {"input_specs": [specs[0], {**specs[0], "name": "seed2"}]},
+    ]:
+        with pytest.raises(ValueError):
+            svc.adapter.evaluate(
+                tenant_id="tenant-a",
+                req=WorkflowApiEndpointCreateRequest.model_validate(
+                    {**body, **changes}
+                ),
+            )
+    assert not calls
+
+
+def test_f44_legacy_publish_unverified(tmp_path):
+    runtime = build_f44_runtime(
+        db_path=tmp_path / "legacy.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    )
+    svc = runtime.service
+    rec, _ = svc.repo.create_idempotent(
+        tenant_id="tenant-a",
+        actor_id="actor-a",
+        idempotency_key="old",
+        request_fingerprint="old",
+        status="published",
+        payload={"status": "published"},
+        event_type="legacy",
+    )
+    assert (
+        svc.get(tenant_id="tenant-a", resource_id=rec.id)["status"]
+        == "legacy_unverified"
+    )
+    assert not svc.verify(tenant_id="tenant-a", resource_id=rec.id)["valid"]

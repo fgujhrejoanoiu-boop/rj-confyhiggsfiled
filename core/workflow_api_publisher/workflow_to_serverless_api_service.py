@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from core.r17_platform.db import (
+    ConflictError,
     NotFoundError,
     R17Batch1Database,
     R17FeatureRepository,
@@ -20,7 +21,6 @@ from core.r17_platform.resilience import (
 )
 from core.workflow_api_publisher.workflow_to_serverless_api_adapter import (
     WorkflowApiPublisherAdapter,
-    validate_replica_bounds,
 )
 from core.workflow_api_publisher.workflow_to_serverless_api_schema import (
     WorkflowApiEndpointCreateRequest,
@@ -52,15 +52,28 @@ class WorkflowApiPublisherService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        status = rec.status
+        payload = rec.payload
+        if not self.adapter.verify_manifest(payload, rec.tenant_id) or status not in (
+            "planned",
+            "cancelled",
+            "deleted",
+        ):
+            status = "legacy_unverified"
+            payload = {
+                "status": status,
+                "deployment_verified": False,
+                "scope_enforcement_verified": False,
+            }
         return {
             "id": rec.id,
             "feature_id": "R17-F44",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -92,8 +105,8 @@ class WorkflowApiPublisherService:
             status=evaluated["status"],
             payload=evaluated,
             event_type=EVENT_TYPE_F44,
-            usage_units=1 + evaluated["node_count"],
-            usage_unit_kind="workflow_api_endpoints",
+            usage_units=1,
+            usage_unit_kind="workflow_contract_records",
         )
         if not is_replay:
             self.observability.record(
@@ -140,22 +153,33 @@ class WorkflowApiPublisherService:
         existing = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
         if existing is None:
             raise NotFoundError(f"Workflow API endpoint '{resource_id}' not found.")
-        updated_payload = dict(existing.payload)
-        new_min = (
-            req.min_replicas
+        if existing.version != req.expected_version:
+            raise ConflictError("OWN12_VERSION_CONFLICT", "Optimistic lock conflict.")
+        if not self.adapter.verify_manifest(existing.payload, tenant_id):
+            raise ConflictError(
+                "OWN12_UNVERIFIED_MANIFEST", "Legacy manifest must be recreated."
+            )
+        if existing.status == "cancelled":
+            raise ConflictError(
+                "OWN12_CANCELLED_MANIFEST", "Cancelled manifest cannot be changed."
+            )
+        old = existing.payload
+        request = WorkflowApiEndpointCreateRequest(
+            workflow_slug=old["workflow_slug"],
+            api_version=old["api_version"],
+            nodes=old["nodes"],
+            edges=old["edges"],
+            input_specs=old["input_specs"],
+            min_replicas=req.min_replicas
             if req.min_replicas is not None
-            else updated_payload["min_replicas"]
-        )
-        new_max = (
-            req.max_replicas
+            else old["min_replicas"],
+            max_replicas=req.max_replicas
             if req.max_replicas is not None
-            else updated_payload["max_replicas"]
+            else old["max_replicas"],
+            required_scope=req.required_scope or old["required_scope"],
+            metadata=old.get("metadata", {}),
         )
-        validate_replica_bounds(new_min, new_max)
-        updated_payload["min_replicas"] = new_min
-        updated_payload["max_replicas"] = new_max
-        if req.required_scope is not None:
-            updated_payload["required_scope"] = req.required_scope
+        updated_payload, _, _ = self.adapter.evaluate(tenant_id=tenant_id, req=request)
         new_status = req.status or existing.status
         updated_payload["status"] = new_status
         rec = self.repo.update_optimistic(
@@ -168,6 +192,23 @@ class WorkflowApiPublisherService:
             event_type=EVENT_TYPE_F44,
         )
         return self._serialize(rec)
+
+    def verify(self, *, tenant_id: str, resource_id: str) -> dict[str, Any]:
+        rec = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if rec is None:
+            raise NotFoundError("Workflow contract not found.")
+        signed = self.adapter.verify_manifest(rec.payload, tenant_id)
+        chain = self.repo.verify_audit_chain(
+            tenant_id=tenant_id, resource_id=resource_id
+        )
+        return {
+            "valid": bool(
+                signed and chain.get("valid") and rec.status in ("planned", "cancelled")
+            ),
+            "manifest_signature_valid": signed,
+            "deployment_verified": False,
+            "audit_chain": chain,
+        }
 
     update_optimistic = update
 
