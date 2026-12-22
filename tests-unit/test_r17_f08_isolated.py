@@ -251,3 +251,123 @@ def test_f08_local_record_does_not_claim_isolate_execution():
     ).sign_and_layer(tenant_id="tenant-a", request_data=request)
     assert result["execution_mode"] == "local_manifest"
     assert result["c2pa_interoperability_verified"] is False
+
+
+@pytest.mark.parametrize(
+    "change", ["asset_digest_sha256", "isolate_memory_mb", "alpha_layers", "manifest"]
+)
+def test_f08_signed_record_binding_detects_changed_payload(tmp_path, change):
+    from copy import deepcopy
+    from core.r17_platform.db import ConflictError
+
+    runtime = build_f08_runtime(
+        db_path=tmp_path / "binding.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    )
+    svc = runtime.service
+    record, _ = svc.create_or_replay("a", "actor", "one", CREATE_PAYLOAD)
+    assert svc.verify("a", record["id"])["valid"]
+    payload = deepcopy(record["payload"])
+    replacement = {
+        "asset_digest_sha256": "d" * 64,
+        "isolate_memory_mb": 512,
+        "alpha_layers": [],
+        "manifest": {**payload["manifest"], "isolate_quota": {}},
+    }
+    svc.repo.update_optimistic(
+        tenant_id="a",
+        actor_id="actor",
+        resource_id=record["id"],
+        expected_version=1,
+        new_status="signed",
+        payload_updates={change: replacement[change]},
+        event_type="test",
+    )
+    assert not svc.verify("a", record["id"])["valid"]
+    with pytest.raises(ConflictError):
+        svc.update_optimistic(
+            "a", "actor", record["id"], {"expected_version": 2, "status": "verified"}
+        )
+
+
+def test_f08_manifest_cannot_be_reused_for_another_record_or_revived(tmp_path):
+    from core.r17_platform.db import ConflictError
+
+    runtime = build_f08_runtime(
+        db_path=tmp_path / "replay.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    )
+    svc = runtime.service
+    one, _ = svc.create_or_replay("a", "actor", "one", CREATE_PAYLOAD)
+    two, _ = svc.create_or_replay("a", "actor", "two", CREATE_PAYLOAD)
+    svc.repo.update_optimistic(
+        tenant_id="a",
+        actor_id="actor",
+        resource_id=two["id"],
+        expected_version=1,
+        new_status="signed",
+        payload_updates={"manifest": one["payload"]["manifest"]},
+        event_type="test",
+    )
+    assert not svc.verify("a", two["id"])["valid"]
+    svc.update_optimistic(
+        "a", "actor", one["id"], {"expected_version": 1, "status": "revoked"}
+    )
+    assert not svc.verify("a", one["id"])["valid"]
+    with pytest.raises(ConflictError):
+        svc.update_optimistic(
+            "a", "actor", one["id"], {"expected_version": 2, "status": "signed"}
+        )
+
+
+def test_f08_duplicate_layers_rejected_and_exact_opacity_bound():
+    from copy import deepcopy
+    from pydantic import ValidationError
+    from core.c2pa import C2PAProvenanceAdapter, C2PAProvenanceCreateRequest
+
+    with pytest.raises(ValidationError):
+        C2PAProvenanceCreateRequest.model_validate(
+            {**CREATE_PAYLOAD, "alpha_layers": CREATE_PAYLOAD["alpha_layers"] * 2}
+        )
+    adapter = C2PAProvenanceAdapter(TEST_SECRET.encode())
+    layer = deepcopy(CREATE_PAYLOAD["alpha_layers"])
+    digest = adapter.compute_alpha_composite_digest(
+        CREATE_PAYLOAD["asset_digest_sha256"], layer
+    )
+    layer[0]["opacity"] += 0.00000001
+    assert (
+        adapter.compute_alpha_composite_digest(
+            CREATE_PAYLOAD["asset_digest_sha256"], layer
+        )
+        != digest
+    )
+
+
+def test_f08_callback_runs_after_reservation_once(tmp_path):
+    from core.r17_platform.db import ConflictError
+
+    calls = []
+
+    def callback(work):
+        calls.append(work)
+        records = svc.repo.list_for_tenant(tenant_id="a")
+        assert (
+            len(records) == 1
+            and records[0].payload["isolate_callback_state"] == "reserved"
+        )
+        return {"job": "fixture", "isolate_execution_verified": True}
+
+    svc = build_f08_runtime(
+        db_path=tmp_path / "callback.db",
+        env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET},
+        pool_fn=callback,
+    ).service
+    first, replay = svc.create_or_replay("a", "actor", "one", CREATE_PAYLOAD)
+    assert not replay and first["version"] == 2
+    assert first["payload"]["isolate_callback_state"] == "callback_returned"
+    assert first["payload"]["isolate_execution_verified"] is False
+    assert svc.verify("a", first["id"])["valid"]
+    assert svc.create_or_replay("a", "actor", "one", CREATE_PAYLOAD)[1]
+    with pytest.raises(ConflictError):
+        svc.create_or_replay(
+            "a", "actor", "one", {**CREATE_PAYLOAD, "isolate_memory_mb": 512}
+        )
+    assert len(calls) == 1

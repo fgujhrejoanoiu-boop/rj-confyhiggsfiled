@@ -70,7 +70,7 @@ class C2PAProvenanceAdapter:
             "abi_version": abi_version,
             "memory_mb": isolate_memory_mb,
             "cpu_ms": isolate_cpu_ms,
-            "host_isolation": "strict",
+            "host_isolation": "unverified",
             "capabilities": ["c2pa.manifest.sign", "alpha.composite.digest"],
         }
 
@@ -84,7 +84,7 @@ class C2PAProvenanceAdapter:
             {
                 "layer_id": str(layer["layer_id"]),
                 "blend_mode": str(layer["blend_mode"]),
-                "opacity": round(float(layer["opacity"]), 6),
+                "opacity": float(layer["opacity"]),
                 "mask_digest_sha256": str(layer["mask_digest_sha256"]),
             }
             for layer in alpha_layers
@@ -103,6 +103,7 @@ class C2PAProvenanceAdapter:
         isolate_quota: dict[str, Any],
         execution_mode: str,
         pool_metadata: dict[str, Any] | None = None,
+        idempotency_key: str | None = None,
     ) -> dict[str, Any]:
         alpha_layers = list(request_data.get("alpha_layers", []))
         asset_digest = str(request_data["asset_digest_sha256"])
@@ -112,7 +113,11 @@ class C2PAProvenanceAdapter:
         )
         manifest_core = {
             "c2pa_version": "2.1",
+            "local_manifest_version": 2,
             "tenant_id": tenant_id,
+            "idempotency_key": idempotency_key,
+            "request_digest_sha256": sha256_hex(canonical_json(request_data)),
+            "isolate_quota": isolate_quota,
             "schema_version": str(request_data["schema_version"]),
             "claim_generator": str(request_data["claim_generator"]),
             "asset_digest_sha256": asset_digest,
@@ -154,6 +159,7 @@ class C2PAProvenanceAdapter:
         *,
         tenant_id: str,
         request_data: dict[str, Any],
+        idempotency_key: str | None = None,
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
         """Execute C2PA signing + alpha layering with circuit breaker and offline fallback."""
         isolate_quota = self.check_isolate_quota(
@@ -169,6 +175,7 @@ class C2PAProvenanceAdapter:
                     request_data=request_data,
                     isolate_quota=isolate_quota,
                     execution_mode="local_manifest",
+                    idempotency_key=idempotency_key,
                 )
             try:
                 pool_output = self.pool_fn(deepcopy(request_data))
@@ -186,6 +193,7 @@ class C2PAProvenanceAdapter:
                 request_data=request_data,
                 isolate_quota=isolate_quota,
                 execution_mode="primary_pool",
+                idempotency_key=idempotency_key,
                 pool_metadata=pool_meta,
             )
 
@@ -195,6 +203,7 @@ class C2PAProvenanceAdapter:
                 request_data=request_data,
                 isolate_quota=isolate_quota,
                 execution_mode="offline_fallback",
+                idempotency_key=idempotency_key,
             )
 
         return self.circuit_breaker.execute_with_fallback(
@@ -208,7 +217,10 @@ class C2PAProvenanceAdapter:
         manifest_core = manifest.get("manifest_core")
         recorded_digest = str(manifest.get("manifest_digest_sha256", ""))
         recorded_sig = str(manifest.get("signature_hmac_sha256", ""))
-        if not isinstance(manifest_core, dict):
+        if (
+            not isinstance(manifest_core, dict)
+            or manifest_core.get("local_manifest_version") != 2
+        ):
             return {
                 "valid": False,
                 "digest_valid": False,
@@ -217,8 +229,12 @@ class C2PAProvenanceAdapter:
             }
         expected_digest = sha256_hex(canonical_json(manifest_core))
         expected_sig = hmac_sha256_hex(self._signing_secret, expected_digest)
-        digest_valid = hmac.compare_digest(recorded_digest, expected_digest)
-        signature_valid = hmac.compare_digest(recorded_sig, expected_sig)
+        digest_valid = hmac.compare_digest(
+            recorded_digest.encode(), expected_digest.encode()
+        )
+        signature_valid = hmac.compare_digest(
+            recorded_sig.encode(), expected_sig.encode()
+        )
         return {
             "valid": digest_valid and signature_valid,
             "digest_valid": digest_valid,

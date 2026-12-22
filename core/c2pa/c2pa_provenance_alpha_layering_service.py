@@ -10,6 +10,7 @@ from core.c2pa.c2pa_provenance_alpha_layering_schema import (
     C2PAProvenanceUpdateRequest,
 )
 from core.r17_platform.db import (
+    ConflictError,
     NotFoundError,
     R17Batch1Database,
     R17FeatureRepository,
@@ -108,17 +109,27 @@ class C2PAProvenanceService:
         request_data = validated.model_dump(mode="json")
         request_fingerprint = sha256_hex(canonical_json(request_data))
 
-        manifest_result, degraded_fallback, error_envelope = (
-            self.adapter.sign_and_layer(
-                tenant_id=tenant_id,
-                request_data=request_data,
-            )
+        quota = self.adapter.check_isolate_quota(
+            isolate_memory_mb=validated.isolate_memory_mb,
+            isolate_cpu_ms=validated.isolate_cpu_ms,
+            abi_version=validated.abi_version,
+        )
+        manifest_result = self.adapter._build_signed_manifest(
+            tenant_id=tenant_id,
+            request_data=request_data,
+            isolate_quota=quota,
+            execution_mode="local_manifest",
+            idempotency_key=idempotency_key,
         )
         stored_payload: dict[str, Any] = {
             **request_data,
             "manifest": manifest_result,
-            "degraded_fallback_used": degraded_fallback,
-            "error_envelope": error_envelope,
+            "degraded_fallback_used": False,
+            "error_envelope": None,
+            "isolate_callback_state": "reserved"
+            if self.adapter.pool_fn is not None
+            else "not_configured",
+            "isolate_execution_verified": False,
             "notes": None,
         }
         record, is_replay = self.repo.create_idempotent(
@@ -132,6 +143,28 @@ class C2PAProvenanceService:
             usage_units=1 + len(validated.alpha_layers),
             usage_unit_kind="c2pa_manifest_sign",
         )
+        if not is_replay and self.adapter.pool_fn is not None:
+            result, degraded, error = self.adapter.sign_and_layer(
+                tenant_id=tenant_id,
+                request_data=request_data,
+                idempotency_key=idempotency_key,
+            )
+            record = self.repo.update_optimistic(
+                tenant_id=tenant_id,
+                actor_id=actor_id,
+                resource_id=record.id,
+                expected_version=record.version,
+                new_status=record.status,
+                payload_updates={
+                    "manifest": result,
+                    "degraded_fallback_used": degraded,
+                    "error_envelope": error,
+                    "isolate_callback_state": "fallback"
+                    if degraded
+                    else "callback_returned",
+                },
+                event_type=CLOUD_EVENT_TYPE,
+            )
         self._emit_event(
             subject=record.id,
             tenant_id=tenant_id,
@@ -184,6 +217,24 @@ class C2PAProvenanceService:
         payload_updates: dict[str, Any] = {}
         if validated.notes is not None:
             payload_updates["notes"] = validated.notes
+        current = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if current is None:
+            raise NotFoundError(f"{FEATURE_ID} resource '{resource_id}' not found.")
+        if current.status in {"quarantined", "revoked"} and validated.status in {
+            "signed",
+            "verified",
+        }:
+            raise ConflictError(
+                "F08_INTEGRITY_CONFLICT",
+                "Quarantined or revoked manifests cannot be restored by status update.",
+            )
+        if (
+            validated.status == "verified"
+            and not self._verify_record_manifest(current)["valid"]
+        ):
+            raise ConflictError(
+                "F08_INTEGRITY_CONFLICT", "Local manifest integrity is not established."
+            )
         record = self.repo.update_optimistic(
             tenant_id=tenant_id,
             actor_id=actor_id,
@@ -226,6 +277,46 @@ class C2PAProvenanceService:
         )
         return self._serialize(record)
 
+    def _verify_record_manifest(self, record: StoredRecord) -> dict[str, Any]:
+        try:
+            payload = record.payload
+            manifest = payload["manifest"]
+            request = C2PAProvenanceCreateRequest.model_validate(
+                {k: payload[k] for k in C2PAProvenanceCreateRequest.model_fields}
+            ).model_dump(mode="json")
+            quota = self.adapter.check_isolate_quota(
+                isolate_memory_mb=request["isolate_memory_mb"],
+                isolate_cpu_ms=request["isolate_cpu_ms"],
+                abi_version=request["abi_version"],
+            )
+            expected = self.adapter._build_signed_manifest(
+                tenant_id=record.tenant_id,
+                request_data=request,
+                isolate_quota=quota,
+                execution_mode="local_manifest",
+                idempotency_key=record.idempotency_key,
+            )
+            signature = self.adapter.verify_manifest_signature(manifest)
+            binding = sha256_hex(
+                canonical_json(request)
+            ) == record.request_fingerprint and all(
+                manifest.get(k) == expected[k]
+                for k in (
+                    "manifest_core",
+                    "alpha_composite_digest_sha256",
+                    "isolate_quota",
+                    "c2pa_version",
+                    "c2pa_interoperability_verified",
+                )
+            )
+            return {
+                **signature,
+                "record_binding_valid": binding,
+                "valid": bool(signature["valid"] and binding),
+            }
+        except (ValueError, KeyError, TypeError, AttributeError):
+            return {"valid": False, "record_binding_valid": False}
+
     def verify(self, tenant_id: str, resource_id: str) -> dict[str, Any]:
         """Verify the stored audit chain and local manifest integrity."""
         self.limiter.consume(tenant_id)
@@ -237,11 +328,14 @@ class C2PAProvenanceService:
             resource_id=resource_id,
         )
         manifest = record.payload.get("manifest", {})
-        manifest_verification = self.adapter.verify_manifest_signature(manifest)
+        if not isinstance(manifest, dict):
+            manifest = {}
+        manifest_verification = self._verify_record_manifest(record)
+
         valid = bool(
             audit_chain.get("valid", False)
             and manifest_verification.get("valid", False)
-            and record.status != "revoked"
+            and record.status in {"signed", "verified"}
         )
         self._emit_event(
             subject=record.id,

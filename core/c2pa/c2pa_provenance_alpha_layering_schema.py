@@ -53,7 +53,15 @@ class C2PAProvenanceCreateRequest(BaseModel):
     isolate_memory_mb: int = Field(default=256, ge=16, le=2048)
     isolate_cpu_ms: int = Field(default=2000, ge=100, le=30000)
     abi_version: Literal["wasi-preview2", "v8-isolate-v1", "microvm-v1"] = "microvm-v1"
-    alpha_layers: list[AlphaLayerSpec] = Field(default_factory=list)
+    alpha_layers: list[AlphaLayerSpec] = Field(default_factory=list, max_length=64)
+
+    @field_validator("alpha_layers")
+    @classmethod
+    def _unique_layers(cls, value: list[AlphaLayerSpec]) -> list[AlphaLayerSpec]:
+        if len({layer.layer_id for layer in value}) != len(value):
+            raise ValueError("Layer IDs must be unique.")
+        return value
+
     webhook_url: str | None = None
 
     @field_validator("asset_digest_sha256")
