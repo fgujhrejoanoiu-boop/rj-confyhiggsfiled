@@ -59,7 +59,12 @@ class StripeUsageBillingService:
             "status": rec.status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": {
+                **rec.payload,
+                "entitlement_allowed": False,
+                "invoice_verified": False,
+                "usage_source": "caller_estimate",
+            },
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -91,8 +96,8 @@ class StripeUsageBillingService:
             status=evaluated["status"],
             payload=evaluated,
             event_type=EVENT_TYPE_F20,
-            usage_units=max(1, int(evaluated["total_metered_units"])),
-            usage_unit_kind="metered_units",
+            usage_units=1,
+            usage_unit_kind="billing_estimate",
         )
         if not is_replay:
             self.observability.record(
@@ -145,6 +150,14 @@ class StripeUsageBillingService:
             raise ConflictError(
                 "OWN14_INVOICE_RECEIPT_REQUIRED",
                 "Invoice status requires a verified billing provider receipt.",
+            )
+        current = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if current is None:
+            raise NotFoundError("Billing estimate not found.")
+        if req.status not in {current.status, "archived"}:
+            raise ConflictError(
+                "F20_ESTIMATE_IMMUTABLE",
+                "Create a new estimate instead of editing the calculated status.",
             )
         updates: dict[str, Any] = {}
         if req.billing_note is not None:

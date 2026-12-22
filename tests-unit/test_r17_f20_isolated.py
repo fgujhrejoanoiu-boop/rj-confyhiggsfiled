@@ -241,3 +241,132 @@ def test_f20_local_estimate_is_not_an_entitlement_or_stripe_submission():
     assert result["estimated_within_quota"] is True
     assert result["total_cents"] >= 0
     assert "stripe_ack" not in result
+
+
+def _signed_invoice(*, stamp=12345, customer="cus_fixture", amount=2900, mode=False):
+    import json
+    import hashlib
+    import hmac
+
+    secret = b"synthetic-webhook-secret-only-for-fixture"
+    event = {
+        "object": "event",
+        "id": "evt_fixture",
+        "type": "invoice.paid",
+        "livemode": mode,
+        "data": {
+            "object": {
+                "object": "invoice",
+                "id": "in_fixture",
+                "customer": customer,
+                "amount_paid": amount,
+                "currency": "usd",
+                "status": "paid",
+            }
+        },
+    }
+    raw = json.dumps(event, separators=(",", ":")).encode()
+    sig = hmac.new(secret, str(stamp).encode() + b"." + raw, hashlib.sha256).hexdigest()
+    return raw, f"t={stamp},v1={sig}", secret
+
+
+def test_f20_verified_invoice_inbox_persists_replay(tmp_path):
+    from sqlalchemy import create_engine, select, func
+    from concurrent.futures import ThreadPoolExecutor
+    from core.billing_metering.provider_receipts import (
+        ingest_invoice_receipt,
+        install_receipt_schema,
+        receipts,
+    )
+
+    url = f"sqlite:///{tmp_path / 'receipts.db'}"
+    engine = create_engine(url)
+    install_receipt_schema(engine)
+    raw, sig, secret = _signed_invoice()
+    kwargs = dict(
+        raw=raw,
+        signature=sig,
+        signing_secret=secret,
+        customer_to_tenant={"cus_fixture": "tenant-a"},
+        now=12345,
+    )
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(
+            pool.map(lambda _: ingest_invoice_receipt(engine, **kwargs), range(2))
+        )
+    assert sorted(replay for _, replay in results) == [False, True]
+    engine.dispose()
+    engine = create_engine(url)
+    assert ingest_invoice_receipt(engine, **kwargs)[1]
+    with engine.connect() as conn:
+        assert conn.scalar(select(func.count()).select_from(receipts)) == 1
+    changed, changesig, _ = _signed_invoice(amount=2901)
+    with pytest.raises(ValueError, match="Conflicting"):
+        ingest_invoice_receipt(
+            engine, **{**kwargs, "raw": changed, "signature": changesig}
+        )
+    with pytest.raises(ValueError, match="Conflicting"):
+        ingest_invoice_receipt(
+            engine, **{**kwargs, "customer_to_tenant": {"cus_fixture": "tenant-b"}}
+        )
+    engine.dispose()
+
+
+def test_f20_webhook_signature_and_scope_fail_closed(tmp_path):
+    from sqlalchemy import create_engine
+    from core.billing_metering.provider_receipts import (
+        ingest_invoice_receipt,
+        install_receipt_schema,
+    )
+
+    engine = create_engine(f"sqlite:///{tmp_path / 'invalid.db'}")
+    install_receipt_schema(engine)
+    raw, sig, secret = _signed_invoice()
+    kwargs = dict(
+        raw=raw,
+        signature=sig,
+        signing_secret=secret,
+        customer_to_tenant={"cus_fixture": "tenant-a"},
+        now=12345,
+    )
+    for patch in [
+        {"now": 12646},
+        {"now": 12044},
+        {"raw": raw + b" "},
+        {"signature": sig + ",t=12345"},
+        {"expected_live_mode": True},
+        {"expected_account": "acct_other"},
+    ]:
+        with pytest.raises(ValueError):
+            ingest_invoice_receipt(engine, **{**kwargs, **patch})
+    with pytest.raises(PermissionError):
+        ingest_invoice_receipt(engine, **{**kwargs, "customer_to_tenant": {}})
+    engine.dispose()
+
+
+def test_f20_estimate_integer_bounds_and_invoice_unverified():
+    from core.billing_metering import (
+        BillingMeteringCreateRequest,
+        StripeBillingMeteringAdapter,
+    )
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError):
+        BillingMeteringCreateRequest.model_validate(
+            {
+                **CREATE_PAYLOAD,
+                "usage_events": [{"dimension": "gpu_seconds", "units": 1.5}],
+            }
+        )
+    req = BillingMeteringCreateRequest.model_validate(
+        {
+            **CREATE_PAYLOAD,
+            "usage_events": [{"dimension": "gpu_seconds", "units": 3601}],
+        }
+    )
+    result, _, _ = StripeBillingMeteringAdapter(
+        signing_secret=TEST_SECRET.encode()
+    ).evaluate_billing_window(tenant_id="a", req=req)
+    assert result["total_cents"] == 2902
+    assert not result["invoice_verified"] and not result["entitlement_allowed"]
+    assert result["entitlement_check_ms"] is None

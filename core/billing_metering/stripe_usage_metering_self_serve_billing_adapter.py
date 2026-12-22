@@ -14,6 +14,7 @@ from core.billing_metering.stripe_usage_metering_self_serve_billing_schema impor
 from core.r17_platform.resilience import (
     TenantCircuitBreaker,
     canonical_json,
+    sha256_hex,
 )
 
 DIMENSIONS: tuple[str, ...] = ("gpu_seconds", "api_calls", "storage_gb")
@@ -159,14 +160,23 @@ class StripeBillingMeteringAdapter:
             "billing_period": req.billing_period,
             "stripe_customer_ref": req.stripe_customer_ref,
             "event_count": len(req.usage_events),
-            "entitlement_check_ms": entitlement_check_ms,
+            "entitlement_check_ms": None,
+            "local_estimate_ms": entitlement_check_ms,
+            "pricing_catalog_version": "illustrative-v1",
+            "usage_source": "caller_estimate",
+            "usage_event_digest": sha256_hex(
+                canonical_json([event.model_dump() for event in req.usage_events])
+            ),
+            "invoice_verified": False,
             "entitlement_allowed": False,
             "estimated_within_quota": aggregated["total_overage_units"] == 0,
             **aggregated,
         }
         billing_digest = hmac.new(
             self.signing_secret,
-            canonical_json(base_payload).encode("utf-8"),
+            canonical_json(
+                {"domain": "r17-f20-estimate-v2", "estimate": base_payload}
+            ).encode("utf-8"),
             hashlib.sha256,
         ).hexdigest()
         base_payload["billing_digest"] = billing_digest
