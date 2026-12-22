@@ -254,3 +254,64 @@ def test_f10_pool_selection_is_limited_to_the_computed_frontier(result_kind):
         second if result_kind == "eligible" else first
     )
     assert result["degraded_fallback_used"] is (result_kind != "eligible")
+
+
+@pytest.mark.parametrize("mode", ["block", "audit_only", "redact"])
+def test_f10_detected_prompt_secrets_never_retained_or_forwarded(tmp_path, mode):
+    from core.r17_platform.db import ConflictError
+
+    calls = []
+    secret = "sk-fixture-secret-0123456789"
+
+    def selector(data):
+        calls.append(data)
+        assert secret not in str(data)
+        assert "sanitized_prompt" not in data and "prompt_sha256" not in data
+        return {"selected_candidate": data["selected_candidate"]}
+
+    svc = build_f10_runtime(
+        db_path=tmp_path / "dlp.db",
+        env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET},
+        pool_fn=selector,
+    ).service
+    body = {**CREATE_PAYLOAD, "prompt_text": f"my token {secret}", "dlp_mode": mode}
+    result, replay = svc.create_or_replay("a", "actor", "one", body)
+    assert not replay
+    assert secret not in str(result)
+    assert "sanitized_prompt" not in result["payload"]
+    assert not result["payload"]["inference_execution_verified"]
+    stored = svc.repo.get_by_id(tenant_id="a", resource_id=result["id"])
+    assert secret not in str(stored.payload)
+    if mode == "redact":
+        assert result["status"] == "redacted" and len(calls) == 1
+        assert svc.create_or_replay("a", "actor", "one", body)[1]
+        assert len(calls) == 1
+        with pytest.raises(ConflictError):
+            svc.create_or_replay(
+                "a", "actor", "one", {**body, "prompt_text": "changed"}
+            )
+        assert len(calls) == 1
+    else:
+        assert result["status"] == "blocked" and not calls
+        with pytest.raises(ConflictError):
+            svc.update_optimistic(
+                "a",
+                "actor",
+                result["id"],
+                {"expected_version": 1, "status": "completed"},
+            )
+
+
+def test_f10_candidate_validation_rejects_duplicate_and_infinite():
+    from pydantic import ValidationError
+    from core.ai_router import AIRouterCreateRequest
+
+    candidate = CREATE_PAYLOAD["candidates"][0]
+    for candidates in (
+        [candidate, candidate],
+        [{**candidate, "cost_per_1k_tokens_usd": float("inf")}],
+    ):
+        with pytest.raises(ValidationError):
+            AIRouterCreateRequest.model_validate(
+                {**CREATE_PAYLOAD, "candidates": candidates}
+            )

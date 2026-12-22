@@ -6,6 +6,7 @@ from typing import Any, Callable
 
 from core.ai_router.r38_unified_ai_router_dlp_guardrails_adapter import (
     AIRouterDLPAdapter,
+    scan_prompt_dlp,
 )
 from core.ai_router.r38_unified_ai_router_dlp_guardrails_schema import (
     CLOUD_EVENT_TYPE,
@@ -16,6 +17,7 @@ from core.ai_router.r38_unified_ai_router_dlp_guardrails_schema import (
     AIRouterUpdateRequest,
 )
 from core.r17_platform.db import (
+    ConflictError,
     NotFoundError,
     R17Batch1Database,
     R17FeatureRepository,
@@ -55,6 +57,24 @@ class AIRouterDLPService:
         *,
         idempotent_replay: bool | None = None,
     ) -> dict[str, Any]:
+        # Never return historical raw prompt text or secret fingerprints.
+        payload = dict(record.payload)
+        payload.pop("sanitized_prompt", None)
+        payload["dlp_findings"] = [
+            {"rule": item.get("rule"), "length": item.get("length")}
+            for item in payload.get("dlp_findings", [])
+            if isinstance(item, dict)
+        ]
+        payload["inference_execution_verified"] = False
+        if isinstance(payload.get("error_envelope"), dict):
+            payload["error_envelope"] = {
+                **payload["error_envelope"],
+                "message": "Routing selector unavailable; local fallback used.",
+            }
+        if isinstance(payload.get("override_reason"), str):
+            payload["override_reason"] = scan_prompt_dlp(
+                payload["override_reason"], "redact"
+            ).redacted_text
         result: dict[str, Any] = {
             "id": record.id,
             "feature_id": FEATURE_ID,
@@ -63,7 +83,7 @@ class AIRouterDLPService:
             "idempotency_key": record.idempotency_key,
             "status": record.status,
             "version": record.version,
-            "payload": record.payload,
+            "payload": payload,
             "audit_checksum": record.audit_checksum,
             "deleted_at": record.deleted_at,
             "created_at": record.created_at,
@@ -117,6 +137,12 @@ class AIRouterDLPService:
         status, payload = self.adapter.route_and_scan(
             tenant_id=tenant_id,
             request=request,
+            invoke_pool=False,
+        )
+        payload["selector_state"] = (
+            "reserved"
+            if self.adapter.pool_fn and status != "blocked"
+            else "not_invoked"
         )
         record, is_replay = self.repo.create_idempotent(
             tenant_id=tenant_id,
@@ -129,6 +155,24 @@ class AIRouterDLPService:
             usage_units=1,
             usage_unit_kind="ai_route_decision",
         )
+        if not is_replay and payload["selector_state"] == "reserved":
+            status, decision = self.adapter.route_and_scan(
+                tenant_id=tenant_id, request=request
+            )
+            record = self.repo.update_optimistic(
+                tenant_id=tenant_id,
+                actor_id=actor_id,
+                resource_id=record.id,
+                expected_version=record.version,
+                new_status=status,
+                payload_updates={
+                    **decision,
+                    "selector_state": "fallback"
+                    if decision["degraded_fallback_used"]
+                    else "callback_returned",
+                },
+                event_type=CLOUD_EVENT_TYPE,
+            )
         self._emit_event(
             tenant_id=tenant_id,
             resource_id=record.id,
@@ -173,9 +217,20 @@ class AIRouterDLPService:
         """Update an AI routing trace with optimistic version locking."""
         self.limiter.consume(tenant_id)
         request = AIRouterUpdateRequest.model_validate(raw_payload)
+        current = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
+        if current is None:
+            raise NotFoundError()
+        if (
+            current.status == "blocked" or current.payload.get("dlp_blocked")
+        ) and request.status != "blocked":
+            raise ConflictError(
+                "F10_DLP_BLOCKED", "A blocked routing trace cannot be promoted."
+            )
         payload_updates: dict[str, Any] = {"updated_by": actor_id}
         if request.override_reason is not None:
-            payload_updates["override_reason"] = request.override_reason
+            payload_updates["override_reason"] = scan_prompt_dlp(
+                request.override_reason, "redact"
+            ).redacted_text
 
         record = self.repo.update_optimistic(
             tenant_id=tenant_id,

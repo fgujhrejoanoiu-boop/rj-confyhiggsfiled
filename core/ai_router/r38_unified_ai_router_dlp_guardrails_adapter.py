@@ -43,25 +43,14 @@ def scan_prompt_dlp(prompt_text: str, dlp_mode: str) -> DLPScanResult:
     for rule_name, pattern in _DLP_PATTERNS:
 
         def _replace(match: re.Match[str], _rule: str = rule_name) -> str:
-            raw_secret = match.group(0)
-            fp_prefix = sha256_hex(raw_secret)[:12]
-            findings.append(
-                {
-                    "rule": _rule,
-                    "sha256_prefix": fp_prefix,
-                    "length": len(raw_secret),
-                }
-            )
-            return f"[REDACTED:{_rule}:sha256:{fp_prefix}]"
+            findings.append({"rule": _rule, "length": len(match.group(0))})
+            return f"[REDACTED:{_rule}]"
 
         redacted_text = pattern.sub(_replace, redacted_text)
 
     has_findings = len(findings) > 0
-    blocked = dlp_mode == "block" and has_findings
-    if dlp_mode in ("redact", "block"):
-        sanitized_prompt = redacted_text
-    else:
-        sanitized_prompt = prompt_text
+    blocked = dlp_mode in {"block", "audit_only"} and has_findings
+    sanitized_prompt = redacted_text
 
     return DLPScanResult(
         findings=findings,
@@ -207,10 +196,18 @@ class AIRouterDLPAdapter:
         *,
         tenant_id: str,
         request: AIRouterCreateRequest,
+        invoke_pool: bool = True,
     ) -> tuple[str, dict[str, Any]]:
         """Run regex DLP scan, Pareto selection, and circuit-broken routing."""
         started = time.perf_counter()
         scan = scan_prompt_dlp(request.prompt_text, request.dlp_mode)
+        if any(
+            scan_prompt_dlp(c.model_id + " " + c.provider, "block").blocked
+            for c in request.candidates
+        ):
+            raise ValueError(
+                "Routing identifiers must not contain detected credentials or PII."
+            )
 
         if scan.blocked:
             overhead_ms = round((time.perf_counter() - started) * 1000.0, 3)
@@ -219,7 +216,9 @@ class AIRouterDLPAdapter:
                 "dlp_mode": request.dlp_mode,
                 "priority": request.priority,
                 "max_cost_per_1k_usd": request.max_cost_per_1k_usd,
-                "sanitized_prompt": scan.sanitized_prompt,
+                "prompt_retained": False,
+                "prompt_egress": False,
+                "inference_execution_verified": False,
                 "prompt_sha256": scan.prompt_sha256,
                 "dlp_findings": scan.findings,
                 "dlp_finding_count": len(scan.findings),
@@ -249,14 +248,13 @@ class AIRouterDLPAdapter:
             }
 
         pool_fn = self.pool_fn
-        if pool_fn is not None:
+        if pool_fn is not None and invoke_pool:
             sanitized_pool_input = {
                 "tenant_id": tenant_id,
                 "schema_version": request.schema_version,
                 "dlp_mode": request.dlp_mode,
                 "priority": request.priority,
-                "sanitized_prompt": scan.sanitized_prompt,
-                "prompt_sha256": scan.prompt_sha256,
+                "prompt_egress": False,
                 "selected_candidate": selected_dict,
                 "pareto_frontier": frontier_dicts,
             }
@@ -265,7 +263,7 @@ class AIRouterDLPAdapter:
                 pool_result = pool_fn(deepcopy(sanitized_pool_input))
                 if not isinstance(pool_result, dict):
                     raise RuntimeError("Routing pool returned an invalid response.")
-                proposed = pool_result.get("selected_candidate", selected_dict)
+                proposed = pool_result.get("selected_candidate")
                 canonical = next(
                     (
                         candidate
@@ -281,21 +279,23 @@ class AIRouterDLPAdapter:
                 return {
                     "selected_candidate": canonical,
                     "pareto_frontier": frontier_dicts,
-                    "routing_source": "live_pool",
+                    "routing_source": "configured_selector_callback",
                 }
 
             decision, degraded, error_envelope = self.breaker.execute_with_fallback(
                 tenant_id=tenant_id,
                 primary_fn=_primary_fn,
                 fallback_fn=_offline_fallback,
+                max_retries=1,
             )
         else:
-            decision, degraded, error_envelope = self.breaker.execute_with_fallback(
-                tenant_id=tenant_id,
-                primary_fn=_offline_fallback,
-                fallback_fn=_offline_fallback,
-            )
+            decision, degraded, error_envelope = _offline_fallback(), False, None
 
+        if error_envelope is not None:
+            error_envelope = {
+                **error_envelope,
+                "message": "Routing selector unavailable; local fallback used.",
+            }
         overhead_ms = round((time.perf_counter() - started) * 1000.0, 3)
         status = (
             "redacted"
@@ -307,7 +307,9 @@ class AIRouterDLPAdapter:
             "dlp_mode": request.dlp_mode,
             "priority": request.priority,
             "max_cost_per_1k_usd": request.max_cost_per_1k_usd,
-            "sanitized_prompt": scan.sanitized_prompt,
+            "prompt_retained": False,
+            "prompt_egress": False,
+            "inference_execution_verified": False,
             "prompt_sha256": scan.prompt_sha256,
             "dlp_findings": scan.findings,
             "dlp_finding_count": len(scan.findings),
