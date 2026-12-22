@@ -72,12 +72,13 @@ class SimplifiedParameterFormAppsService:
         self.limiter.consume(tenant_id)
         req = SimplifiedFormAppCreateRequest.model_validate(raw_payload)
         fingerprint = sha256_hex(canonical_json(req.model_dump()))
-        compiled, degraded, fallback_err = self.adapter.compile_form_app(
-            tenant_id=tenant_id, req=req
+        # Reserve the canonical local form before invoking any delivery callback.
+        compiled = self.adapter._build_schema_offline(req)
+        compiled["delivery_state"] = (
+            "reserved" if self.adapter._pool_fn is not None else "not_configured"
         )
-        compiled["degraded_fallback_used"] = degraded
-        if degraded and fallback_err is not None:
-            compiled["fallback_envelope"] = fallback_err
+        compiled["webhook_delivery_verified"] = False
+        compiled["degraded_fallback_used"] = False
 
         rec, is_replay = self.repo.create_idempotent(
             tenant_id=tenant_id,
@@ -91,6 +92,27 @@ class SimplifiedParameterFormAppsService:
             usage_unit_kind="form_app_fields",
         )
         if not is_replay:
+            if self.adapter._pool_fn is not None:
+                result, degraded, error = self.adapter.compile_form_app(
+                    tenant_id=tenant_id, req=req
+                )
+                metadata = {k: v for k, v in result.items() if k not in compiled}
+                rec = self.repo.update_optimistic(
+                    tenant_id=tenant_id,
+                    actor_id=actor_id,
+                    resource_id=rec.id,
+                    expected_version=rec.version,
+                    new_status=rec.status,
+                    payload_updates={
+                        "delivery_state": "fallback"
+                        if degraded
+                        else "callback_returned",
+                        "degraded_fallback_used": degraded,
+                        "fallback_envelope": error,
+                        "delivery_metadata": metadata,
+                    },
+                    event_type=EVENT_TYPE_F07,
+                )
             self.observability.record(
                 CloudEventEnvelope.build(
                     event_type=EVENT_TYPE_F07,
@@ -165,14 +187,22 @@ class SimplifiedParameterFormAppsService:
         rec = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
         if rec is None:
             raise NotFoundError(f"Form app '{resource_id}' not found.")
+        chain = self.repo.verify_audit_chain(
+            tenant_id=tenant_id, resource_id=resource_id
+        )
+        schema = rec.payload.get("form_schema")
+        schema_valid = isinstance(schema, dict) and (
+            sha256_hex(canonical_json(schema)) == rec.payload.get("form_schema_digest")
+        )
         return {
+            **chain,
             "id": rec.id,
             "feature_id": "R17-F07",
             "status": rec.status,
             "form_schema_digest": rec.payload.get("form_schema_digest"),
-            **self.repo.verify_audit_chain(
-                tenant_id=tenant_id, resource_id=resource_id
-            ),
+            "schema_digest_valid": schema_valid,
+            "valid": bool(chain.get("valid") and schema_valid),
+            "webhook_delivery_verified": False,
         }
 
     def healthz(self, *, tenant_id: str = "system") -> dict[str, Any]:

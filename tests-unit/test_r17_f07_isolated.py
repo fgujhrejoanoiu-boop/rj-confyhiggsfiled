@@ -289,3 +289,59 @@ def test_f07_delivery_cannot_replace_compiled_schema(returns_conflict):
     assert degraded is returns_conflict
     if not degraded:
         assert result["delivery_job"] == "local-fixture"
+
+
+def test_f07_delivery_reserved_before_callback_and_replay(tmp_path):
+    from core.r17_platform.db import ConflictError
+
+    calls = []
+
+    def callback(plan):
+        calls.append(plan)
+        records = runtime.service.repo.list_for_tenant(tenant_id="tenant-a")
+        assert len(records) == 1
+        assert records[0].payload["delivery_state"] == "reserved"
+        return {"job": "fixture", "webhook_delivery_verified": True}
+
+    runtime = build_f07_runtime(
+        db_path=tmp_path / "reservation.db",
+        env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET},
+        pool_fn=callback,
+    )
+    args = dict(
+        tenant_id="tenant-a",
+        actor_id="a",
+        idempotency_key="one",
+        raw_payload=CREATE_PAYLOAD,
+    )
+    first, replay = runtime.service.create_or_replay(**args)
+    assert not replay and first["version"] == 2
+    assert first["payload"]["delivery_state"] == "callback_returned"
+    assert first["payload"]["webhook_delivery_verified"] is False
+    assert runtime.service.create_or_replay(**args)[1]
+    with pytest.raises(ConflictError):
+        runtime.service.create_or_replay(
+            **{**args, "raw_payload": {**CREATE_PAYLOAD, "app_name": "wrong"}}
+        )
+    assert len(calls) == 1
+
+
+def test_f07_verify_detects_modified_compiled_schema(tmp_path):
+    runtime = build_f07_runtime(
+        db_path=tmp_path / "tamper.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    )
+    svc = runtime.service
+    first, _ = svc.create_or_replay(
+        tenant_id="a", actor_id="a", idempotency_key="one", raw_payload=CREATE_PAYLOAD
+    )
+    assert svc.verify(tenant_id="a", resource_id=first["id"])["valid"]
+    svc.repo.update_optimistic(
+        tenant_id="a",
+        actor_id="a",
+        resource_id=first["id"],
+        expected_version=1,
+        new_status="published",
+        payload_updates={"form_schema": {"type": "object"}},
+        event_type="test",
+    )
+    assert not svc.verify(tenant_id="a", resource_id=first["id"])["valid"]
