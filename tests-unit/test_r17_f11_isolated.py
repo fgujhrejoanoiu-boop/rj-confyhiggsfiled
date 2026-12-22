@@ -241,7 +241,7 @@ def test_f11_preserves_metering_data_and_reports_delivery_state(collector_mode):
         telemetry["retained_trace_ids"].clear()
         if collector_mode == "unavailable":
             raise TimeoutError
-        return {"accepted": True}
+        return {"accepted": True, "telemetry_digest": telemetry["telemetry_digest"]}
 
     adapter = TelemetryMeteringHookAdapter(
         signing_secret=TEST_SECRET.encode(),
@@ -260,3 +260,113 @@ def test_f11_preserves_metering_data_and_reports_delivery_state(collector_mode):
         }[collector_mode]
     )
     assert ("collector_ack" in result) is (collector_mode == "ack")
+
+
+def test_f11_trace_tail_sampling_retains_all_related_spans_and_exact_cost():
+    from core.telemetry.r07_telemetry_error_usage_metering_hook_schema import (
+        TelemetrySpanInput,
+    )
+    from core.telemetry.r07_telemetry_error_usage_metering_hook_adapter import (
+        adaptive_head_tail_sample,
+    )
+
+    spans = [
+        TelemetrySpanInput(trace_id="error", latency_ms=1, cost_usd=0.1),
+        TelemetrySpanInput(trace_id="error", latency_ms=1, is_error=True, cost_usd=0.2),
+        TelemetrySpanInput(trace_id="cost", latency_ms=1, cost_usd=0.6),
+        TelemetrySpanInput(trace_id="cost", latency_ms=1, cost_usd=0.5),
+        TelemetrySpanInput(trace_id="ordinary", latency_ms=1, cost_usd=0.1),
+    ]
+    result = adaptive_head_tail_sample(
+        spans=spans,
+        head_sample_rate=0,
+        latency_threshold_ms=100,
+        cost_anomaly_threshold_usd=1,
+    )
+    assert len(result["retained_spans"]) == 4
+    assert result["retained_trace_ids"] == ["cost", "error"]
+    assert result["total_cost_exact_usd"] == "1.5"
+    assert result["cost_anomaly_count"] == 1
+
+
+def test_f11_reserves_and_binds_metering_before_collector(tmp_path):
+    from core.r17_platform.db import ConflictError
+
+    calls = []
+
+    def collector(envelope):
+        calls.append(envelope)
+        reserved = svc.repo.list_for_tenant(tenant_id="a")
+        assert (
+            len(reserved) == 1 and reserved[0].payload["collector_state"] == "reserved"
+        )
+        return {
+            "accepted": True,
+            "telemetry_digest": envelope["telemetry"]["telemetry_digest"],
+        }
+
+    svc = build_f11_runtime(
+        db_path=tmp_path / "reserve.db",
+        env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET},
+        pool_fn=collector,
+    ).service
+    args = dict(
+        tenant_id="a",
+        actor_id="actor",
+        idempotency_key="one",
+        raw_payload=CREATE_PAYLOAD,
+    )
+    result, replay = svc.create_or_replay(**args)
+    assert not replay and result["version"] == 2
+    assert result["payload"]["collector_state"] == "callback_acknowledged"
+    assert not result["payload"]["collector_delivery_verified"]
+    assert svc.create_or_replay(**args)[1] and len(calls) == 1
+    with pytest.raises(ConflictError):
+        svc.create_or_replay(
+            **{**args, "raw_payload": {**CREATE_PAYLOAD, "service_name": "changed"}}
+        )
+    assert len(calls) == 1
+    assert svc.verify(tenant_id="a", resource_id=result["id"])["valid"]
+    with pytest.raises(ConflictError):
+        svc.update_optimistic(
+            tenant_id="a",
+            actor_id="actor",
+            resource_id=result["id"],
+            raw_payload={"expected_version": 2, "status": "healthy"},
+        )
+    svc.repo.update_optimistic(
+        tenant_id="a",
+        actor_id="actor",
+        resource_id=result["id"],
+        expected_version=2,
+        new_status="slo_breach",
+        payload_updates={"total_cost_usd": 0},
+        event_type="test",
+    )
+    assert not svc.verify(tenant_id="a", resource_id=result["id"])[
+        "signed_window_valid"
+    ]
+
+
+def test_f11_mismatched_ack_is_not_retried_or_claimed_delivered(tmp_path):
+    calls = []
+
+    def collector(envelope):
+        calls.append(envelope)
+        return {"accepted": True, "telemetry_digest": "wrong"}
+
+    svc = build_f11_runtime(
+        db_path=tmp_path / "bad-ack.db",
+        env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET},
+        pool_fn=collector,
+    ).service
+    result, _ = svc.create_or_replay(
+        tenant_id="a",
+        actor_id="actor",
+        idempotency_key="one",
+        raw_payload=CREATE_PAYLOAD,
+    )
+    assert len(calls) == 1
+    assert result["payload"]["collector_state"] == "unconfirmed"
+    assert result["payload"]["collector_ack"] is None
+    assert svc.verify(tenant_id="a", resource_id=result["id"])["signed_window_valid"]

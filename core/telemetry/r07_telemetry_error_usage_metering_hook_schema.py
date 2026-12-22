@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class TelemetrySpanInput(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     trace_id: str = Field(min_length=1, max_length=128)
     latency_ms: float = Field(ge=0.0, le=3_600_000.0)
@@ -17,7 +17,7 @@ class TelemetrySpanInput(BaseModel):
 
 
 class TelemetryMeteringCreateRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     service_name: str = Field(min_length=1, max_length=128)
     window_seconds: int = Field(default=300, ge=10, le=86_400)
@@ -30,7 +30,7 @@ class TelemetryMeteringCreateRequest(BaseModel):
 
 
 class TelemetryMeteringUpdateRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     expected_version: int = Field(ge=1)
     status: Literal["healthy", "slo_breach", "acknowledged", "archived"]
