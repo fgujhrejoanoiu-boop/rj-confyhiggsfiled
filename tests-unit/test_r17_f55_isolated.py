@@ -217,3 +217,65 @@ async def test_f55_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_f55_no_legacy_pool_and_preset_resigned(tmp_path):
+    calls = []
+    runtime = build_f55_runtime(
+        db_path=tmp_path / "plan.db",
+        env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET},
+        pool_fn=lambda p: calls.append(p),
+    )
+    svc = runtime.service
+    plan, _ = svc.create_or_replay(
+        tenant_id="a",
+        actor_id="actor",
+        idempotency_key="plan",
+        raw_payload=CREATE_PAYLOAD,
+    )
+    assert not calls
+    assert svc.adapter.verify_plan(plan["payload"], "a")
+    changed = svc.update(
+        tenant_id="a",
+        actor_id="actor",
+        resource_id=plan["id"],
+        raw_payload={"expected_version": 1, "ic_light_preset": "golden_hour"},
+    )
+    assert (
+        changed["payload"]["shoot_signature_hmac"]
+        != plan["payload"]["shoot_signature_hmac"]
+    )
+    assert svc.adapter.verify_plan(changed["payload"], "a") and not calls
+    assert not svc.adapter.verify_plan(changed["payload"], "b")
+
+
+def test_f55_legacy_claim_can_archive_not_promote(tmp_path):
+    svc = build_f55_runtime(
+        db_path=tmp_path / "legacy.db", env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
+    ).service
+    rec, _ = svc.repo.create_idempotent(
+        tenant_id="a",
+        actor_id="actor",
+        idempotency_key="legacy",
+        request_fingerprint="legacy",
+        status="ready",
+        payload={
+            "status": "ready",
+            "shoot_signature_hmac": "fake",
+            "render_pool_ack": "fake",
+        },
+        event_type="fixture",
+    )
+    old = svc.get(tenant_id="a", resource_id=rec.id)
+    assert old["status"] == "legacy_unverified"
+    assert (
+        "shoot_signature_hmac" not in old["payload"]
+        and "render_pool_ack" not in old["payload"]
+    )
+    result = svc.update(
+        tenant_id="a",
+        actor_id="actor",
+        resource_id=rec.id,
+        raw_payload={"expected_version": 1, "status": "archived"},
+    )
+    assert result["status"] == "archived"

@@ -14,6 +14,7 @@ from core.multiview_product_shoot.multi_view_product_shoot_consistency_schema im
 )
 from core.r17_platform.db import (
     NotFoundError,
+    ConflictError,
     R17Batch1Database,
     R17FeatureRepository,
     StoredRecord,
@@ -52,13 +53,21 @@ class MultiviewProductShootService:
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
         payload = dict(rec.payload)
+        status = rec.status
         payload["production_verified"] = False
+        payload.pop("render_pool_ack", None)
+        if not self.adapter.verify_plan(payload, rec.tenant_id):
+            payload.pop("shoot_signature_hmac", None)
+            payload["evidence_scope"] = "legacy_unverified"
+            if status not in ("archived", "deleted"):
+                status = "legacy_unverified"
+                payload["status"] = status
         return {
             "id": rec.id,
             "feature_id": "R17-F55",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
             "payload": payload,
@@ -94,7 +103,7 @@ class MultiviewProductShootService:
             payload=evaluated,
             event_type=EVENT_TYPE_F55,
             usage_units=1,
-            usage_unit_kind="sku_multiview_shots",
+            usage_unit_kind="sku_multiview_plans",
         )
         if not is_replay:
             self.observability.record(
@@ -140,11 +149,42 @@ class MultiviewProductShootService:
         existing = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
         if existing is None:
             raise NotFoundError(f"Multi-view product-shoot '{resource_id}' not found.")
-        updated_payload = dict(existing.payload)
-        if req.ic_light_preset is not None:
-            updated_payload["ic_light_preset"] = req.ic_light_preset
-        if req.metadata is not None:
-            updated_payload["metadata"] = dict(req.metadata)
+        if (
+            existing.status != "archived"
+            and not self.adapter.verify_plan(existing.payload, tenant_id)
+            and req.status == "archived"
+            and req.ic_light_preset is None
+            and req.metadata is None
+        ):
+            rec = self.repo.update_optimistic(
+                tenant_id=tenant_id,
+                actor_id=actor_id,
+                resource_id=resource_id,
+                expected_version=req.expected_version,
+                new_status="archived",
+                payload_updates={"status": "archived"},
+                event_type=EVENT_TYPE_F55,
+            )
+            return self._serialize(rec)
+        if existing.status == "archived" or not self.adapter.verify_plan(
+            existing.payload, tenant_id
+        ):
+            raise ConflictError(
+                "OWN12_UNVERIFIED_PLAN", "Archive or recreate the unverified plan."
+            )
+        old = existing.payload
+        request = MultiviewProductShootCreateRequest(
+            sku_id=old["sku_id"],
+            brand_vault_id=old["brand_vault_id"],
+            camera_views=old["camera_views"],
+            inpaint_mask_lock=old["inpaint_mask_lock"],
+            logo_ocr_target=old["logo_ocr_target"],
+            ic_light_preset=req.ic_light_preset or old["ic_light_preset"],
+            metadata=req.metadata
+            if req.metadata is not None
+            else old.get("metadata", {}),
+        )
+        updated_payload, _, _ = self.adapter.evaluate(tenant_id=tenant_id, req=request)
         new_status = req.status or existing.status
         updated_payload["status"] = new_status
         rec = self.repo.update_optimistic(

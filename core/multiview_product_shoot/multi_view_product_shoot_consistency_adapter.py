@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+import hmac
 from typing import Any
 
 from core.multiview_product_shoot.multi_view_product_shoot_consistency_schema import (
@@ -25,8 +26,7 @@ class MultiviewProductShootAdapter:
         circuit_breaker: TenantCircuitBreaker | None = None,
     ) -> None:
         self._signing_secret = signing_secret
-        self._pool_fn = pool_fn
-        self._cb = circuit_breaker or TenantCircuitBreaker()
+        # No unmanaged provider dispatch from a proposal.
 
     def evaluate(
         self,
@@ -69,6 +69,8 @@ class MultiviewProductShootAdapter:
 
         base_payload: dict[str, Any] = {
             "status": "planned",
+            "evidence_scope": "local_plan",
+            "production_verified": False,
             "sku_id": req.sku_id,
             "brand_vault_id": req.brand_vault_id,
             "camera_views": views,
@@ -82,17 +84,39 @@ class MultiviewProductShootAdapter:
             "metadata": dict(req.metadata),
         }
 
-        def _primary() -> dict[str, Any]:
-            result = dict(base_payload)
-            if self._pool_fn is not None:
-                result["render_pool_ack"] = self._pool_fn(manifest)
-            return result
+        return base_payload, False, None
 
-        def _fallback() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["status"] = "degraded"
-            return result
-
-        return self._cb.execute_with_fallback(
-            tenant_id=tenant_id, primary_fn=_primary, fallback_fn=_fallback
-        )
+    def verify_plan(self, payload: dict[str, Any], tenant_id: str) -> bool:
+        try:
+            if payload.get("evidence_scope") != "local_plan":
+                return False
+            lock = {
+                key: payload[key]
+                for key in (
+                    "sku_id",
+                    "brand_vault_id",
+                    "camera_views",
+                    "inpaint_mask_lock",
+                )
+            }
+            lock["tenant_id"] = tenant_id
+            if sha256_hex(canonical_json(lock)) != payload["sku_lock_sha256"]:
+                return False
+            manifest = {
+                **lock,
+                **{
+                    key: payload[key]
+                    for key in ("ic_light_preset", "logo_ocr_target", "sku_lock_sha256")
+                },
+            }
+            signature = payload["shoot_signature_hmac"]
+            return (
+                isinstance(signature, str)
+                and signature.isascii()
+                and hmac.compare_digest(
+                    signature,
+                    hmac_sha256_hex(self._signing_secret, canonical_json(manifest)),
+                )
+            )
+        except (KeyError, TypeError, ValueError):
+            return False
