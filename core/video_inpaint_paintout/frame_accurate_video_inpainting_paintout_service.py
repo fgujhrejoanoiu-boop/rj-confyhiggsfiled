@@ -6,6 +6,7 @@ from typing import Any, Callable
 
 from core.r17_platform.db import (
     NotFoundError,
+    ConflictError,
     R17Batch1Database,
     R17FeatureRepository,
     StoredRecord,
@@ -53,12 +54,24 @@ class VideoInpaintPaintoutService:
         payload["production_verified"] = False
         payload.pop("mask_drift_px", None)
         payload.pop("meets_15s_kpi", None)
+        payload.pop("frame_attestation_hmac", None)
+        payload.pop("mask_track_sha256", None)
+        payload.pop("bidirectional_tracking", None)
+        payload["mask_tracking_verified"] = False
+        payload.pop("fallback_mode", None)
+        status = rec.status
+        if not self.adapter.verify_plan(payload, rec.tenant_id):
+            payload.pop("plan_signature", None)
+            payload["evidence_scope"] = "legacy_unverified"
+            if status != "deleted":
+                status = "legacy_unverified"
+                payload["status"] = status
         return {
             "id": rec.id,
             "feature_id": "R17-F56",
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
             "payload": payload,
@@ -93,8 +106,8 @@ class VideoInpaintPaintoutService:
             status=evaluated["status"],
             payload=evaluated,
             event_type=EVENT_TYPE_F56,
-            usage_units=int(evaluated["total_frames"]),
-            usage_unit_kind="inpaint_video_frames",
+            usage_units=1,
+            usage_unit_kind="inpaint_video_plans",
         )
         if not is_replay:
             self.observability.record(
@@ -140,16 +153,27 @@ class VideoInpaintPaintoutService:
         current = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
         if current is None:
             raise NotFoundError(f"Video inpaint job '{resource_id}' not found.")
-        new_payload = dict(current.payload)
-        if req.mask_track_mode is not None:
-            new_payload["mask_track_mode"] = req.mask_track_mode
-            new_payload["bidirectional_tracking"] = (
-                req.mask_track_mode == "bidirectional_sam2"
+        if current.status != "planned" or not self.adapter.verify_plan(
+            current.payload, tenant_id
+        ):
+            raise ConflictError(
+                "OWN12_UNVERIFIED_PLAN", "Recreate the unverified video plan."
             )
-        if req.metadata is not None:
-            new_payload["metadata"] = dict(req.metadata)
-        new_status = current.status
-        new_payload["status"] = new_status
+        old = current.payload
+        request = VideoInpaintPaintoutCreateRequest(
+            clip_id=old["clip_id"],
+            resolution=old["resolution"],
+            duration_sec=old["duration_sec"],
+            fps=old["fps"],
+            keyframe_indices=old["keyframe_indices"],
+            inpaint_target=old["inpaint_target"],
+            mask_track_mode=req.mask_track_mode or old["mask_track_mode"],
+            metadata=req.metadata
+            if req.metadata is not None
+            else old.get("metadata", {}),
+        )
+        new_payload, _, _ = self.adapter.evaluate(tenant_id=tenant_id, req=request)
+        new_status = "planned"
         updated = self.repo.update_optimistic(
             tenant_id=tenant_id,
             actor_id=actor_id,

@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from typing import Any, Callable
+import hmac
 
 from core.r17_platform.resilience import (
-    TenantCircuitBreaker,
     canonical_json,
     hmac_sha256_hex,
     sha256_hex,
@@ -29,8 +29,7 @@ class VideoInpaintPaintoutAdapter:
         pool_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
     ) -> None:
         self._signing_secret = signing_secret
-        self._pool_fn = pool_fn
-        self.breaker = TenantCircuitBreaker(failure_threshold=5, open_window_sec=30.0)
+        # Preview does not dispatch uncontrolled rendering.
 
     def evaluate(
         self, *, tenant_id: str, req: VideoInpaintPaintoutCreateRequest
@@ -45,27 +44,20 @@ class VideoInpaintPaintoutAdapter:
             3,
         )
 
-        mask_track_sha256 = sha256_hex(
-            canonical_json(
-                {
-                    "tenant_id": tenant_id,
-                    "clip_id": req.clip_id,
-                    "keyframes": sorted_kf,
-                    "mask_track_mode": req.mask_track_mode,
-                    "inpaint_target": req.inpaint_target,
-                }
-            )
-        )
-        frame_attestation_hmac = hmac_sha256_hex(
-            self._signing_secret,
-            canonical_json(
-                {
-                    "tenant_id": tenant_id,
-                    "clip_id": req.clip_id,
-                    "mask_track_sha256": mask_track_sha256,
-                    "total_frames": total_frames,
-                }
-            ),
+        manifest = {
+            "tenant_id": tenant_id,
+            "clip_id": req.clip_id,
+            "resolution": req.resolution,
+            "duration_sec": req.duration_sec,
+            "fps": req.fps,
+            "total_frames": total_frames,
+            "mask_track_mode": req.mask_track_mode,
+            "inpaint_target": req.inpaint_target,
+            "keyframe_indices": sorted_kf,
+        }
+        plan_digest = sha256_hex(canonical_json(manifest))
+        plan_signature = hmac_sha256_hex(
+            self._signing_secret, f"r17-f56-plan-v1:{plan_digest}"
         )
 
         base_result: dict[str, Any] = {
@@ -75,31 +67,48 @@ class VideoInpaintPaintoutAdapter:
             "fps": req.fps,
             "total_frames": total_frames,
             "mask_track_mode": req.mask_track_mode,
-            "bidirectional_tracking": bidirectional,
+            "bidirectional_tracking_requested": bidirectional,
+            "mask_tracking_verified": False,
             "inpaint_target": req.inpaint_target,
             "keyframe_indices": sorted_kf,
             "estimated_render_sec": estimated_render_sec,
-            "mask_track_sha256": mask_track_sha256,
-            "frame_attestation_hmac": frame_attestation_hmac,
+            "plan_digest": plan_digest,
+            "plan_signature": plan_signature,
+            "evidence_scope": "local_plan",
+            "estimate_basis": "configuration_heuristic",
             "status": "planned",
             "metadata": dict(req.metadata),
         }
 
-        def _primary() -> dict[str, Any]:
-            if self._pool_fn is not None:
-                extra = self._pool_fn(dict(base_result))
-                if isinstance(extra, dict):
-                    merged = dict(base_result)
-                    merged.update(extra)
-                    return merged
-            return dict(base_result)
+        return base_result, False, None
 
-        def _fallback() -> dict[str, Any]:
-            degraded_payload = dict(base_result)
-            degraded_payload["status"] = "degraded"
-            degraded_payload["fallback_mode"] = "cpu_keyframe_mask_hold"
-            return degraded_payload
-
-        return self.breaker.execute_with_fallback(
-            tenant_id=tenant_id, primary_fn=_primary, fallback_fn=_fallback
-        )
+    def verify_plan(self, payload: dict[str, Any], tenant_id: str) -> bool:
+        try:
+            if payload.get("evidence_scope") != "local_plan":
+                return False
+            manifest = {
+                key: payload[key]
+                for key in (
+                    "clip_id",
+                    "resolution",
+                    "duration_sec",
+                    "fps",
+                    "total_frames",
+                    "mask_track_mode",
+                    "inpaint_target",
+                    "keyframe_indices",
+                )
+            }
+            manifest["tenant_id"] = tenant_id
+            pin = sha256_hex(canonical_json(manifest))
+            sig = payload["plan_signature"]
+            return (
+                payload["plan_digest"] == pin
+                and isinstance(sig, str)
+                and sig.isascii()
+                and hmac.compare_digest(
+                    sig, hmac_sha256_hex(self._signing_secret, f"r17-f56-plan-v1:{pin}")
+                )
+            )
+        except (KeyError, ValueError, TypeError):
+            return False

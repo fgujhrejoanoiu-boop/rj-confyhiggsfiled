@@ -221,3 +221,29 @@ async def test_f56_rate_limit_429_and_signed_session(tmp_path) -> None:
         )
         assert second.status == 429
         assert second.headers.get("Cache-Control") == "no-store"
+
+
+def test_f56_preview_no_dispatch_and_mode_resigned(tmp_path):
+    calls = []
+    svc = build_f56_runtime(
+        db_path=tmp_path / "plan.db",
+        env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET},
+        pool_fn=lambda p: calls.append(p),
+    ).service
+    plan, _ = svc.create_or_replay(
+        tenant_id="a",
+        actor_id="actor",
+        idempotency_key="plan",
+        raw_payload=CREATE_PAYLOAD,
+    )
+    assert svc.adapter.verify_plan(plan["payload"], "a")
+    assert not calls and "frame_attestation_hmac" not in plan["payload"]
+    changed = svc.update(
+        tenant_id="a",
+        actor_id="actor",
+        resource_id=plan["id"],
+        raw_payload={"expected_version": 1, "mask_track_mode": "forward_sam2"},
+    )
+    assert svc.adapter.verify_plan(changed["payload"], "a")
+    assert changed["payload"]["plan_signature"] != plan["payload"]["plan_signature"]
+    assert not calls
