@@ -1,0 +1,9 @@
+# F60: scoped local hybrid index (partial implementation)
+
+The existing HTTP endpoint remains a caller-pair preview. It does not claim to retrieve indexed studio assets. The opt-in server-side `WorkspaceIndex` implements actual local SQLite persistence and deterministic hybrid search (70% positive cosine + 30% query-token overlap), separated by tenant, workspace, embedding-model identity and dimension. Stable ties use asset ID. Ingestion takes strictly increasing revisions, unchanged replays are allowed, conflicting/stale writes fail, and each local namespace is capped at 10,000 assets. Query results contain only IDs, kinds, revisions and scores, not vectors or tags.
+
+The caller must derive Scope and install an authoritative R22-equivalent policy; index/search/read are separate actions, permission is checked before access and again before release. No unsigned client-provided tenant/workspace or embedding-model authority is assumed. Local SQLite is not encrypted; a trusted operator must control file permissions, retention/erasure and lifecycle. ACL changes need an authoritative policy; callbacks do not implement R22 or distributed atomic revocation. Embedding generation, provenance, R24 ANN, async R38 tagging, live assets, real recall/latency at 100k runs, and hosted/browser acceptance remain unverified. Do not expose directly as a public endpoint.
+
+Run: `PYTHONPATH=. python -m pytest -q -o asyncio_default_fixture_loop_scope=function tests-unit/test_r17_f60_isolated.py tests-unit/test_r17_f60_workspace_index.py`.
+
+Fixture: five synthetic model/LoRA/output rows across two tenants and two workspaces. On reopen, scores 1.0, 0.7, 0.3 produce the expected order, hidden workspace/tenant records and other embedding model excluded; permission revocation removes previously visible row, kind/top-k filter, stale/conflicting revision and invalid vector checks. This is actual local retrieval, not a CLIP encoder or production latency test.
