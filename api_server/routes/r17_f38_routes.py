@@ -11,9 +11,11 @@ from aiohttp import web
 
 from api_server.routes.r17_common import register_feature_crud_routes
 from core.auth.r17_auth_guard import (
+    AuthError,
     R17AuthGuard,
     R17AuthStore,
     load_validated_signing_secret,
+    auth_error_response,
 )
 from core.web_app_shell.standalone_web_application_service import (
     StandaloneWebAppService,
@@ -61,6 +63,33 @@ def build_f38_runtime(
 
 def register_r17_f38_routes(app: web.Application, runtime: R17F38Runtime) -> None:
     """Register isolated REST + SSE routes, slug alias, and mounted console for R17-F38."""
+
+    async def bootstrap(request: web.Request) -> web.Response:
+        try:
+            principal = runtime.auth_guard.authenticate_request(
+                request, required_roles=("viewer", "operator", "admin")
+            )
+        except AuthError as err:
+            return auth_error_response(err)
+        # Only identity already verified by the existing guard. No provisioning,
+        # entitlement inference, credentials, or sibling service claims.
+        return web.json_response(
+            {
+                "tenant_id": principal.tenant_id,
+                "actor_id": principal.actor_id,
+                "roles": sorted(principal.roles),
+                "mode": "local_console",
+                "available_routes": ["/console/r17/f38"],
+                "session_provisioned": False,
+                "entitlements_verified": False,
+            },
+            headers={
+                "Cache-Control": "no-store",
+                "Vary": "Authorization, X-API-Key, Cookie",
+            },
+        )
+
+    app.router.add_get("/api/v2/r17/web-app-shell/session/bootstrap", bootstrap)
     register_feature_crud_routes(
         app,
         auth_guard=runtime.auth_guard,

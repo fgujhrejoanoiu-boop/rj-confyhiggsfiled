@@ -55,6 +55,21 @@ async def test_f38_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
     create_body = dict(CREATE_PAYLOAD)
 
     async with TestClient(TestServer(app)) as client:
+        bootstrap = SHORT_PREFIX + "/session/bootstrap"
+        assert (await client.get(bootstrap)).status == 401
+        boot = await client.get(
+            bootstrap, headers={"X-API-Key": token_a, "x-tenant-id": "tenant-b"}
+        )
+        assert boot.status == 403
+        boot = await client.get(bootstrap, headers={"X-API-Key": token_a})
+        assert boot.status == 200
+        assert boot.headers["Cache-Control"] == "no-store"
+        identity = await boot.json()
+        assert identity["tenant_id"] == "tenant-a"
+        assert identity["actor_id"] == "actor-a"
+        assert identity["session_provisioned"] is False
+        assert identity["entitlements_verified"] is False
+        assert "credential_id" not in identity
         console_resp = await client.get("/console/r17/f38")
         assert console_resp.status == 200
         assert console_resp.headers.get("Cache-Control") == "no-store"
