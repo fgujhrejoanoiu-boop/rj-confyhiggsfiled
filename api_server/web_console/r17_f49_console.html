@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>R17-F49 Console — Real-Time WebGPU Interactive Canvas</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; }
+    body { margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 24px; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+    h1 { font-size: 1.3rem; margin: 0; }
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input, textarea, button { background: #0b1220; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 0.9rem; }
+    button { background: var(--accent); color: #0b1220; font-weight: 600; cursor: pointer; border: none; }
+    button.secondary { background: #334155; color: var(--text); }
+    .grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); gap: 20px; }
+    .card { min-width:0; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+    .badge.loading { background: #1d4ed8; }
+    .badge.empty { background: #475569; }
+    .badge.success { background: #15803d; }
+    .badge.degraded { background: #b45309; }
+    .badge.error { background: #b91c1c; }
+    textarea { width: 100%; min-height: 190px; font-family: ui-monospace, monospace; box-sizing: border-box; }
+    table { table-layout:fixed; overflow-wrap:anywhere; width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.85rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
+    pre { background: #0b1220; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.8rem; max-height: 240px; }
+      .sketch { margin-bottom: 20px; }
+    #localSketch { display:block; width:min(100%, 640px); height:auto; border:1px solid var(--border); background:#fff; touch-action:none; margin-bottom:12px; }
+    @media (max-width: 760px) { body { padding:12px; } .grid { grid-template-columns:minmax(0,1fr); } .controls { max-width:100%; } #apiKey { box-sizing:border-box; width:100%; min-width:0 !important; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>R17-F49 — Real-Time WebGPU Interactive Canvas</h1>
+      <div style="color: var(--muted); font-size: 0.85rem;">Endpoint: /api/v2/r17/webgpu-canvas</div>
+    </div>
+    <div class="controls">
+      <input id="apiKey" aria-label="API credential" type="password" placeholder="X-API-Key or Bearer token" style="min-width: 240px;" />
+      <button id="refreshBtn" class="secondary">Refresh List</button>
+      <span id="stateBadge" class="badge empty">empty</span>
+    </div>
+  </header>
+  <section class="card sketch" aria-labelledby="sketchTitle">
+    <h3 id="sketchTitle">Local sketch pad</h3>
+    <p id="sketchScope">Draw with a mouse, pen, or touch. The sketch stays in this tab. No WebGPU or model stream is used here.</p>
+    <canvas tabindex="0" id="localSketch" width="640" height="360" aria-label="Local sketch pad" aria-describedby="sketchScope"></canvas>
+    <label for="brushSize">Brush size</label> <input id="brushSize" type="range" min="2" max="20" value="4" />
+    <button id="undoSketch" type="button" class="secondary" disabled>Undo stroke</button>
+    <button id="clearSketch" type="button" class="secondary">Clear sketch</button>
+    <p id="sketchError" role="status" hidden>Drawing is unavailable in this browser.</p>
+  </section>
+  <div class="grid">
+    <section class="card">
+      <h3>Create Session Preview</h3>
+      <p>Saving settings does not start a model stream.</p>
+      <textarea id="payloadInput" aria-label="Session preview JSON"></textarea>
+      <div style="margin-top:10px; display:flex; gap:10px;">
+        <button id="createBtn">POST Create (Idempotent)</button>
+        <button id="sampleBtn" class="secondary">Reset Sample</button>
+      </div>
+      <h4 style="margin-top:16px;">Last Response</h4>
+      <pre id="responseBox">Ready.</pre>
+    </section>
+    <section class="card">
+      <h3>Tenant Records (Live SQLite)</h3>
+      <div id="listStateMsg" style="color:var(--muted); font-size:0.85rem;">Authenticate with X-API-Key or Bearer token and click Refresh List.</div>
+      <table>
+        <thead><tr><th>ID</th><th>Status</th><th>Ver</th><th>Actions</th></tr></thead>
+        <tbody id="recordsBody"></tbody>
+      </table>
+    </section>
+  </div>
+  <script>
+    const ENDPOINT = "/api/v2/r17/webgpu-canvas";
+    const SAMPLE = {
+  "session_label": "hero-sketch",
+  "model_mode": "lcm_4step",
+  "resolution": "768x768",
+  "target_latency_ms": 160.0,
+  "draft_downscale_enabled": true
+};
+    const $ = (id) => document.getElementById(id);
+    function setupLocalSketch() {
+      const canvas = $("localSketch");
+      const clear = $("clearSketch");
+      const undo = $("undoSketch");
+      const brush = $("brushSize");
+      const ink = canvas.getContext("2d");
+      if (!ink) {
+        clear.disabled = true;
+        undo.disabled = true;
+        brush.disabled = true;
+        $("sketchError").hidden = false;
+        return;
+      }
+      let activePointer = null;
+      let last = null;
+      const history = [];
+      const snapshot = () => {
+        if (history.length >= 12) history.shift();
+        history.push(ink.getImageData(0, 0, canvas.width, canvas.height));
+        undo.disabled = false;
+      };
+      const stop = () => {
+        const ptr = activePointer;
+        activePointer = null;
+        last = null;
+        if (ptr !== null && canvas.hasPointerCapture(ptr)) canvas.releasePointerCapture(ptr);
+      };
+      const undoStroke = () => {
+        stop();
+        if (history.length) ink.putImageData(history.pop(), 0, 0);
+        undo.disabled = !history.length;
+      };
+      const resetScope = () => {
+        stop();
+        history.length = 0;
+        undo.disabled = true;
+        ink.clearRect(0, 0, canvas.width, canvas.height);
+      };
+      const point = (event) => {
+        const bounds = canvas.getBoundingClientRect();
+        return [
+          (event.clientX - bounds.left) * canvas.width / bounds.width,
+          (event.clientY - bounds.top) * canvas.height / bounds.height,
+        ];
+      };
+      ink.strokeStyle = "#172554";
+      ink.fillStyle = ink.strokeStyle;
+      ink.lineWidth = Number(brush.value);
+      ink.lineCap = "round";
+      canvas.addEventListener("pointerdown", (event) => {
+        if (activePointer !== null || event.button !== 0) return;
+        snapshot();
+        ink.lineWidth = Number(brush.value);
+        activePointer = event.pointerId;
+        canvas.setPointerCapture(activePointer);
+        last = point(event);
+        ink.beginPath();
+        ink.arc(last[0], last[1], ink.lineWidth / 2, 0, 2 * Math.PI);
+        ink.fill();
+      });
+      canvas.addEventListener("pointermove", (event) => {
+        if (event.pointerId !== activePointer || last === null) return;
+        const next = point(event);
+        ink.beginPath();
+        ink.moveTo(...last);
+        ink.lineTo(...next);
+        ink.stroke();
+        last = next;
+      });
+      for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+        canvas.addEventListener(type, (event) => {
+          if (event.pointerId === activePointer) {
+            stop();
+          }
+        });
+      }
+      clear.addEventListener("click", () => {
+        stop();
+        snapshot();
+        ink.clearRect(0, 0, canvas.width, canvas.height);
+      });
+      undo.addEventListener("click", undoStroke);
+      canvas.addEventListener("keydown", (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") {
+          event.preventDefault();
+          undoStroke();
+        }
+      });
+      $("apiKey").addEventListener("input", resetScope);
+    }
+    setupLocalSketch();
+    let requestEpoch = 0;
+    $("apiKey").addEventListener("input", () => {
+      requestEpoch += 1;
+      $("recordsBody").textContent = "";
+      $("responseBox").textContent = "Credential changed.";
+      setState("empty", "Authenticate and refresh records.");
+    });
+
+    function setState(state, msg) {
+      $("stateBadge").className = "badge " + state;
+      $("stateBadge").textContent = state;
+      if (msg) $("listStateMsg").textContent = msg;
+    }
+    function authHeaders(extra = {}) {
+      const key = $("apiKey").value.trim();
+      const headers = { "Content-Type": "application/json", ...extra };
+      if (key.startsWith("Bearer ")) headers["Authorization"] = key;
+      else if (key) headers["X-API-Key"] = key;
+      return headers;
+    }
+    function loadSample() { $("payloadInput").value = JSON.stringify(SAMPLE, null, 2); }
+    async function refreshList() {
+      const request = ++requestEpoch;
+      setState("loading", "Loading records...");
+      try {
+        const res = await fetch(ENDPOINT, { headers: authHeaders() });
+        const data = await res.json();
+        if (request !== requestEpoch) return;
+        $("responseBox").textContent = JSON.stringify(data, null, 2);
+        if (!res.ok) { setState("error", "Error " + res.status); return; }
+        const items = data.items || [];
+        const tbody = $("recordsBody");
+        tbody.textContent = "";
+        if (!items.length) { setState("empty", "No records for this tenant."); return; }
+        const hasDegraded = items.some((x) => x.status === "degraded");
+        setState(hasDegraded ? "degraded" : "success", items.length + " record(s) loaded.");
+        for (const item of items) {
+          const tr = document.createElement("tr");
+          for (const val of [item.id, item.status, "v" + item.version]) {
+            const td = document.createElement("td");
+            td.textContent = String(val);
+            tr.appendChild(td);
+          }
+          const tdAct = document.createElement("td");
+          const btn = document.createElement("button");
+          btn.className = "secondary";
+          btn.textContent = "Delete";
+          btn.addEventListener("click", () => softDelete(item.id));
+          tdAct.appendChild(btn);
+          tr.appendChild(tdAct);
+          tbody.appendChild(tr);
+        }
+      } catch (err) { if (request === requestEpoch) setState("error", String(err)); }
+    }
+    async function createRecord() {
+      const request = ++requestEpoch;
+      setState("loading", "Creating record...");
+      try {
+        const body = JSON.parse($("payloadInput").value);
+        const res = await fetch(ENDPOINT, {
+          method: "POST",
+          headers: authHeaders({ "Idempotency-Key": "ui-" + crypto.randomUUID() }),
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (request !== requestEpoch) return;
+        $("responseBox").textContent = JSON.stringify(data, null, 2);
+        if (!res.ok) { setState("error", "Create failed (" + res.status + ")"); return; }
+        setState(data.status === "degraded" ? "degraded" : "success", "Created " + data.id);
+        await refreshList();
+      } catch (err) { if (request === requestEpoch) setState("error", String(err)); }
+    }
+    async function softDelete(id) {
+      const request = ++requestEpoch;
+      setState("loading", "Deleting " + id + "...");
+      try {
+        const res = await fetch(ENDPOINT + "/" + encodeURIComponent(id), { method: "DELETE", headers: authHeaders() });
+        const data = await res.json();
+        if (request !== requestEpoch) return;
+        $("responseBox").textContent = JSON.stringify(data, null, 2);
+        if (!res.ok) { setState("error", "Delete failed (" + res.status + ")"); return; }
+        await refreshList();
+      } catch (err) { if (request === requestEpoch) setState("error", String(err)); }
+    }
+    $("sampleBtn").addEventListener("click", loadSample);
+    $("refreshBtn").addEventListener("click", refreshList);
+    $("createBtn").addEventListener("click", createRecord);
+    loadSample();
+  </script>
+</body>
+</html>
