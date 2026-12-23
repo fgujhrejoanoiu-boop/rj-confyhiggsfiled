@@ -1350,6 +1350,11 @@ class PromptServer():
                 api_routes.route(route.method, "/api" + route.path)(route.handler, **route.kwargs)
         self.app.add_routes(api_routes)
         self.app.add_routes(self.routes)
+        if os.environ.get("R17_AUTH_SIGNING_SECRET"):
+            from api_server.routes import register_available_r17_feature_routes
+
+            r17_db = os.path.join(folder_paths.get_user_directory(), "r17_platform.db")
+            register_available_r17_feature_routes(self.app, db_path=r17_db)
         # Registered after the /api duplication above, so these exist only under /api.
         self.deploy_to_cloud_routes.add_routes(self.app)
 
