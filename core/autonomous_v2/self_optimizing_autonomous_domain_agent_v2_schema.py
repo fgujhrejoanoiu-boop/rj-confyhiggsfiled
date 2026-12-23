@@ -12,7 +12,7 @@ class AutonomousAgentRunCreateRequest(BaseModel):
 
     goal_id: str = Field(min_length=2, max_length=128)
     plan_steps: list[str] = Field(min_length=1, max_length=50)
-    step_edges: list[tuple[str, str]] = Field(default_factory=list)
+    step_edges: list[tuple[str, str]] = Field(default_factory=list, max_length=256)
     max_iterations: int = Field(default=6, ge=1, le=20)
     spin_up_ms: float = Field(default=650.0, ge=1.0, le=10000.0)
 

@@ -22,14 +22,20 @@ def validate_agent_plan_dag(
 ) -> list[str]:
     """Kahn's algorithm cycle detection for autonomous agent plan graphs."""
     nodes: set[str] = set(plan_steps)
+    if len(nodes) != len(plan_steps) or any(
+        not step.strip() or len(step) > 128 for step in plan_steps
+    ):
+        raise ValueError("Invalid or duplicate agent plan steps.")
+    if len(step_edges) > 256 or len(set(step_edges)) != len(step_edges):
+        raise ValueError("Invalid or duplicate agent plan edges.")
     adjacency: dict[str, list[str]] = {}
     indegree: dict[str, int] = {step: 0 for step in nodes}
 
     for source, target in step_edges:
         if source == target:
             raise ValueError("Cycle detected in autonomous agent plan graph.")
-        nodes.add(source)
-        nodes.add(target)
+        if source not in nodes or target not in nodes:
+            raise ValueError("Unknown agent plan step.")
         adjacency.setdefault(source, []).append(target)
         indegree.setdefault(source, 0)
         indegree[target] = indegree.get(target, 0) + 1
