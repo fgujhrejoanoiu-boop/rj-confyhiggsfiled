@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import { chromium as playwright } from "playwright-core";
+import chromium from "@sparticuz/chromium";
+
+const origin = process.env.R17_F49_FIXTURE_ORIGIN;
+if (!origin || !process.env.R17_F49_KEY_A || !process.env.R17_F49_KEY_B) throw new Error("Local fixture origin and disposable API keys required");
+const browser = await playwright.launch({executablePath: await chromium.executablePath(), args: chromium.args, headless:true});
+try {
+  const page = await browser.newPage({viewport:{width:390,height:844}, deviceScaleFactor:2, hasTouch:true});
+  const errors=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  const requests=[];
+  page.on("request",r=>requests.push(r.url()));
+  await page.goto(origin+"/console/r17/f49");
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),true);
+  const canvas = page.locator("#localSketch");
+  const snapshot=()=>canvas.evaluate(c=>c.toDataURL());
+  const original=await snapshot();
+  const bounds=await canvas.boundingBox();
+  const start=performance.now();
+  await page.mouse.move(bounds.x+bounds.width*0.15,bounds.y+bounds.height*0.2);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x+bounds.width*0.8,bounds.y+bounds.height*0.75,{steps:8});
+  await page.mouse.up();
+  const drawn=await snapshot();
+  const elapsed=performance.now()-start;
+  assert.notEqual(drawn,original);
+  assert.equal(requests.filter(u=>u.includes("/api/v2/")).length,0);
+  await canvas.focus();
+  await page.keyboard.press("Control+z");
+  assert.equal(await snapshot(),original);
+  await page.touchscreen.tap(bounds.x+bounds.width*0.5,bounds.y+bounds.height*0.4);
+  assert.notEqual(await snapshot(),original);
+  await page.locator("#clearSketch").click();
+  assert.equal(await snapshot(),original);
+  await page.locator("#undoSketch").click();
+  assert.notEqual(await snapshot(),original);
+
+  const key=page.locator("#apiKey");
+  await key.fill(process.env.R17_F49_KEY_A);
+  assert.equal(await snapshot(),original);
+  await page.locator("#createBtn").click();
+  await page.waitForFunction(()=>document.querySelector("#recordsBody").textContent.includes("preview"));
+  const row=await page.locator("#recordsBody").innerText();
+  assert.match(row,/preview/);
+  let release;
+  let observed;
+  const pending=new Promise(r=>{release=r});
+  const requested=new Promise(r=>{observed=r});
+  await page.route("**/api/v2/r17/webgpu-canvas",async route=>{
+    if(route.request().method()==="GET" && route.request().headers()["x-api-key"]===process.env.R17_F49_KEY_A){
+      const response=await route.fetch();
+      observed();
+      await pending;
+      await route.fulfill({response});
+    } else await route.continue();
+  });
+  await page.locator("#refreshBtn").click();
+  await requested;
+  await key.fill(process.env.R17_F49_KEY_B);
+  assert.equal(await page.locator("#recordsBody").innerText(),"");
+  release();
+  await page.waitForTimeout(200);
+  assert.equal(await page.locator("#recordsBody").innerText(),"");
+  assert.equal(await page.locator("#responseBox").innerText(),"Credential changed.");
+  await page.locator("#refreshBtn").click();
+  await page.waitForFunction(()=>document.querySelector("#listStateMsg").textContent==="No records for this tenant.");
+  await page.waitForTimeout(200);
+  assert.equal(await page.locator("#recordsBody").innerText(),"");
+  assert.deepEqual(errors,[]);
+  console.log(JSON.stringify({browser:browser.version(),viewport:390,mouse_touch_undo_clear:true,cross_tenant_stale_response_rejected:true,stroke_fixture_roundtrip_ms:elapsed,webgpu_generation_verified:false}));
+} finally { await browser.close(); }
