@@ -52,8 +52,6 @@ class SpotGpuBatchFarmPatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected_version: int = Field(ge=1)
-    status: (
-        Literal["scheduled", "checkpointed", "resumed", "degraded", "completed"] | None
-    ) = None
+    status: Literal["archived"] | None = None
     resume_from_step: int | None = Field(default=None, ge=0, le=99)
     metadata: dict[str, str] | None = None

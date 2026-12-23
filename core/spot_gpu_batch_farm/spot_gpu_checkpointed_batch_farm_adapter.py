@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+import hmac
+import re
+from urllib.parse import urlsplit
 from typing import Any
 
 from core.r17_platform.resilience import (
-    TenantCircuitBreaker,
     canonical_json,
     hmac_sha256_hex,
     sha256_hex,
@@ -23,7 +25,6 @@ _ON_DEMAND_HOURLY_USD = {
     "h100_spot": 2.89,
 }
 _SPOT_DISCOUNT = 0.52
-_ESTIMATED_COMPLETION_RATE_PCT = 99.94
 
 
 class SpotGpuBatchFarmAdapter:
@@ -36,11 +37,27 @@ class SpotGpuBatchFarmAdapter:
         pool_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
     ) -> None:
         self._signing_secret = signing_secret
-        self._pool_fn = pool_fn
-        self.breaker = TenantCircuitBreaker(
-            failure_threshold=5,
-            open_window_sec=30.0,
-        )
+        # Preserve constructor but never dispatch a proposal.
+
+    @staticmethod
+    def validate_storage(tenant_id: str, uri: str) -> None:
+        parts = urlsplit(uri)
+        segments = parts.path.split("/")[1:]
+        if (
+            not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,54}", tenant_id)
+            or parts.scheme not in ("s3", "r2")
+            or parts.netloc != "atelier-" + tenant_id
+            or not segments
+            or any(
+                not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_.-]{0,127}", s)
+                or s in (".", "..")
+                for s in segments
+            )
+            or "?" in uri
+            or "#" in uri
+            or any(c.isspace() or ord(c) < 32 for c in uri)
+        ):
+            raise ValueError("Expected exact tenant bucket and safe object prefix")
 
     def evaluate(
         self,
@@ -48,15 +65,13 @@ class SpotGpuBatchFarmAdapter:
         tenant_id: str,
         req: SpotGpuBatchFarmCreateRequest,
     ) -> tuple[dict[str, Any], bool, dict[str, Any] | None]:
-        if tenant_id not in req.tenant_bucket_uri:
-            raise ValueError(
-                "tenant_bucket_uri must be scoped to the authenticated tenant"
-            )
-
+        self.validate_storage(tenant_id, req.tenant_bucket_uri)
         on_demand_rate = _ON_DEMAND_HOURLY_USD[req.gpu_pool]
         spot_rate = round(on_demand_rate * (1.0 - _SPOT_DISCOUNT), 4)
         checkpoint_slots = max(
-            1, req.total_diffusion_steps // req.checkpoint_every_steps
+            1,
+            (req.total_diffusion_steps + req.checkpoint_every_steps - 1)
+            // req.checkpoint_every_steps,
         )
 
         manifest: dict[str, Any] = {
@@ -77,7 +92,11 @@ class SpotGpuBatchFarmAdapter:
         reclaim_resume_hmac = hmac_sha256_hex(self._signing_secret, canonical)
 
         base_payload: dict[str, Any] = {
-            "status": "scheduled",
+            "status": "planned",
+            "evidence_scope": "local_plan",
+            "allocation_started": False,
+            "checkpoint_verified": False,
+            "pricing_basis": "configuration_heuristic",
             "batch_name": req.batch_name,
             "sku_count": req.sku_count,
             "gpu_pool": req.gpu_pool,
@@ -91,7 +110,6 @@ class SpotGpuBatchFarmAdapter:
             "spot_discount": _SPOT_DISCOUNT,
             "estimated_cogs_reduction_pct": round(_SPOT_DISCOUNT * 100.0, 2),
             "spot_savings_pct": round(_SPOT_DISCOUNT * 100.0, 2),
-            "estimated_completion_rate_pct": _ESTIMATED_COMPLETION_RATE_PCT,
             "checkpoint_slots": checkpoint_slots,
             "checkpoint_manifest_sha256": checkpoint_manifest_sha256,
             "reclaim_resume_hmac": reclaim_resume_hmac,
@@ -99,19 +117,37 @@ class SpotGpuBatchFarmAdapter:
             "metadata": dict(req.metadata),
         }
 
-        def _primary() -> dict[str, Any]:
-            result = dict(base_payload)
-            if self._pool_fn is not None:
-                result["pool_ack"] = self._pool_fn(manifest)
-            return result
+        return base_payload, False, None
 
-        def _fallback() -> dict[str, Any]:
-            result = dict(base_payload)
-            result["status"] = "degraded"
-            return result
-
-        return self.breaker.execute_with_fallback(
-            tenant_id=tenant_id,
-            primary_fn=_primary,
-            fallback_fn=_fallback,
-        )
+    def verify_plan(self, payload: dict[str, Any], tenant_id: str) -> bool:
+        try:
+            if payload.get("evidence_scope") != "local_plan":
+                return False
+            self.validate_storage(tenant_id, payload["tenant_bucket_uri"])
+            manifest = {
+                key: payload[key]
+                for key in (
+                    "batch_name",
+                    "sku_count",
+                    "gpu_pool",
+                    "checkpoint_every_steps",
+                    "total_diffusion_steps",
+                    "tenant_bucket_uri",
+                    "resume_from_step",
+                    "max_reclaim_retries",
+                    "checkpoint_slots",
+                )
+            }
+            manifest.update(feature_code=FEATURE_CODE, tenant_id=tenant_id)
+            canonical = canonical_json(manifest)
+            sig = payload["reclaim_resume_hmac"]
+            return (
+                payload["checkpoint_manifest_sha256"] == sha256_hex(canonical)
+                and isinstance(sig, str)
+                and sig.isascii()
+                and hmac.compare_digest(
+                    sig, hmac_sha256_hex(self._signing_secret, canonical)
+                )
+            )
+        except (KeyError, TypeError, ValueError):
+            return False

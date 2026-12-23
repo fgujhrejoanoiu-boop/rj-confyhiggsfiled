@@ -7,6 +7,7 @@ from typing import Any
 
 from core.r17_platform.db import (
     NotFoundError,
+    ConflictError,
     R17Batch1Database,
     R17FeatureRepository,
     StoredRecord,
@@ -51,15 +52,26 @@ class SpotGpuBatchFarmService:
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
+        payload = dict(rec.payload)
+        for field in ("estimated_completion_rate_pct", "pool_ack", "fallback_envelope"):
+            payload.pop(field, None)
+        payload.update(allocation_started=False, checkpoint_verified=False)
+        status = rec.status
+        if not self.adapter.verify_plan(payload, rec.tenant_id):
+            payload.pop("reclaim_resume_hmac", None)
+            payload["evidence_scope"] = "legacy_unverified"
+            if status not in ("archived", "deleted"):
+                status = "legacy_unverified"
+                payload["status"] = status
         return {
             "id": rec.id,
             "feature_id": FEATURE_CODE,
             "tenant_id": rec.tenant_id,
             "idempotency_key": rec.idempotency_key,
-            "status": rec.status,
+            "status": status,
             "version": rec.version,
             "audit_checksum": rec.audit_checksum,
-            "payload": rec.payload,
+            "payload": payload,
             "idempotent_replay": idempotent_replay,
             "created_at": rec.created_at,
             "updated_at": rec.updated_at,
@@ -91,8 +103,8 @@ class SpotGpuBatchFarmService:
             status=evaluated["status"],
             payload=evaluated,
             event_type=EVENT_TYPE_F58,
-            usage_units=req.sku_count,
-            usage_unit_kind="spot_gpu_sku_jobs",
+            usage_units=1,
+            usage_unit_kind="spot_gpu_batch_plans",
         )
         if not is_replay:
             self.observability.record(
@@ -138,12 +150,35 @@ class SpotGpuBatchFarmService:
         current = self.repo.get_by_id(tenant_id=tenant_id, resource_id=resource_id)
         if current is None:
             raise NotFoundError(f"Spot GPU batch job '{resource_id}' not found.")
-        new_payload = dict(current.payload)
-        if req.resume_from_step is not None:
-            new_payload["resume_from_step"] = req.resume_from_step
-        if req.metadata is not None:
-            new_payload["metadata"] = dict(req.metadata)
-        new_status = req.status or current.status
+        if current.status != "planned" or not self.adapter.verify_plan(
+            current.payload, tenant_id
+        ):
+            raise ConflictError(
+                "OWN12_UNVERIFIED_PLAN", "Recreate unverified or archived plan."
+            )
+        old = current.payload
+        request = SpotGpuBatchFarmCreateRequest(
+            **{
+                key: old[key]
+                for key in (
+                    "batch_name",
+                    "sku_count",
+                    "gpu_pool",
+                    "checkpoint_every_steps",
+                    "total_diffusion_steps",
+                    "tenant_bucket_uri",
+                    "max_reclaim_retries",
+                )
+            },
+            resume_from_step=req.resume_from_step
+            if req.resume_from_step is not None
+            else old["resume_from_step"],
+            metadata=req.metadata
+            if req.metadata is not None
+            else old.get("metadata", {}),
+        )
+        new_payload, _, _ = self.adapter.evaluate(tenant_id=tenant_id, req=request)
+        new_status = req.status or "planned"
         new_payload["status"] = new_status
         updated = self.repo.update_optimistic(
             tenant_id=tenant_id,

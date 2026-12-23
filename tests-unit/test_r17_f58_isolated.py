@@ -26,13 +26,16 @@ CREATE_PAYLOAD = {
     "resume_from_step": 10,
     "max_reclaim_retries": 3,
 }
-PATCH_PAYLOAD = {"expected_version": 1, "status": "resumed", "resume_from_step": 15}
+PATCH_PAYLOAD = {"expected_version": 1, "resume_from_step": 15}
 
 
 @pytest.mark.asyncio
 async def test_f58_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
     env = {R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET}
-    runtime = build_f58_runtime(db_path=tmp_path / "f58_api.db", env=env)
+    calls = []
+    runtime = build_f58_runtime(
+        db_path=tmp_path / "f58_api.db", env=env, pool_fn=lambda p: calls.append(p)
+    )
 
     token_a, _ = runtime.auth_store.issue_api_key(
         tenant_id="tenant-a", actor_id="actor-a", roles=["operator"]
@@ -100,6 +103,20 @@ async def test_f58_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
             },
         )
         assert wrong_storage_scope.status == 400
+        for i, uri in enumerate(
+            (
+                "r2://atelier-tenant-a-evil/batches/x",
+                "r2://other/tenant-a/x",
+                "r2://atelier-tenant-a/batches/%2e%2e",
+                "r2://atelier-tenant-a/x?token=x",
+            )
+        ):
+            bad = await client.post(
+                ROADMAP_PREFIX,
+                json={**create_body, "tenant_bucket_uri": uri},
+                headers={"X-API-Key": token_a, "Idempotency-Key": f"bad-scope-{i}"},
+            )
+            assert bad.status == 400
 
         created = await client.post(
             ROADMAP_PREFIX,
@@ -161,13 +178,27 @@ async def test_f58_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         assert "text/event-stream" in sse.headers.get("Content-Type", "")
         assert "com.atelier.r17." in await sse.text()
 
+        assert created_data["status"] == "planned"
+        assert not created_data["payload"]["checkpoint_verified"]
+        invalid = await client.patch(
+            f"{ROADMAP_PREFIX}/{rid}",
+            json={"expected_version": 1, "status": "resumed"},
+            headers={"X-API-Key": token_a},
+        )
+        assert invalid.status == 400
         patched = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",
             json=PATCH_PAYLOAD,
             headers={"X-API-Key": token_a},
         )
         assert patched.status == 200
-        assert (await patched.json())["version"] == 2
+        patched_data = await patched.json()
+        assert patched_data["version"] == 2
+        assert (
+            patched_data["payload"]["reclaim_resume_hmac"]
+            != created_data["payload"]["reclaim_resume_hmac"]
+        )
+        assert not calls
 
         stale = await client.patch(
             f"{ROADMAP_PREFIX}/{rid}",
