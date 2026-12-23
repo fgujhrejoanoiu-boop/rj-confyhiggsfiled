@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>R17-F66 — Pre-release studio vault</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0f172a;color:#f1f5f9}
+body{max-width:760px;margin:auto;padding:1rem;overflow-wrap:anywhere}
+section{background:#1e293b;border:1px solid #475569;border-radius:12px;padding:1rem;margin:1rem 0}
+label{display:block;margin:.7rem 0;font-weight:600}
+input,button{font:inherit;color:inherit;background:#0b1220;border:1px solid #64748b;border-radius:6px;padding:.65rem;box-sizing:border-box}
+input{display:block;width:100%;margin-top:.4rem}
+button{background:#164e63;font-weight:600;margin:.25rem 0;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+small{color:#cbd5e1} #status{min-height:3rem}
+</style>
+<script src="/console/r17/f66-client.js" defer></script>
+</head>
+<body>
+<h1>R17-F66 · Client-encrypted vault</h1>
+<p>Small encrypted files (1–16,384 bytes). Only ciphertext and opaque asset identifiers are submitted to <code>/api/v2/r17/e2ee-prerelease-vault</code>. The server cannot verify your encryption or recover your key.</p>
+<section>
+<label>API credential <input id="apiKey" type="password" autocomplete="off" spellcheck="false" /></label>
+<label>Expected tenant ID <input id="tenant" maxlength="128" autocomplete="off" /></label>
+<label>Vault ID <input id="vault" maxlength="128" autocomplete="off" /></label>
+<label>Opaque asset ID (not a filename) <input id="asset" maxlength="128" autocomplete="off" /></label>
+<label>32-byte AES key (canonical base64; keep securely outside this page)
+<input id="key" type="password" autocomplete="off" spellcheck="false" /></label>
+<small>The key is cleared from the field when used. It is never sent or saved by this page. This page does not provide key recovery.</small>
+</section>
+<section>
+<h2>Encrypt and upload</h2>
+<label>Local file <input id="file" type="file" /></label>
+<button id="newAsset" type="button">Generate opaque asset ID</button>
+<button id="upload" type="button">Encrypt and upload</button>
+</section>
+<section>
+<h2>Retrieve and decrypt</h2>
+<label>Record ID <input id="record" maxlength="128" autocomplete="off" /></label>
+<button id="download" type="button">Retrieve and decrypt locally</button>
+</section>
+<p id="status" role="status" aria-live="polite">Enter the authorized tenant, vault, asset and key.</p>
+<small>V2 envelopes only. Older envelopes are not automatically migrated or decrypted. Browser RAM and OS caches are not guaranteed erased. Metadata and record timing may be visible to the service.</small>
+</body>
+</html>
