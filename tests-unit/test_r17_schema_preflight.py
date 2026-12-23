@@ -40,3 +40,45 @@ def test_cli_does_not_print_connection_secrets(monkeypatch, capsys) -> None:
     assert main() == 2
     output = capsys.readouterr()
     assert "fixture-only" not in output.err + output.out
+
+
+def test_contract_rejects_present_but_wrong_schema(tmp_path):
+    from scripts.ci.check_r17_schema import schema_contract_findings
+
+    engine = create_engine(f"sqlite:///{tmp_path / 'wrong.db'}")
+    R17Base.metadata.create_all(engine)
+    AuthBase.metadata.create_all(engine)
+    table = next(
+        t for t in R17Base.metadata.tables.values() if "idempotency_key" in t.c
+    )
+    with engine.begin() as conn:
+        conn.exec_driver_sql(f'DROP TABLE "{table.name}"')
+        names = ", ".join(f'"{c.name}" TEXT' for c in table.columns)
+        conn.exec_driver_sql(f'CREATE TABLE "{table.name}" ({names})')
+        assert missing_schema_objects(conn) == []
+        findings = schema_contract_findings(conn)
+        assert f"type mismatch: {table.name}.version" in findings
+        assert f"primary key mismatch: {table.name}" in findings
+        assert any(
+            f.startswith(f"required unique constraint missing: {table.name}")
+            for f in findings
+        )
+        assert f"nullability mismatch: {table.name}.tenant_id" in findings
+        assert missing_schema_objects(conn) == []
+    engine.dispose()
+
+
+def test_contract_clean_and_cli(tmp_path, monkeypatch, capsys):
+    from scripts.ci.check_r17_schema import schema_contract_findings
+
+    dsn = f"sqlite:///{tmp_path / 'contract.db'}"
+    engine = create_engine(dsn)
+    R17Base.metadata.create_all(engine)
+    AuthBase.metadata.create_all(engine)
+    with engine.connect() as conn:
+        assert schema_contract_findings(conn) == []
+    engine.dispose()
+    monkeypatch.setenv("R17_SCHEMA_CHECK_DSN", dsn)
+    monkeypatch.setenv("R17_SCHEMA_CHECK_CONTRACT", "1")
+    assert main() == 0
+    assert "required keys match" in capsys.readouterr().out
