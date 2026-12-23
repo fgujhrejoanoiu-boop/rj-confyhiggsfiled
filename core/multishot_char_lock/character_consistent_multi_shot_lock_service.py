@@ -11,6 +11,7 @@ from core.multishot_char_lock.character_consistent_multi_shot_lock_schema import
     MultiShotCharLockCreateRequest,
     MultiShotCharLockUpdateRequest,
 )
+from core.multishot_char_lock.consent_revocation import ConsentRevocations
 from core.r17_platform.db import (
     ConflictError,
     NotFoundError,
@@ -42,6 +43,7 @@ class MultiShotCharLockService:
         consent_public_keys: dict[str, bytes] | None = None,
     ) -> None:
         self.repo = R17FeatureRepository(db, "R17-F43", "charlock")
+        self.consent_revocations = ConsentRevocations(db.engine)
         self.adapter = MultiShotCharLockAdapter(
             signing_secret=signing_secret,
             pool_fn=pool_fn,
@@ -50,6 +52,11 @@ class MultiShotCharLockService:
         )
         self.limiter = limiter or TenantTokenBucketLimiter()
         self.observability = ObservabilityRingBuffer(maxlen=1000)
+
+    def _consent_revoked(self, proposal: dict[str, Any]) -> bool:
+        return self.consent_revocations.is_revoked(
+            proposal["tenant_id"], proposal["consent_token_sha256"]
+        )
 
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
@@ -72,9 +79,17 @@ class MultiShotCharLockService:
             payload["consent_signature_verified"] = self.adapter.verify_consent(
                 payload["signed_proposal"]
             )
+            payload["consent_revoked"] = self._consent_revoked(
+                payload["signed_proposal"]
+            )
+            payload["consent_eligible_for_review"] = bool(
+                status == "awaiting_review"
+                and payload["consent_signature_verified"]
+                and not payload["consent_revoked"]
+            )
             if (
                 status == "awaiting_review"
-                and not payload["consent_signature_verified"]
+                and not payload["consent_eligible_for_review"]
             ):
                 status = "awaiting_consent"
                 payload["status"] = status
@@ -106,6 +121,8 @@ class MultiShotCharLockService:
         evaluated, degraded, fallback_err = self.adapter.evaluate_lock(
             tenant_id=tenant_id, req=req
         )
+        if req.consent_proof and self._consent_revoked(evaluated["signed_proposal"]):
+            raise ValueError("Consent has been revoked.")
         evaluated["degraded_fallback_used"] = degraded
         if degraded and fallback_err is not None:
             evaluated["fallback_envelope"] = fallback_err
@@ -220,6 +237,7 @@ class MultiShotCharLockService:
         proof_valid = bool(
             signed and self.adapter.verify_consent(rec.payload["signed_proposal"])
         )
+        revoked = bool(signed and self._consent_revoked(rec.payload["signed_proposal"]))
         return {
             "valid": bool(
                 signed
@@ -228,6 +246,10 @@ class MultiShotCharLockService:
             ),
             "proposal_signature_valid": signed,
             "consent_signature_verified": proof_valid,
+            "consent_revoked": revoked,
+            "consent_eligible_for_review": bool(
+                proof_valid and not revoked and rec.status == "awaiting_review"
+            ),
             "render_verified": False,
             "audit_chain": chain,
         }

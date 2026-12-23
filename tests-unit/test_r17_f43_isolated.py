@@ -318,3 +318,77 @@ def test_f43_legacy_claim_unverified(tmp_path):
         == "legacy_unverified"
     )
     assert not svc.verify(tenant_id="tenant-a", resource_id=rec.id)["valid"]
+
+
+def test_f43_persistent_issuer_revocation(tmp_path):
+    import json
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from core.r17_platform.resilience import canonical_json
+
+    key = Ed25519PrivateKey.generate()
+    env = {
+        R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET,
+        "R17_F43_CONSENT_PUBLIC_KEYS_JSON": json.dumps(
+            {
+                "tenant-a": key.public_key().public_bytes_raw().hex(),
+                "tenant-b": key.public_key().public_bytes_raw().hex(),
+            }
+        ),
+    }
+    db_path = tmp_path / "revocations.db"
+    svc = build_f43_runtime(db_path=db_path, env=env).service
+
+    def body(tenant):
+        proof = {
+            "project_id": "synthetic",
+            "reference_sha256": "b" * 64,
+            "expires_at": int(time.time()) + 600,
+        }
+        scope = {
+            "purpose": "r17-f43-character-consent-v1",
+            "tenant_id": tenant,
+            **CREATE_PAYLOAD,
+            **proof,
+        }
+        return {
+            **CREATE_PAYLOAD,
+            "consent_proof": {
+                **proof,
+                "signature": key.sign(canonical_json(scope).encode()).hex(),
+            },
+        }
+
+    signed = body("tenant-a")
+    kwargs = dict(
+        tenant_id="tenant-a",
+        actor_id="alice",
+        idempotency_key="approved",
+        raw_payload=signed,
+    )
+    rec, _ = svc.create_or_replay(**kwargs)
+    assert rec["payload"]["consent_eligible_for_review"] is True
+    digest = signed["consent_token_sha256"]
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        assert sorted(
+            executor.map(
+                lambda _: svc.consent_revocations.revoke("tenant-a", digest), range(4)
+            )
+        ) == [False, False, False, True]
+    restarted = build_f43_runtime(db_path=db_path, env=env).service
+    record = restarted.get(tenant_id="tenant-a", resource_id=rec["id"])
+    assert record["status"] == "awaiting_consent"
+    assert record["payload"]["consent_signature_verified"] is True
+    assert record["payload"]["consent_revoked"] is True
+    assert not record["payload"]["consent_eligible_for_review"]
+    assert not restarted.verify(tenant_id="tenant-a", resource_id=rec["id"])[
+        "consent_eligible_for_review"
+    ]
+    for idem in ("approved", "new"):
+        with pytest.raises(ValueError, match="revoked"):
+            restarted.create_or_replay(**{**kwargs, "idempotency_key": idem})
+    other, _ = restarted.create_or_replay(
+        **{**kwargs, "tenant_id": "tenant-b", "raw_payload": body("tenant-b")}
+    )
+    assert other["payload"]["consent_eligible_for_review"] is True
