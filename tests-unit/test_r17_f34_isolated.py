@@ -57,6 +57,10 @@ async def test_f34_isolated_crud_auth_idor_sse_and_console(tmp_path) -> None:
         console_resp = await client.get("/console/r17/f34")
         assert console_resp.status == 200
         assert console_resp.headers.get("Cache-Control") == "no-store"
+        module = await client.get("/console/r17/f34/queue.mjs")
+        assert module.status == 200
+        assert module.headers["Cache-Control"] == "no-store"
+        assert "OfflineMutationQueue" in await module.text()
         html = await console_resp.text()
         assert "R17-F34" in html
         assert SHORT_PREFIX in html

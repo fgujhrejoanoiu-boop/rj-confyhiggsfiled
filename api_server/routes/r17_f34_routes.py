@@ -81,4 +81,14 @@ def register_r17_f34_routes(app: web.Application, runtime: R17F34Runtime) -> Non
             headers={"Cache-Control": "no-store"},
         )
 
+    async def queue_module(_request: web.Request) -> web.Response:
+        return web.Response(
+            text=CONSOLE_F34_HTML_PATH.with_name("r17_f34_queue.mjs").read_text(
+                encoding="utf-8"
+            ),
+            content_type="text/javascript",
+            headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+        )
+
     app.router.add_get("/console/r17/f34", console_handler)
+    app.router.add_get("/console/r17/f34/queue.mjs", queue_module)
