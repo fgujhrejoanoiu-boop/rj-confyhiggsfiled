@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import base64
 import binascii
+import re
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 EVENT_TYPE_F66 = "com.atelier.r17.e2ee_pre_release_studio_vault.v1"
 
@@ -26,8 +27,26 @@ class E2eePrereleaseVaultCreateRequest(BaseModel):
 
     vault_id: str = Field(min_length=3, max_length=128)
     asset_name: str = Field(min_length=3, max_length=256)
+    envelope_format: Literal["client_aes_gcm_v2_aad"] | None = None
+    aad_tenant_id: str | None = Field(default=None, min_length=1, max_length=128)
     nonce_b64: str = Field(min_length=16, max_length=16)
     ciphertext_b64: str = Field(min_length=24, max_length=21868)
+
+    @model_validator(mode="after")
+    def _v2_scope(self):
+        if self.envelope_format is None and self.aad_tenant_id is not None:
+            raise ValueError("AAD scope requires v2.")
+        if self.envelope_format is not None and (
+            self.aad_tenant_id is None
+            or not re.fullmatch(
+                r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}",
+                self.asset_name,
+            )
+        ):
+            raise ValueError(
+                "V2 requires tenant scope and opaque UUIDv4 asset identity."
+            )
+        return self
 
     @field_validator("nonce_b64")
     @classmethod

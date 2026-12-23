@@ -26,8 +26,8 @@ class E2eePrereleaseVaultAdapter:
         return (
             {
                 "status": "envelope_stored",
-                "envelope_format": "client_aes_gcm_v1",
-                **req.model_dump(),
+                "envelope_format": req.envelope_format or "client_aes_gcm_v1",
+                **req.model_dump(exclude_none=True),
             },
             False,
             None,

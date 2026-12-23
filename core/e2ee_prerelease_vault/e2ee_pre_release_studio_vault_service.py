@@ -56,6 +56,7 @@ class E2eePrereleaseVaultService:
             "nonce_b64",
             "salt_b64",
             "envelope_format",
+            "aad_tenant_id",
         )
         payload = {key: rec.payload[key] for key in keys if key in rec.payload}
         legacy = "envelope_format" not in payload
@@ -89,8 +90,13 @@ class E2eePrereleaseVaultService:
     ) -> tuple[dict[str, Any], bool]:
         self.limiter.consume(tenant_id)
         req = E2eePrereleaseVaultCreateRequest.model_validate(raw_payload)
-        # Fingerprint hashes plaintext instead of storing plaintext
-        fp_data = req.model_dump()
+        if req.envelope_format is not None and (
+            req.aad_tenant_id != tenant_id
+            or idempotency_key != "vault-v2-" + req.asset_name
+        ):
+            raise ValueError("V2 envelope tenant or asset identity mismatch.")
+        # Preserve v1 fingerprints; new v2 format is bound in the request.
+        fp_data = req.model_dump(exclude_none=True)
         fingerprint = sha256_hex(canonical_json(fp_data))
         evaluated, degraded, fallback_err = self.adapter.evaluate(
             tenant_id=tenant_id, req=req

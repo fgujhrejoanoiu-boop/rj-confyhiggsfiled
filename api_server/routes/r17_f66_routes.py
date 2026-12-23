@@ -78,7 +78,22 @@ def register_r17_f66_routes(app: web.Application, runtime: R17F66Runtime) -> Non
         return web.Response(
             text=html,
             content_type="text/html",
-            headers={"Cache-Control": "no-store"},
+            headers={
+                "Cache-Control": "no-store",
+                "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+                "Referrer-Policy": "no-referrer",
+                "X-Content-Type-Options": "nosniff",
+            },
+        )
+
+    async def client_handler(_request: web.Request) -> web.Response:
+        return web.Response(
+            text=CONSOLE_F66_HTML_PATH.with_name("r17_f66_client.js").read_text(
+                encoding="utf-8"
+            ),
+            content_type="application/javascript",
+            headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
         )
 
     app.router.add_get("/console/r17/f66", console_handler)
+    app.router.add_get("/console/r17/f66-client.js", client_handler)
