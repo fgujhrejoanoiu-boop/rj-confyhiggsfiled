@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>R17-F02 Console — Headless Serverless GPU Worker API</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; }
+    body { margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 24px; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+    h1 { font-size: 1.3rem; margin: 0; }
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input, textarea, button { background: #0b1220; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 0.9rem; }
+    button { background: var(--accent); color: #0b1220; font-weight: 600; cursor: pointer; border: none; }
+    button.secondary { background: #334155; color: var(--text); }
+    .grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+    .badge.loading { background: #1d4ed8; }
+    .badge.empty { background: #475569; }
+    .badge.success { background: #15803d; }
+    .badge.degraded { background: #b45309; }
+    .badge.error { background: #b91c1c; }
+    textarea { width: 100%; min-height: 190px; font-family: ui-monospace, monospace; box-sizing: border-box; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.85rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
+    a { color: var(--accent); }
+    input { max-width: 100%; box-sizing: border-box; }
+    .card { min-width: 0; }
+    td { overflow-wrap: anywhere; }
+    .table-wrap { overflow-x: auto; }
+    #linkControls { display: grid; gap: 8px; margin: 12px 0; }
+    @media (max-width: 720px) {
+      body { padding: 12px; }
+      .grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .controls { width: 100%; }
+    }
+    pre { background: #0b1220; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.8rem; max-height: 240px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>R17-F02 — Headless Serverless GPU Worker API</h1>
+      <div style="color: var(--muted); font-size: 0.85rem;">Endpoint: /api/v2/r17/workers</div>
+    </div>
+    <div class="controls">
+      <input id="apiKey" type="password" aria-label="API key" autocomplete="off" placeholder="X-API-Key or Bearer token" style="min-width: 240px;" />
+      <button id="refreshBtn" class="secondary">Refresh List</button>
+      <span id="stateBadge" class="badge empty" role="status">empty</span>
+    </div>
+  </header>
+  <div class="grid">
+    <section class="card">
+      <h3>Create Record</h3>
+      <div id="linkControls">
+        <a href="/console/r17/f01">Open workflow lockfiles</a>
+        <label for="lockfileId">Link a verified workflow lockfile (optional)</label>
+        <input id="lockfileId" maxlength="64" autocomplete="off" placeholder="Lockfile record ID" />
+        <button id="resolveLink" class="secondary" type="button">Check lockfile</button>
+        <div id="linkState" role="status">No lockfile selected. Unlinked plans remain supported.</div>
+      </div>
+      <textarea aria-label="Create record JSON" id="payloadInput"></textarea>
+      <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:10px;">
+        <button id="createBtn">POST Create (Idempotent)</button>
+        <button id="sampleBtn" class="secondary">Reset Sample</button>
+      </div>
+      <h4 style="margin-top:16px;">Last Response</h4>
+      <pre id="responseBox">Ready.</pre>
+    </section>
+    <section class="card">
+      <h3>Tenant Records (Live SQLite)</h3>
+      <div id="listStateMsg" style="color:var(--muted); font-size:0.85rem;">Authenticate with X-API-Key or Bearer token and click Refresh List.</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>ID</th><th>Status</th><th>Ver</th><th>Actions</th></tr></thead>
+        <tbody id="recordsBody"></tbody>
+      </table></div>
+    </section>
+  </div>
+  <script>
+    const ENDPOINT = "/api/v2/r17/workers";
+    const SAMPLE = {
+  "schema_version": "contracts.diffusion.graph.v1",
+  "lockfile_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gpu_class": "a100_80gb",
+  "max_concurrency": 4,
+  "backpressure_watermark": 0.8,
+  "inputs": {
+    "frames": 24
+  }
+};
+    const $ = (id) => document.getElementById(id);
+    let epoch = 0;
+    $("apiKey").addEventListener("input", () => {
+      ++epoch;
+      $("recordsBody").textContent = "";
+      $("responseBox").textContent = "Ready.";
+      setState("empty", "Credential changed. Refresh to see this tenant.");
+      invalidateLink();
+    });
+    function setState(state, msg) {
+      $("stateBadge").className = "badge " + state;
+      $("stateBadge").textContent = state;
+      if (msg) $("listStateMsg").textContent = msg;
+    }
+    function authHeaders(extra = {}) {
+      const key = $("apiKey").value.trim();
+      const headers = { "Content-Type": "application/json", ...extra };
+      if (key.startsWith("Bearer ")) headers["Authorization"] = key;
+      else if (key) headers["X-API-Key"] = key;
+      return headers;
+    }
+    let resolved = null;
+    let linkEpoch = 0;
+    function invalidateLink() {
+      ++linkEpoch;
+      resolved = null;
+      $("linkState").textContent = $("lockfileId").value ? "Enter credentials and check this lockfile." : "No lockfile selected. Unlinked plans remain supported.";
+    }
+    $("lockfileId").addEventListener("input", invalidateLink);
+    function loadSample() {
+      const sample = {...SAMPLE};
+      if (resolved) Object.assign(sample, {
+        lockfile_record_id: resolved.id, lockfile_digest: resolved.digest, schema_version: resolved.schema
+      });
+      $("payloadInput").value = JSON.stringify(sample, null, 2);
+    }
+    async function resolveLockfile() {
+      invalidateLink();
+      const current = linkEpoch;
+      const id = $("lockfileId").value.trim();
+      if (!/^[A-Za-z0-9_-]{1,64}$/.test(id) || !$("apiKey").value.trim()) {
+        $("linkState").textContent = "A valid record ID and credential are required.";
+        return;
+      }
+      $("linkState").textContent = "Checking lockfile...";
+      try {
+        const res = await fetch("/api/v2/r17/lockfiles/" + encodeURIComponent(id), {headers: authHeaders(), cache: "no-store"});
+        const data = await res.json();
+        if (current !== linkEpoch) return;
+        const p = data.payload;
+        if (!res.ok || data.id !== id || p?.manifest_signature_valid !== true ||
+            !["compiled", "locked", "verified"].includes(data.status) ||
+            !/^[0-9a-f]{64}$/.test(p.lockfile_digest) ||
+            !["contracts.diffusion.graph.v1", "contracts.video.timeline.json.v1"].includes(p.schema_version)) {
+          $("linkState").textContent = "Lockfile unavailable or not verified. Check access and record status.";
+          return;
+        }
+        const body = JSON.parse($("payloadInput").value);
+        if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("JSON object required");
+        resolved = {id, digest: p.lockfile_digest, schema: p.schema_version};
+        Object.assign(body, {lockfile_record_id: id, lockfile_digest: resolved.digest, schema_version: resolved.schema});
+        $("payloadInput").value = JSON.stringify(body, null, 2);
+        $("linkState").textContent = "Verified lockfile (revision " + data.version + "). Create a plan; this does not execute it.";
+      } catch {
+        if (current === linkEpoch) $("linkState").textContent = "Could not check lockfile. Check the network and JSON.";
+      }
+    }
+    $("resolveLink").addEventListener("click", resolveLockfile);
+    const requestedId = new URLSearchParams(location.hash.slice(1)).get("lockfile");
+    if (requestedId !== null) {
+      $("lockfileId").value = requestedId.slice(0, 64);
+      invalidateLink();
+    }
+    async function refreshList() {
+      const requestEpoch = ++epoch;
+      $("recordsBody").textContent = "";
+      setState("loading", "Loading records...");
+      try {
+        const res = await fetch(ENDPOINT, { headers: authHeaders() });
+        const data = await res.json();
+        if (requestEpoch !== epoch) return;
+        $("responseBox").textContent = JSON.stringify(data, null, 2);
+        if (!res.ok) { setState("error", "Error " + res.status); return; }
+        const items = data.items || [];
+        const tbody = $("recordsBody");
+        tbody.textContent = "";
+        if (!items.length) { setState("empty", "No records for this tenant."); return; }
+        const hasDegraded = items.some((x) => x.status === "degraded" || x.status === "lockfile_link_stale");
+        setState(hasDegraded ? "degraded" : "success", items.length + " record(s) loaded.");
+        for (const item of items) {
+          const tr = document.createElement("tr");
+          for (const val of [item.id, item.status, "v" + item.version]) {
+            const td = document.createElement("td");
+            td.textContent = String(val);
+            tr.appendChild(td);
+          }
+          const tdAct = document.createElement("td");
+          const btn = document.createElement("button");
+          btn.className = "secondary";
+          btn.textContent = "Delete";
+          btn.addEventListener("click", () => softDelete(item.id));
+          tdAct.appendChild(btn);
+          tr.appendChild(tdAct);
+          tbody.appendChild(tr);
+        }
+      } catch (err) { if (requestEpoch === epoch) setState("error", String(err)); }
+    }
+    async function createRecord() {
+      const requestEpoch = ++epoch;
+      setState("loading", "Creating record...");
+      try {
+        const body = JSON.parse($("payloadInput").value);
+        const id = $("lockfileId").value.trim();
+        if (id || body?.lockfile_record_id) {
+          if (!resolved || id !== resolved.id || body.lockfile_record_id !== id ||
+              body.lockfile_digest !== resolved.digest || body.schema_version !== resolved.schema) {
+            setState("error", "Check the selected lockfile before creating a linked plan.");
+            return;
+          }
+        }
+        const res = await fetch(ENDPOINT, {
+          method: "POST",
+          headers: authHeaders({ "Idempotency-Key": "ui-" + Date.now() }),
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (requestEpoch !== epoch) return;
+        $("responseBox").textContent = JSON.stringify(data, null, 2);
+        if (!res.ok) { setState("error", "Create failed (" + res.status + ")"); return; }
+        setState(data.status === "degraded" ? "degraded" : "success", "Created " + data.id);
+        await refreshList();
+      } catch (err) { if (requestEpoch === epoch) setState("error", String(err)); }
+    }
+    async function softDelete(id) {
+      const requestEpoch = ++epoch;
+      setState("loading", "Deleting " + id + "...");
+      try {
+        const res = await fetch(ENDPOINT + "/" + encodeURIComponent(id), { method: "DELETE", headers: authHeaders() });
+        const data = await res.json();
+        if (requestEpoch !== epoch) return;
+        $("responseBox").textContent = JSON.stringify(data, null, 2);
+        if (!res.ok) { setState("error", "Delete failed (" + res.status + ")"); return; }
+        await refreshList();
+      } catch (err) { if (requestEpoch === epoch) setState("error", String(err)); }
+    }
+    $("sampleBtn").addEventListener("click", loadSample);
+    $("refreshBtn").addEventListener("click", refreshList);
+    $("createBtn").addEventListener("click", createRecord);
+    loadSample();
+  </script>
+</body>
+</html>
