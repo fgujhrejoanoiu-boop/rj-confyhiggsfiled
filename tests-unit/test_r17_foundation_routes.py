@@ -2,6 +2,9 @@ from types import SimpleNamespace
 
 import pytest
 from aiohttp import web
+from aiohttp.test_utils import TestClient, TestServer
+
+from core.auth.r17_auth_guard import R17AuthStore, R17AuthGuard
 
 import api_server.routes as routes
 
@@ -57,3 +60,39 @@ def test_route_discovery_mounts_complete_modules_in_order(tmp_path, monkeypatch)
         web.Application(), db_path=db_path
     ) == ["F01", "F24"]
     assert calls == [("f01", db_path), ("f24", db_path)]
+
+
+@pytest.mark.asyncio
+async def test_health_response_has_authenticated_scope_not_global_counts(tmp_path):
+    store = R17AuthStore.from_sqlite_path(tmp_path / "health.db")
+    token, _ = store.issue_api_key(
+        tenant_id="tenant-a", actor_id="viewer", roles=["viewer"]
+    )
+    app = web.Application()
+    service = SimpleNamespace(
+        healthz=lambda **_: {
+            "status": "degraded",
+            "feature_id": "wrong",
+            "tenant_id": "tenant-b",
+            "recent_events": 23,
+            "recent_events_count": 24,
+        }
+    )
+    routes.register_feature_crud_routes(
+        app,
+        auth_guard=R17AuthGuard(store),
+        service=service,
+        feature_id="R17-F01",
+        event_type="r17.test",
+        prefixes=("/r17",),
+    )
+    async with TestClient(TestServer(app)) as client:
+        denied = await client.get("/r17/healthz")
+        assert denied.status == 401
+        response = await client.get("/r17/healthz", headers={"X-API-Key": token})
+        assert response.status == 200
+        assert await response.json() == {
+            "status": "degraded",
+            "feature_id": "R17-F01",
+            "tenant_id": "tenant-a",
+        }

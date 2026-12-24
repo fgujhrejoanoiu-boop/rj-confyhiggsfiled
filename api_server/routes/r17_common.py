@@ -94,13 +94,16 @@ def register_feature_crud_routes(
         except AuthError as err:
             return auth_error_response(err)
         if hasattr(service, "healthz"):
-            body = service.healthz(tenant_id=principal.tenant_id)
+            body = dict(service.healthz(tenant_id=principal.tenant_id))
         else:
-            body = {
-                "feature_id": feature_id,
-                "tenant_id": principal.tenant_id,
-                "status": "ok",
-            }
+            body = {"status": "ok"}
+        # Route and authenticated principal own the response identity.
+        body["feature_id"] = feature_id
+        body["tenant_id"] = principal.tenant_id
+        # Older feature implementations count an entire in-memory event ring
+        # here. It is not tenant scoped and must not be visible to viewers.
+        body.pop("recent_events", None)
+        body.pop("recent_events_count", None)
         return _json_response(body, zed_token=principal.zed_token)
 
     async def create_handler(request: web.Request) -> web.Response:
