@@ -1,0 +1,327 @@
+{
+  "scope": "pre-change branch pins for 24 Dec 2026 05:44 IST local combined fixture; subsequent tested foundation/F02 commits identified in PR bodies",
+  "foundation_before": "f50cccf26cea39cfa09410b32b234c990d952cad",
+  "feature_heads_before": [
+    {
+      "ref": "refs/remotes/origin/feature/01-lockfiles",
+      "sha": "3be544bd02fbcbca61e781a63921ad9f2f2a25f1"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/02-workers",
+      "sha": "792ba3bd4d0654c5d304549cd0f570a7a6752506"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/03-fp8-compile",
+      "sha": "232e6be01ad4ea4a709914daad6aa0d391e173c2"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/04-multi-gpu",
+      "sha": "53a24c3c3993b8f73cbf01ac1c7984efba670926"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/05-character-consistency",
+      "sha": "8cbee20564cd311bddf2e1140d87a19437e70dfd"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/06-sandboxed-nodes",
+      "sha": "77fcded4e29ac528ef1b80a7051575e7aea97eb7"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/07-form-apps",
+      "sha": "47b1a31ec3708e22b4c847f6f431ceedb7d2ba58"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/08-c2pa-provenance",
+      "sha": "ba579bbb4e1f657c87c3a8ade93ab89d62b6dc33"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/09-rebac",
+      "sha": "d05909da21bef4741ee45d417c873de7b183af16"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/10-ai-router",
+      "sha": "04c066507a36f67e245db83ff96c5089a1d2afb5"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/11-telemetry",
+      "sha": "6fd4b66a83596038255670ea5d7b3a5721cff02f"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/12-mcp-gateway",
+      "sha": "5a4f31a307598a90e0f5afca11c458f345e36b7f"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/13-cloudevents-bridge",
+      "sha": "1d352f0ce98fa19c37e1643deef550f71c8342bb"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/14-hybrid-search",
+      "sha": "7f83001ae61e23528bf325769c24efa66a5678b2"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/15-ci-suite",
+      "sha": "4c6a75ab59ed791d49b76b31039b780d7231f457"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/16-sdk-v1",
+      "sha": "d71a09a70add06b408b6a66e60dfb3f405cc15cb"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/17-storage-partitions",
+      "sha": "e38e49dc90b806b89791d9d68927373cd056e27e"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/18-e2ee-vault",
+      "sha": "c8a25e8b7b9e6ba1f8e5c4915ec6616941dfdff2"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/19-onboarding-importer",
+      "sha": "a2040875c2012ca47032d75f161cf028807f7199"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/20-billing-metering",
+      "sha": "7483773cb3961f77aafb0cfc284e3d0b55b87382"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/21-edge-perf",
+      "sha": "e963ff1fcc4c2428616ea5f3314add3d1f3b602d"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/22-collab-crdt",
+      "sha": "7d29e2dd80785d7d494ccf9143e43ab7b35478f8"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/23-analytics-bi",
+      "sha": "d1ea8954990d589402d1672a30f590be27e433e3"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/24-pdf-export",
+      "sha": "936e5578f3e9d221ee360b40352046cb608d1f4b"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/25-feature-flags",
+      "sha": "b6b7e1435d3f0dee9038b893ad871aac8002d402"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/26-comms-email",
+      "sha": "883e440293d2654cb7eeb34f01bb7cb46ad66523"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/27-enterprise-sso",
+      "sha": "5a0451da003c7678594f573b7672702dc370bddb"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/28-graph-rag",
+      "sha": "ae1f33ba479f661277eb86b428617d47dfff0c3a"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/29-voice-multimodal",
+      "sha": "55c0493fa6a6939816ade1e554f54c7d4e9ad0c7"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/30-ingest-ocr",
+      "sha": "8f10967605f991b10347872123c73dd925221541"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/31-deploy-sovereign",
+      "sha": "c4cfbf82ae7c5632e5a1e82d6e8d1346b7cc1fe1"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/32-plugins-runtime",
+      "sha": "73893eb87cc94cfe624dccecb0d3c6d62c432ec1"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/33-ux-i18n",
+      "sha": "695ca2e0fc5c624ae7407ef565cc40df27485282"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/34-mobile-pwa",
+      "sha": "acc2622bfaa5055a2c2ba52cac436b61b008a2e0"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/35-autonomous-v2",
+      "sha": "6457ccfbb079876f514335fc7e858f4940943c29"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/36-multi-region",
+      "sha": "156a6a64a6a0ee7ed505c1c6e57e7756381f5497"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/37-federation",
+      "sha": "faf25611e7bd145d1a4fff45f254eb9d07e89f62"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/38-web-app-shell",
+      "sha": "93e2505bd408333a72328a76e9cc99d27b2ff0ae"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/39-desktop-app-shell",
+      "sha": "0926e1f2d53347ddc7f8c4900cecbfcaac3c6442"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/40-platform-integration",
+      "sha": "cab6e23b9abb878d044bd9db56534e457793fead"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/41-tensorrt-fp8",
+      "sha": "2f90fcf836dba3d38aa0bdba277dcf413ee65f85"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/42-nvme-model-mesh",
+      "sha": "c95b5c9c1f43a731d19d5139491938473bf0e728"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/43-character-lock",
+      "sha": "82608c20a34a35da7019c2d0c509ece0eb6e46f2"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/44-workflow-api",
+      "sha": "b79124d01192dbb57bb4ca677054216af40e2f0d"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/45-render-lock",
+      "sha": "23a2945587d46c7fbbcdb378ae3b44bdbbe2e9b0"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/46-sandbox-gate",
+      "sha": "3f5bee73c9bc23ff3177ec158820d63300602b6a"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/47-brand-lora-studio",
+      "sha": "0d58de0c7e9bd5b2865c7d87441f8aa9a41a1ea7"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/48-gaussian-pbr-3d",
+      "sha": "4bad9b9ece38fb75c1f19e21ea4b4899e65eec2f"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/49-webgpu-canvas",
+      "sha": "90a6fae35b07ee86cf405dbc2ac80670fe12eabd"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/50-c2pa-treering",
+      "sha": "bf9402f33e37f68fa91402d70afe29add51a3703"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/51-tensor-context-parallel",
+      "sha": "0d07cab0c63763d199ae82255d187f0dd5d66968"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/52-nl-dag-builder",
+      "sha": "d198e5d22adb42c8aa0a3372ff65f26a3443c01e"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/53-asset-slot-bridge",
+      "sha": "aa26639cbbab0292d72cece8481e2a4adbe8943d"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/54-zero-charge-retry",
+      "sha": "662018027b8df3cae71f6f04cced5a0d7cd9e6a3"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/55-multiview-product-shoot",
+      "sha": "73f2a59ac011dfbed546f40e48782001ddef5e77"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/56-video-inpaint-paintout",
+      "sha": "b18c902ea2597a65de7302427b97854f0f3fb91e"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/57-driving-audio-avatar",
+      "sha": "a9e8f7ca96f3c899d7e26db22a85e237d9c55b4e"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/58-spot-gpu-batch-farm",
+      "sha": "210ef3c8ee6401debaadf924c9c1e5dc03e364d9"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/59-crdt-node-graph-canvas",
+      "sha": "b2427d7c577c9ce9f40aeb6d9b5dc18b8306a173"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/60-semantic-asset-search",
+      "sha": "3d8ce355340ab863e92f5d6d1dda040b7f8fa3d5"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/61-parametric-form-generator",
+      "sha": "5cfb00694a04d4b3c0b1122feb7a8159ffd868d6"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/62-openexr-acescg-output",
+      "sha": "c8a8f3ae6b13e8103ea567876b2c9540ef1bd015"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/63-copyright-training-guard",
+      "sha": "5bcc096e5bc3979f3460853174deea20c7da0489"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/64-storyboard-animatic-dag",
+      "sha": "d413e9a5c4a4bce9831ad69c140efb65fc6dbdf3"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/65-gpu-token-metering-bridge",
+      "sha": "d0674d5eb42074827af9175a2eb9ff286cf2c436"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/66-e2ee-prerelease-vault",
+      "sha": "d4648b673fe94e7f365789664f7d14ae627c71f7"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/67-ab-prompt-eval-matrix",
+      "sha": "b73fde89157167019a3a85d11c43f03b5b05e623"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/68-regional-model-license-router",
+      "sha": "c3fcbacff77ab55adfcae921bf40749df2408ae2"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/69-mcp-generative-studio-server",
+      "sha": "47c7851219bbf80970173ae2fb326d0e64704ff8"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/70-controlnet-map-precache",
+      "sha": "98024af8dc466892ffff090a64d3aaa104816bb3"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/71-distributed-lora-registry",
+      "sha": "5dcd4188b083a75c24a20fd3ebf8b19e02bfd730"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/72-hybrid-local-cloud-burst",
+      "sha": "01bad7783d0dad1756fd1af75099afa4e81e999e"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/73-automated-upscale-print-300dpi",
+      "sha": "599c23b33fbdf40b4aaf0fca621edb01bd2a955a"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/74-video-camera-motion-brush",
+      "sha": "ecc836e6e3c32c2d36e87646a43b7b75094044f5"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/75-airgapped-sovereign-gpu-appliance",
+      "sha": "a531a87e07522106abd47bec563f8c2cd2a8d187"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/76-nsfw-brand-safety-gate",
+      "sha": "a04bbfce127922363ed195c1efcdf3d9134b4ade"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/77-sovereign-workflow-marketplace",
+      "sha": "179edfa225e13f9b6402d88144ab2dbc61b00903"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/78-p5-atelier-unified-fabric",
+      "sha": "2509e64a37320cb0bc2d2c7501abecfa319f8e04"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/79-open-weight-model-research",
+      "sha": "171321ed53b49c9dfaa642d174e263f7af3abbe8"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/80-autonomous-nl-ai-execution",
+      "sha": "12795db905a21e386e05a8c4db73da7b6dfeaf0f"
+    }
+  ],
+  "feature_added_paths": 856
+}

@@ -65,3 +65,7 @@ around model releases and large codebase changes. Three repositories are involve
 ## Thank You
 
 Your contributions to open source, large or small, make great projects like this possible. Thank you for taking the time to contribute.
+
+## R17 Verification Gate & PR Acceptance Standard
+
+All R17 feature PRs must satisfy the 4-layer production checklist in `docs/engineering/verification.md`, fill out `.github/pull_request_template.md`, pass `ruff format --check`, `ruff check . --extend-exclude vendor`, `node --test scripts/ci/verify-pr-evidence.test.mjs`, and `scripts/ci/run_pytest_json.py` verified by `scripts/ci/verify-pr-evidence.mjs`.

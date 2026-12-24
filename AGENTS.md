@@ -402,3 +402,10 @@
 - In reviews, prioritize real user impact: crashes, wrong dtype/device behavior,
   memory regressions, broken model loading, workflow incompatibility, and noisy
   or misleading user-facing output.
+
+## R17 100% 4-Layer Production & Verification Rules
+
+- Read `docs/engineering/verification.md`, `docs/engineering/incidents.md`, and `docs/engineering/controls.md` before modifying `core/` or `api_server/`.
+- Never touch `comfy/` or `api_server/routes/internal/` for R17 feature work.
+- Never use volatile in-memory runtime adapters, spoofable raw identity/role headers (`x-tenant-id`, `x-actor-id`, `x-actor-roles`, `x-actor-permissions`), hardcoded signing secrets, or non-cryptographic placeholder hashes (FNV-1a, MD5).
+- Always authenticate via `core/auth/r17_auth_guard.py` and reference master trackers with `Part of #1` or `Part of #2` (never `Closes #1` or `Closes #2`).
