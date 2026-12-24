@@ -18,6 +18,7 @@ class HeadlessWorkerCreateRequest(BaseModel):
     lockfile_digest: str = Field(
         ..., min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$"
     )
+    lockfile_record_id: str | None = Field(default=None, min_length=1, max_length=64)
     gpu_class: Literal["l4", "a10g", "a100_80gb", "h100_80gb"] = "a100_80gb"
     max_concurrency: int = Field(default=4, ge=1, le=64)
     backpressure_watermark: float = Field(default=0.8, ge=0.1, le=0.99)

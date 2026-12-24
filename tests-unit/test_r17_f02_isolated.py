@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import sys
+
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 import pytest
@@ -344,3 +346,24 @@ def test_f02_tampered_and_legacy_plans_fail_closed(tmp_path):
     assert not svc.get(tenant_id="a", resource_id=rec["id"])["payload"][
         "zero_copy_stream_ready"
     ]
+
+
+def test_f02_link_fails_closed_without_f01_verifier(tmp_path, monkeypatch):
+    monkeypatch.setitem(
+        sys.modules, "core.deterministic.deterministic_workflow_lockfiles_service", None
+    )
+    calls = []
+    runtime = build_f02_runtime(
+        db_path=tmp_path / "missing_f01.db",
+        env={R17_AUTH_SIGNING_SECRET_ENV: TEST_SECRET},
+        pool_fn=lambda data: calls.append(data),
+    )
+    with pytest.raises(ValueError, match="verification is unavailable"):
+        runtime.service.create_or_replay(
+            tenant_id="a",
+            actor_id="actor",
+            idempotency_key="linked",
+            raw_payload={**CREATE_PAYLOAD, "lockfile_record_id": "no-f01"},
+        )
+    assert calls == []
+    assert runtime.service.list_items(tenant_id="a") == []

@@ -44,6 +44,7 @@ class HeadlessServerlessGPUWorkerService:
         limiter: TenantTokenBucketLimiter | None = None,
     ) -> None:
         self._signing_secret = signing_secret
+        self.db = db
         self.repo = R17FeatureRepository(db, "R17-F02", "wrk")
         self.adapter = HeadlessWorkerAdapter(
             pool_fn=pool_fn, circuit_breaker=TenantCircuitBreaker()
@@ -68,8 +69,11 @@ class HeadlessServerlessGPUWorkerService:
             "zero_copy_stream_ready",
             "execution_verified",
         )
+        version = payload["plan_version"]
+        if version == 3:
+            fields += ("lockfile_record_id", "lockfile_record_version")
         body = {
-            "domain": "r17-f02-plan-v2",
+            "domain": f"r17-f02-plan-v{version}",
             "tenant": tenant_id,
             "idempotency_key": idempotency_key,
             **{key: payload[key] for key in fields},
@@ -81,7 +85,7 @@ class HeadlessServerlessGPUWorkerService:
         try:
             sig = p["plan_signature"]
             return bool(
-                p["plan_version"] == 2
+                p["plan_version"] in (2, 3)
                 and p["tenant_id"] == rec.tenant_id
                 and isinstance(sig, str)
                 and sig.isascii()
@@ -95,6 +99,56 @@ class HeadlessServerlessGPUWorkerService:
         except (KeyError, ValueError, TypeError, AttributeError):
             return False
 
+    def _linked_lockfile_version(
+        self, tenant_id: str, record_id: str, digest: str, schema_version: str
+    ) -> int:
+        # F01 is optional on an isolated F02 branch; never accept a claimed
+        # link when the actual manifest verifier is absent.
+        try:
+            from core.deterministic.deterministic_workflow_lockfiles_service import (
+                DeterministicWorkflowLockfilesService,
+            )
+        except ModuleNotFoundError as exc:
+            if exc.name not in {
+                "core.deterministic",
+                "core.deterministic.deterministic_workflow_lockfiles_service",
+            }:
+                raise
+            raise ValueError("Linked lockfile verification is unavailable.") from exc
+        service = DeterministicWorkflowLockfilesService(
+            self.db, signing_secret=self._signing_secret
+        )
+        try:
+            record = service.get(tenant_id=tenant_id, resource_id=record_id)
+        except NotFoundError as exc:
+            raise ValueError("Linked lockfile is unavailable or invalid.") from exc
+        payload = record["payload"]
+        if (
+            record["status"] not in {"compiled", "locked", "verified"}
+            or not payload.get("manifest_signature_valid")
+            or payload.get("lockfile_digest") != digest
+            or payload.get("schema_version") != schema_version
+        ):
+            raise ValueError("Linked lockfile is unavailable or invalid.")
+        return record["version"]
+
+    def _link_current(self, record: StoredRecord) -> bool:
+        payload = record.payload
+        if payload.get("plan_version") != 3:
+            return False
+        try:
+            return (
+                self._linked_lockfile_version(
+                    record.tenant_id,
+                    payload["lockfile_record_id"],
+                    payload["lockfile_digest"],
+                    payload["schema_version"],
+                )
+                == payload["lockfile_record_version"]
+            )
+        except (ValueError, KeyError, TypeError):
+            return False
+
     def _serialize(
         self, rec: StoredRecord, *, idempotent_replay: bool = False
     ) -> dict[str, Any]:
@@ -105,7 +159,16 @@ class HeadlessServerlessGPUWorkerService:
             zero_copy_stream_ready=False,
             execution_verified=False,
         )
+        linked = valid and self._link_current(rec)
+        payload["lockfile_link_current"] = linked
         status = rec.status
+        if (
+            valid
+            and rec.payload.get("plan_version") == 3
+            and not linked
+            and status != "cancelled"
+        ):
+            status = "lockfile_link_stale"
         if not valid and status in ("queued", "streaming", "completed", "drained"):
             status = "legacy_unverified"
         return {
@@ -132,7 +195,11 @@ class HeadlessServerlessGPUWorkerService:
     ) -> tuple[dict[str, Any], bool]:
         self.limiter.consume(tenant_id)
         req = HeadlessWorkerCreateRequest.model_validate(raw_payload)
-        fingerprint = sha256_hex(canonical_json(req.model_dump()))
+        request_body = req.model_dump()
+        if req.lockfile_record_id is None:
+            # Preserve exact legacy idempotency fingerprints.
+            request_body.pop("lockfile_record_id")
+        fingerprint = sha256_hex(canonical_json(request_body))
         plan = self.adapter.plan_local(tenant_id=tenant_id, req=req)
         plan.update(
             plan_version=2,
@@ -141,6 +208,18 @@ class HeadlessServerlessGPUWorkerService:
             if self.adapter.has_pool
             else "not_requested",
         )
+        if req.lockfile_record_id is not None:
+            plan.update(
+                plan_version=3,
+                lockfile_record_id=req.lockfile_record_id,
+                lockfile_record_version=self._linked_lockfile_version(
+                    tenant_id,
+                    req.lockfile_record_id,
+                    req.lockfile_digest,
+                    req.schema_version,
+                ),
+                worker_callback_state="not_requested",
+            )
         plan["plan_signature"] = self._sign_plan(tenant_id, idempotency_key, plan)
 
         rec, is_replay = self.repo.create_idempotent(
@@ -154,7 +233,7 @@ class HeadlessServerlessGPUWorkerService:
             usage_units=1,
             usage_unit_kind="worker_plan_records",
         )
-        if not is_replay and self.adapter.has_pool:
+        if not is_replay and self.adapter.has_pool and req.lockfile_record_id is None:
             evaluated, degraded, fallback_err = self.adapter.dispatch_worker_job(
                 tenant_id=tenant_id, req=req
             )
@@ -230,6 +309,12 @@ class HeadlessServerlessGPUWorkerService:
             raise ConflictError(
                 "OWN12_PLAN_NOT_MUTABLE", "Recreate invalid or cancelled plan."
             )
+        if (
+            current.payload.get("plan_version") == 3
+            and req.status != "cancelled"
+            and not self._link_current(current)
+        ):
+            raise ConflictError("OWN12_LOCKFILE_STALE", "Create a fresh linked plan.")
         updates: dict[str, Any] = {}
         if req.max_concurrency is not None:
             if current.payload.get("worker_callback_state") != "not_requested":
@@ -301,6 +386,7 @@ class HeadlessServerlessGPUWorkerService:
             "valid": bool(chain.get("valid") and self._verify_plan(rec)),
             "plan_signature_valid": self._verify_plan(rec),
             "execution_verified": False,
+            "lockfile_link_current": self._verify_plan(rec) and self._link_current(rec),
         }
 
     def healthz(self, *, tenant_id: str = "system") -> dict[str, Any]:
